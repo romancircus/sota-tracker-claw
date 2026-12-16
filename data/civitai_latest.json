@@ -1,7 +1,7 @@
 {
   "source": "civitai",
   "url": "https://civitai.com/api/v1/models?limit=20&sort=Highest%20Rated&types=Checkpoint&nsfw=false",
-  "scraped_at": "2026-12-16T01:42:50.392073",
+  "scraped_at": "2026-12-16T16:27:40.294433",
   "model_count": 20,
   "model_type": "Checkpoint",
   "models": [
@@ -14,7 +14,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 1159718,
+        "downloads": 1160456,
         "favorites": null,
         "comments": 1670,
         "base_model": "Pony",
@@ -33,7 +33,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 1277534,
+        "downloads": 1277730,
         "favorites": null,
         "comments": 537,
         "base_model": "SD 1.5",
@@ -52,7 +52,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 1718382,
+        "downloads": 1718626,
         "favorites": null,
         "comments": 485,
         "base_model": "SD 1.5",
@@ -71,7 +71,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 2393551,
+        "downloads": 2393991,
         "favorites": null,
         "comments": 791,
         "base_model": "SD 1.5 Hyper",
@@ -90,7 +90,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 490301,
+        "downloads": 490348,
         "favorites": null,
         "comments": 321,
         "base_model": "SD 1.5",
@@ -109,7 +109,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 546717,
+        "downloads": 546805,
         "favorites": null,
         "comments": 161,
         "base_model": "SD 1.5",
@@ -128,7 +128,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 582310,
+        "downloads": 582328,
         "favorites": null,
         "comments": 307,
         "base_model": "SD 1.5",
@@ -147,7 +147,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 393475,
+        "downloads": 393527,
         "favorites": null,
         "comments": 553,
         "base_model": "Pony",
@@ -159,6 +159,25 @@
     },
     {
       "rank": 9,
+      "name": "Hassaku XL (Illustrious)",
+      "id": "civitai-140272",
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "rating": null,
+        "rating_count": null,
+        "downloads": 533756,
+        "favorites": null,
+        "comments": 527,
+        "base_model": "Illustrious",
+        "model_type": "Checkpoint",
+        "source": "civitai",
+        "civitai_id": 140272,
+        "civitai_url": "https://civitai.com/models/140272"
+      }
+    },
+    {
+      "rank": 10,
       "name": "Pony Realism \ud83d\udd2e",
       "id": "civitai-372465",
       "category": "image_gen",
@@ -166,7 +185,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 585533,
+        "downloads": 585607,
         "favorites": null,
         "comments": 648,
         "base_model": "Pony",
@@ -177,7 +196,7 @@
       }
     },
     {
-      "rank": 10,
+      "rank": 11,
       "name": "CyberRealistic Pony",
       "id": "civitai-443821",
       "category": "image_gen",
@@ -185,7 +204,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 799482,
+        "downloads": 799613,
         "favorites": null,
         "comments": 896,
         "base_model": "Pony",
@@ -196,7 +215,7 @@
       }
     },
     {
-      "rank": 11,
+      "rank": 12,
       "name": "Cetus-Mix",
       "id": "civitai-6755",
       "category": "image_gen",
@@ -204,7 +223,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 300698,
+        "downloads": 300721,
         "favorites": null,
         "comments": 153,
         "base_model": "SD 1.5",
@@ -215,7 +234,7 @@
       }
     },
     {
-      "rank": 12,
+      "rank": 13,
       "name": "Prefect Pony XL",
       "id": "civitai-439889",
       "category": "image_gen",
@@ -223,7 +242,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 267992,
+        "downloads": 268023,
         "favorites": null,
         "comments": 427,
         "base_model": "Pony",
@@ -234,7 +253,7 @@
       }
     },
     {
-      "rank": 13,
+      "rank": 14,
       "name": "epiCRealism",
       "id": "civitai-25694",
       "category": "image_gen",
@@ -242,7 +261,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 916545,
+        "downloads": 916674,
         "favorites": null,
         "comments": 331,
         "base_model": "SD 1.5",
@@ -253,7 +272,7 @@
       }
     },
     {
-      "rank": 14,
+      "rank": 15,
       "name": "\u4e07\u8c61\u7194\u7089 | Anything XL",
       "id": "civitai-9409",
       "category": "image_gen",
@@ -261,7 +280,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 505162,
+        "downloads": 505237,
         "favorites": null,
         "comments": 208,
         "base_model": "SDXL 1.0",
@@ -272,7 +291,7 @@
       }
     },
     {
-      "rank": 15,
+      "rank": 16,
       "name": "GhostMix",
       "id": "civitai-36520",
       "category": "image_gen",
@@ -280,7 +299,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 285182,
+        "downloads": 285186,
         "favorites": null,
         "comments": 146,
         "base_model": "SD 1.5",
@@ -291,7 +310,7 @@
       }
     },
     {
-      "rank": 16,
+      "rank": 17,
       "name": "CyberRealistic",
       "id": "civitai-15003",
       "category": "image_gen",
@@ -299,7 +318,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 657065,
+        "downloads": 657157,
         "favorites": null,
         "comments": 283,
         "base_model": "SD 1.5",
@@ -310,7 +329,7 @@
       }
     },
     {
-      "rank": 17,
+      "rank": 18,
       "name": "FLUX",
       "id": "civitai-618692",
       "category": "image_gen",
@@ -318,7 +337,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 358048,
+        "downloads": 358096,
         "favorites": null,
         "comments": 738,
         "base_model": "Flux.1 D",
@@ -329,7 +348,7 @@
       }
     },
     {
-      "rank": 18,
+      "rank": 19,
       "name": "XXMix_9realistic",
       "id": "civitai-47274",
       "category": "image_gen",
@@ -337,7 +356,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 265972,
+        "downloads": 265978,
         "favorites": null,
         "comments": 130,
         "base_model": "SD 1.5",
@@ -348,7 +367,7 @@
       }
     },
     {
-      "rank": 19,
+      "rank": 20,
       "name": "Beautiful Realistic Asians",
       "id": "civitai-25494",
       "category": "image_gen",
@@ -356,7 +375,7 @@
       "metrics": {
         "rating": null,
         "rating_count": null,
-        "downloads": 520918,
+        "downloads": 520952,
         "favorites": null,
         "comments": 135,
         "base_model": "SD 1.5",
@@ -364,25 +383,6 @@
         "source": "civitai",
         "civitai_id": 25494,
         "civitai_url": "https://civitai.com/models/25494"
-      }
-    },
-    {
-      "rank": 20,
-      "name": "PerfectDeliberate",
-      "id": "civitai-24350",
-      "category": "image_gen",
-      "is_open_source": true,
-      "metrics": {
-        "rating": null,
-        "rating_count": null,
-        "downloads": 302551,
-        "favorites": null,
-        "comments": 167,
-        "base_model": "Illustrious",
-        "model_type": "Checkpoint",
-        "source": "civitai",
-        "civitai_id": 24350,
-        "civitai_url": "https://civitai.com/models/24350"
       }
     }
   ]
