@@ -71,7 +71,14 @@ def classify(item, pipeline):
     )
     ident = item["id"]
     official = ident.split("/")[0] in PUBLISHERS
-    known = license in ("apache-2.0", "mit", "bsd-3-clause")
+    terms = license if isinstance(license, list) else [license]
+    normalized = {str(t).strip().casefold() for t in terms}
+    known = bool(normalized) and normalized.issubset(
+        {"apache-2.0", "mit", "bsd-3-clause"}
+    )
+    restricted = any(
+        "non-commercial" in t or "noncommercial" in t or "-nc" in t for t in normalized
+    )
     weights = any(
         f.get("rfilename", "").endswith((".safetensors", ".gguf"))
         for f in item.get("siblings", [])
@@ -83,9 +90,7 @@ def classify(item, pipeline):
         date_basis="repository creation",
         license=license,
         license_class="restricted"
-        if item.get("gated")
-        or "non-commercial" in str(license)
-        or "-nc" in str(license)
+        if item.get("gated") or restricted
         else "open-weight"
         if known and weights
         else "unknown",
@@ -134,6 +139,11 @@ def discover(export, feeds, previous):
                 continue
             try:
                 candidate = classify(item, pipeline)
+                prior = rows.get(candidate["id"])
+                if prior and prior.get("revision") == candidate.get("revision"):
+                    candidate["tasks"] = sorted(
+                        set(prior["tasks"]).union(candidate["tasks"])
+                    )
                 rows[candidate["id"]] = candidate
             except (KeyError, TypeError, AttributeError):
                 warnings.append(f"invalid {pipeline} entry")

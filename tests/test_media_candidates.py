@@ -29,3 +29,21 @@ def test_failed_refresh_retains_prior_candidates():
     result = discover(dict(exported_at="", models=[]), {}, dict(candidates=[c]))
     assert result["candidates"] == [c]
     assert result["warnings"]
+
+
+def test_multiple_licenses_and_tasks():
+    model = {
+        "id": "Qwen/a",
+        "cardData": {"license": ["Apache-2.0", "CC-BY-NC-4.0"]},
+        "siblings": [{"rfilename": "a.gguf"}],
+    }
+    assert classify(model, "text-to-image")["license_class"] == "restricted"
+    model["cardData"]["license"] = ["Apache-2.0"]
+    result = discover(
+        dict(exported_at="", models=[]),
+        {"image-to-video": [model], "text-to-video": [model]},
+        {},
+    )
+    assert len(result["candidates"]) == 1
+    assert result["candidates"][0]["license_class"] == "open-weight"
+    assert set(result["candidates"][0]["tasks"]) == {"multishot", "i2v", "t2v"}
