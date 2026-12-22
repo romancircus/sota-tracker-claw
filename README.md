@@ -180,7 +180,23 @@ Found a model that's missing or incorrectly ranked?
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for full developer setup and PR process.
 
+## Live research for coding agents
+
+For a model choice, query public metadata at decision time. These commands do not fetch weights or send prompts.
+
+```bash
+python3 scripts/media_candidates.py --task edit
+python3 scripts/media_candidates.py --task llm
+python3 scripts/media_candidates.py --offline
+```
+
+Use `--help` for the other tasks. Task mode prints JSON to stdout and leaves the daily cache alone. A bounded search of trending repositories and recent publisher uploads supplies at most five distinct publishers. A listed manifest and weights are preliminary signals. Inspect primary model cards, actual license terms, the specific revision and runtime support. The open-weight label is a metadata screen. It grants no commercial or production approval. Repository creation dates do not establish model release dates.
+
+A failed refresh or explicit offline run reports the previous cache timestamp and an empty shortlist. A network failure returns nonzero. Check warnings for partial coverage. Never treat a cached ranking as proof of the current best choice. For media, pass the saved task JSON as the MMFX recommendation feed. Production requires independently reviewed and runnable workflows.
+
 ## OpenCode / Agents.md Integration
+
+The following catalogue export is a legacy option for standalone installations. Managed agents should use on-demand research above and leave generated instructions untouched.
 
 The repo now supports updating `agents.md` files for OpenCode agents:
 
