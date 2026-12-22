@@ -1,0 +1,164 @@
+"""Independent checks for live discovery using only synthetic listings."""
+
+import json
+from urllib.error import HTTPError
+
+import pytest
+
+from scripts import media_candidates as media
+
+
+def model(repo="Qwen/Example", **attrs):
+    return {
+        "id": repo,
+        "sha": "b" * 40,
+        "createdAt": "2026-10-01T00:00:00Z",
+        "tags": ["license:mit"],
+        "cardData": {"license": "mit"},
+        "siblings": [
+            {"rfilename": f}
+            for f in ("model_index.json", "model.safetensors", "README.md")
+        ],
+        "pipeline_tag": "image-to-image",
+        **attrs,
+    }
+
+
+@pytest.fixture
+def lookup(monkeypatch):
+    def run(*items, task="edit"):
+        monkeypatch.setattr(media, "fetch", lambda *args: items)
+        return media.task_research(task)["candidates"]
+
+    return run
+
+
+class TestIndependent:
+    def test_complete(self, lookup):
+        assert lookup(model())[0]["id"] == "Qwen/Example"
+
+    def test_conflict(self, lookup):
+        assert (
+            lookup(model(tags=["license:cc-by-nc-4.0"]))[0]["license_class"]
+            != "open-weight"
+        )
+
+    def test_unclassified(self, lookup):
+        assert (
+            lookup(model(cardData={"license": "agpl-3.0"}, tags=[]))[0]["license_class"]
+            == "unknown"
+        )
+
+    def test_multi_task(self, lookup):
+        assert lookup(model(pipeline_tag="text-to-image", tags=["image-editing"]))
+
+    def test_peft(self, lookup):
+        assert not lookup(model(library_name="peft"))
+
+    def test_unavailable_downloads(self, lookup):
+        assert lookup(model(downloads="missing"))
+
+    def test_invalid_entry(self, lookup):
+        assert lookup(None, model())
+
+    def test_bad_revision(self, lookup):
+        assert not lookup(model(sha="abcd"))
+
+    def test_no_card(self, lookup):
+        rows = lookup(model(siblings=model()["siblings"][:2]))
+        assert rows and not rows[0].get("card")
+
+    def test_unrelated(self, lookup):
+        assert not lookup(model(pipeline_tag="text-to-image"))
+
+
+def test_adapter_relation(lookup):
+    assert not lookup(model(cardData={"base_model_relation": "adapter"}))
+
+
+def test_repack_does_not_get_publisher_credit(lookup):
+    origin, copy = lookup(
+        model(
+            "nvidia/Variant-NVFP4",
+            cardData={"license": "mit", "base_model": "Qwen/Example"},
+        ),
+        model(),
+    )
+    assert origin["id"] == "Qwen/Example" and copy["evidence"] == "community"
+
+
+@pytest.mark.parametrize(
+    "task,tag,primary,other",
+    [
+        ("llm", "text-generation", "Chat", "Reward"),
+        ("tts", "text-to-speech", "CustomVoice", "Base"),
+        ("edit", "image-to-image", "Edit", "Edit-Dev"),
+        ("anime", "text-to-image", "Manga", "Photo"),
+        ("photo", "text-to-image", "Photo", "Manga"),
+        ("editorial", "text-to-image", "Design", "Design-Turbo"),
+    ],
+)
+def test_task_relevance_beats_popularity(lookup, task, tag, primary, other):
+    entries = lookup(
+        model("Qwen/" + other, pipeline_tag=tag, downloads=10**8),
+        model("qwen/" + primary, pipeline_tag=tag),
+        task=task,
+    )
+    assert [r["id"] for r in entries] == ["qwen/" + primary]
+
+
+def test_offline_retains_reason_and_cache(monkeypatch, tmp_path, capsys):
+    path = tmp_path / "cache.json"
+    path.write_text("[]")
+
+    def busy(*args, **kwargs):
+        raise HTTPError("https://example.org", 429, "busy", {}, None)
+
+    monkeypatch.setattr(media, "urlopen", busy)
+    monkeypatch.setattr(
+        "sys.argv", ["media_candidates.py", "--output", str(path), "--task", "edit"]
+    )
+    assert media.main() == 1
+    report = json.loads(capsys.readouterr().out)
+    assert not report["candidates"] and path.read_text() == "[]"
+    assert any("429" in w for w in report["warnings"])
+    assert any("invalid" in w for w in report["warnings"])
+
+
+def test_update_only_is_not_a_model_refresh():
+    report = media.discover(
+        {"models": [{}, None]},
+        {"comfyui": [{"html_url": "url"}]},
+        {"checked_at": "old", "candidates": [{"id": "bad"}]},
+    )
+    assert report["checked_at"] == "old" and not report["candidates"]
+
+
+def test_failed_write_keeps_prior_contents(tmp_path, monkeypatch):
+    path = tmp_path / "cache.json"
+    path.write_text("{}")
+
+    def fail(*args):
+        raise OSError("full")
+
+    monkeypatch.setattr(media.os, "replace", fail)
+    with pytest.raises(OSError):
+        media._atomic_write_json(path, {"new": 1})
+    assert list(tmp_path.iterdir()) == [path] and path.read_text() == "{}"
+
+
+@pytest.mark.parametrize(
+    "name,expected",
+    [
+        ("MIT License", "open-weight"),
+        ("Apache License 2.0", "unknown"),
+        ("unfamiliar", "unknown"),
+    ],
+)
+def test_license_display_must_match_id(lookup, name, expected):
+    assert (
+        lookup(model(cardData={"license": "mit", "license_name": name}))[0][
+            "license_class"
+        ]
+        == expected
+    )

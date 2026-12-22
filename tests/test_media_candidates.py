@@ -66,7 +66,7 @@ def test_old_model_is_not_revalidated_by_refresh_or_tracker():
 def test_live_research_scoped_by_task(monkeypatch):
     from scripts import media_candidates as media
 
-    def fetch(name, urls):
+    def fetch(name, urls, errors=None):
         assert "pipeline_tag=image-to-image" in urls["Qwen"]
         assert "trendingScore" in urls["image-text-to-image"]
         item = {
@@ -77,6 +77,7 @@ def test_live_research_scoped_by_task(monkeypatch):
             "siblings": [
                 {"rfilename": "weights.safetensors"},
                 {"rfilename": "model_index.json"},
+                {"rfilename": "README.md"},
             ],
         }
         return [
