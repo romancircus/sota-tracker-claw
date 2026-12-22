@@ -184,6 +184,8 @@ def _load_cache(path):
 
 
 def _atomic_write_json(path, payload):
+    if path == Path(os.devnull):
+        return
     text = json.dumps(payload, indent=2)
     if path.is_symlink() or (path.exists() and not path.is_file()):
         raise ValueError("cache output must be a regular file")

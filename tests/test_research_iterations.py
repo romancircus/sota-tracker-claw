@@ -162,3 +162,18 @@ def test_license_display_must_match_id(lookup, name, expected):
         ]
         == expected
     )
+
+
+def test_explicit_null_output_skips_writing_but_symlinks_are_rejected(tmp_path):
+    media._atomic_write_json(media.Path(media.os.devnull), {})
+    link = tmp_path / "cache"
+    link.symlink_to(tmp_path / "elsewhere")
+    with pytest.raises(ValueError):
+        media._atomic_write_json(link, {})
+    assert link.is_symlink() and not link.exists()
+
+
+@pytest.mark.parametrize("license_id", ["openmdw-1.1", "openrail", "gemma", "llama3.3"])
+def test_unreviewed_terms_require_review(lookup, license_id):
+    row = lookup(model(cardData={"license": license_id}, tags=[]))[0]
+    assert row["license_class"] == "unknown" and row["commercial"] == "review required"
