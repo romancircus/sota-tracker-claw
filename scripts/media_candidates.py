@@ -1,11 +1,15 @@
 """Metadata-only discovery. No weights, remote code, prompts or production decisions."""
 
 import argparse
+import http.client
 import json
 import math
 import os
 import re
+import socket
+import ssl
 import tempfile
+import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -121,6 +125,79 @@ UPDATES = {
     "workflows": "Comfy-Org/workflow_templates/commits",
     "community": "comfyanonymous/ComfyUI_examples/commits",
 }
+HOSTED_URLS = {
+    "openrouter-images": "https://openrouter.ai/api/v1/images/models",
+    "openrouter-videos": "https://openrouter.ai/api/v1/videos/models",
+}
+HOSTED_TASK_SOURCES = {
+    "edit": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
+    "anime": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
+    "editorial": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
+    "photo": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
+    "product": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
+    "t2v": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
+    "i2v": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
+    "llm": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
+    "tts": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
+    "stt": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
+}
+TECHNIQUES_BY_TASK = {
+    "edit": [
+        "Multi-reference identity conditioning (2-14 refs on hosted APIs or multi-ref local editors like Qwen-Image-Edit-2511 / FLUX.2)",
+        "Reference isolation and neutral-background preprocessing before editing (prevents warm/parchment tint bleed and layout coupling)",
+        "Structural conditioning (Canny/Depth/Pose ControlNet) when pure prompt editing stays silhouette-locked",
+        "Sweep full-step CFG vs distilled 4-8 step Lightning/Turbo LoRAs and verify pose change with silhouette IoU plus border checks",
+    ],
+    "anime": [
+        "Style-locked turnaround and expression sheets on flat neutral grounds with programmatic panel/gutter checks",
+        "Keep private/unreleased IP strictly on local open-source weights; benchmark closed-source frontier models only on non-private assets",
+        "Multi-reference character lock and explicit diversity matrix before batch generation",
+    ],
+    "editorial": [
+        "Two-stage workflow: high-aesthetic Stage-1 generator (open or closed) into a deterministic Stage-2 archival print/dither/palette engine",
+        "Native vector/SVG generation (Recraft Vector, Unlimited-SVG) for clean diagrams and icons",
+        "Multi-seed 4-up contact sheets plus automated ink/palette/sharpness QA before visual sign-off",
+    ],
+    "photo": [
+        "Prompt upsampling plus native high-resolution (2K/4K) or two-stage latent/pixel upscaling (SeedVR2 / FLUX Upscale)",
+        "Matched-seed open-vs-closed quality comparisons before adopting a new model family",
+    ],
+    "product": [
+        "Multi-reference product preservation with native transparent-background output or SAM3 segmentation",
+        "Controlled lighting/color verification against brand hex pins before batch scaling",
+    ],
+    "t2v": [
+        "Camera-control conditioning / LoRAs (dolly, jib, pan) vs native synchronized audio-video generation",
+        "Compare distilled 4-8 step workflows against full-step MoE/offloaded runs and measure peak VRAM locally",
+        "Check both local open-weight (Wan 2.2, LTX-2.5) and hosted frontier APIs (Seedance 2.6, Veo 3.1, FLUX 3.1 Video, Runway) when privacy and budget allow",
+    ],
+    "i2v": [
+        "First-frame and last-frame keyframe interpolation for shot continuity",
+        "Single-start-frame reference collage + trim for multi-character action scenes",
+        "Motion-quality and temporal-stability checks across matched seeds before scaling",
+    ],
+    "llm": [
+        "Verify installed SDK/library versions with context7 + official docs before writing integration code",
+        "Separate cheap/fast routing models from frontier reasoning models with explicit spend caps",
+    ],
+    "tts": [
+        "Voice-design / zero-shot voice cloning checks with pronunciation and pacing QA on domain terms",
+    ],
+    "stt": [
+        "Benchmark word error rate on domain jargon and accented speech before replacing the incumbent transcriber",
+    ],
+}
+COVERAGE_NOTE = (
+    "Open-source candidates come from live Hugging Face public APIs; closed-source/hosted "
+    "candidates come from OpenRouter's live public catalogs (covering Google, OpenAI, BFL, "
+    "ByteDance, Runway, MiniMax, Meta, Recraft, Sourceful, Alibaba, xAI, Krea, Microsoft). "
+    "Check official vendor docs separately for direct-only ecosystems not listed on OpenRouter "
+    "(e.g. Midjourney, Kling direct, ElevenLabs, Adobe Firefly)."
+)
+_HOSTED_UTILITY_RE = re.compile(
+    r"(?:^|[-_./])(remove[-_]?background|upscal\w*|panorama|video[-_]?edit|avatar)(?:$|[-_./])",
+    re.IGNORECASE,
+)
 URLS = {
     k: f"https://huggingface.co/api/models?pipeline_tag={k}&sort=trendingScore&direction=-1&limit=25&full=true&cardData=true"
     for k in MEDIA
@@ -128,6 +205,7 @@ URLS = {
 URLS.update(
     {k: "https://api.github.com/repos/" + v + "?per_page=5" for k, v in UPDATES.items()}
 )
+URLS.update(HOSTED_URLS)
 
 URLS.update(
     {
@@ -137,21 +215,79 @@ URLS.update(
 )
 
 
+class _IPv4HTTPSConnection(http.client.HTTPSConnection):
+    """Prefer IPv4 and fail over quickly across DNS A/AAAA addresses if one stalls."""
+
+    def connect(self):
+        last_err = None
+        read_timeout = self.timeout if isinstance(self.timeout, (int, float)) else 18.0
+        connect_timeout = min(float(read_timeout), 2.5)
+        for af in (socket.AF_INET, socket.AF_INET6):
+            try:
+                infos = socket.getaddrinfo(self.host, self.port, af, socket.SOCK_STREAM)
+            except OSError as exc:
+                last_err = exc
+                continue
+            for family, socktype, proto, _, sockaddr in infos:
+                sock = None
+                try:
+                    sock = socket.socket(family, socktype, proto)
+                    sock.settimeout(connect_timeout)
+                    sock.connect(sockaddr)
+                    wrapped = self._context.wrap_socket(
+                        sock, server_hostname=self.host
+                    )
+                    wrapped.settimeout(read_timeout)
+                    self.sock = wrapped
+                    return
+                except OSError as exc:
+                    last_err = exc
+                    if sock is not None:
+                        sock.close()
+        if last_err is not None:
+            raise last_err
+        raise OSError(f"unable to resolve {self.host}")
+
+
+_SSL_CONTEXT = ssl.create_default_context()
+
+
+class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
+    def https_open(self, req):
+        return self.do_open(_IPv4HTTPSConnection, req, context=_SSL_CONTEXT)
+
+
+def _open_url(req, timeout=18):
+    if urlopen is not urllib.request.urlopen:
+        return urlopen(req, timeout=timeout)
+    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(req, timeout=timeout)
+
+
 def fetch(k, urls=URLS, errors=None):
-    try:
-        with urlopen(
-            Request(urls[k], headers={"User-Agent": "media-discovery/1"}), timeout=12
-        ) as r:
-            items = json.loads(r.read(5000000))
-        if isinstance(items, list) and items:
-            return items
-        reason = "no matches" if items == [] else "invalid payload"
-    except HTTPError as exc:
-        reason = f"HTTP {exc.code}"
-    except OSError:
-        reason = "network error"
-    except ValueError:
-        reason = "invalid payload"
+    attempts = 2 if urlopen is urllib.request.urlopen else 1
+    reason = "network error"
+    for attempt in range(attempts):
+        try:
+            with _open_url(
+                Request(urls[k], headers={"User-Agent": "media-discovery/1"}),
+                timeout=18,
+            ) as r:
+                payload = json.loads(r.read(12000000))
+            items = payload.get("data") if isinstance(payload, dict) else payload
+            if isinstance(items, list) and items:
+                return items
+            reason = "no matches" if items == [] else "invalid payload"
+            break
+        except HTTPError as exc:
+            reason = f"HTTP {exc.code}"
+            break
+        except OSError:
+            reason = "network error"
+            if attempt + 1 < attempts:
+                continue
+        except ValueError:
+            reason = "invalid payload"
+            break
     if errors is not None:
         errors[k] = reason
     return []
@@ -493,8 +629,200 @@ def pipeline_for(item):
     )
 
 
+def _hosted_modality_names(raw):
+    names = []
+    if isinstance(raw, list):
+        for entry in raw:
+            if isinstance(entry, str):
+                names.append(entry.strip().casefold())
+            elif isinstance(entry, dict) and isinstance(entry.get("type"), str):
+                names.append(entry["type"].strip().casefold())
+    return names
+
+
+def _hosted_max_refs(item):
+    raw = item.get("input_modalities")
+    if not isinstance(raw, list):
+        return 0
+    for entry in raw:
+        if isinstance(entry, dict) and entry.get("type") == "image":
+            refs = (entry.get("supported_inputs") or {}).get("references")
+            if isinstance(refs, dict) and isinstance(refs.get("max"), int):
+                return refs["max"]
+            return 1
+    return 0
+
+
+def _iso_from_unix(value):
+    if isinstance(value, (int, float)) and value > 0:
+        return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
+    return None
+
+
+def classify_hosted(item, task, source_key):
+    """Classify one OpenRouter public catalog entry for a task, or return None if inapplicable."""
+    if not isinstance(item, dict):
+        return None
+    # Ignore Hugging Face repo fixtures if tests monkeypatch media.fetch uniformly.
+    if "siblings" in item or ("sha" in item and "created" not in item):
+        return None
+    ident = item.get("id")
+    if not isinstance(ident, str) or "/" not in ident:
+        return None
+    if ident.startswith("openrouter/") or ":" in ident:
+        return None
+    has_or_shape = any(
+        k in item
+        for k in (
+            "created",
+            "canonical_slug",
+            "architecture",
+            "supported_parameters",
+            "pricing_skus",
+            "input_modalities",
+        )
+    )
+    if not has_or_shape:
+        return None
+
+    provider, slug = ident.split("/", 1)
+    slug_cf = slug.casefold()
+    arch = item.get("architecture") if isinstance(item.get("architecture"), dict) else {}
+    in_mods = set(_hosted_modality_names(item.get("input_modalities"))) | set(
+        _hosted_modality_names(arch.get("input_modalities"))
+    )
+    out_mods = set(_hosted_modality_names(item.get("output_modalities"))) | set(
+        _hosted_modality_names(arch.get("output_modalities"))
+    )
+    req_in = set(_hosted_modality_names(item.get("required_input_modalities")))
+    max_refs = _hosted_max_refs(item)
+    frame_images = (
+        item.get("supported_frame_images")
+        if isinstance(item.get("supported_frame_images"), list)
+        else []
+    )
+    params = item.get("supported_parameters")
+    resolutions = item.get("supported_resolutions")
+    transparent_bg = False
+    if isinstance(params, dict):
+        res_spec = params.get("resolution")
+        if isinstance(res_spec, dict) and isinstance(res_spec.get("values"), list):
+            resolutions = res_spec["values"]
+        bg_spec = params.get("background")
+        if isinstance(bg_spec, dict) and isinstance(bg_spec.get("values"), list):
+            transparent_bg = "transparent" in bg_spec["values"]
+
+    is_utility = bool(_HOSTED_UTILITY_RE.search(slug_cf))
+    is_vector = "vector" in slug_cf or "svg" in slug_cf
+    supports_edit = max_refs >= 1 or "image" in in_mods
+    supports_i2v = ("image" in in_mods) or bool(frame_images)
+    supports_t2v = ("video" not in req_in) and (
+        "text" in in_mods or "text" in req_in or not in_mods
+    )
+
+    if source_key == "openrouter-images":
+        if is_utility:
+            return None
+        if task == "edit" and not supports_edit:
+            return None
+        if task in {"photo", "anime"} and is_vector:
+            return None
+    elif source_key == "openrouter-videos":
+        if is_utility:
+            return None
+        if task == "t2v" and not supports_t2v:
+            return None
+        if task == "i2v" and not supports_i2v:
+            return None
+    elif source_key == "openrouter-models":
+        if task == "llm":
+            if "text" not in out_mods or "image" in out_mods or "video" in out_mods:
+                return None
+        elif task == "tts":
+            if "audio" not in out_mods:
+                return None
+        elif task == "stt":
+            if "audio" not in in_mods:
+                return None
+
+    is_open = item.get("is_open_weight") is True
+    created_raw = item.get("created")
+    released = _iso_from_unix(created_raw)
+    caps = {}
+    if source_key == "openrouter-images":
+        caps = {
+            "supports_edit": supports_edit,
+            "max_references": max_refs,
+            "resolutions": resolutions or [],
+            "transparent_background": transparent_bg,
+            "vector": is_vector,
+        }
+    elif source_key == "openrouter-videos":
+        caps = {
+            "supports_t2v": supports_t2v,
+            "supports_i2v": supports_i2v,
+            "resolutions": resolutions or [],
+            "frame_images": frame_images,
+            "generate_audio": bool(item.get("generate_audio")),
+        }
+    else:
+        caps = {
+            "input_modalities": sorted(in_mods),
+            "output_modalities": sorted(out_mods),
+            "context_length": item.get("context_length"),
+        }
+
+    fit = 0
+    if task == "edit":
+        if "edit" in slug_cf:
+            fit += 2
+        if max_refs >= 8:
+            fit += 2
+        elif max_refs >= 1:
+            fit += 1
+    elif task == "editorial":
+        if is_vector or max_refs >= 4:
+            fit += 1
+    elif task == "product" and transparent_bg:
+        fit += 2
+    elif task in {"t2v", "i2v"}:
+        if item.get("generate_audio"):
+            fit += 1
+        if task == "i2v" and len(frame_images) >= 2:
+            fit += 2
+    if item.get("benchmarks"):
+        fit += 1
+
+    row = {
+        "id": ident,
+        "name": item.get("name") or ident,
+        "provider": provider,
+        "canonical_slug": item.get("canonical_slug"),
+        "tasks": [task],
+        "released": released,
+        "date_basis": "openrouter catalog created timestamp",
+        "deployment": "hosted-api",
+        "license_class": "open-weight-hosted" if is_open else "proprietary",
+        "commercial": "review provider ToS & spend budget",
+        "privacy": "external API — never upload private/restricted IP",
+        "capabilities": caps,
+        "pricing": item.get("pricing") or item.get("pricing_skus") or {},
+        "evidence": "openrouter-catalog",
+        "source": "https://openrouter.ai/" + ident,
+        "_rank": (
+            not is_open,
+            fit,
+            release_month(released),
+            int(created_raw) if isinstance(created_raw, (int, float)) else 0,
+        ),
+    }
+    if isinstance(item.get("benchmarks"), dict) and item["benchmarks"]:
+        row["benchmarks"] = item["benchmarks"]
+    return row
+
+
 def task_research(task):
-    """Query public metadata only. Never send a project name or prompt."""
+    """Query public metadata only (open-source HF + hosted OpenRouter). Never send prompts."""
     pipeline = RESEARCH[task]
     params = {
         "pipeline_tag": pipeline,
@@ -537,11 +865,15 @@ def task_research(task):
         )
     for name in SPECIALISTS[pipeline]:
         urls[name] = base + urlencode({**params, "author": name})
+    hosted_source = HOSTED_TASK_SOURCES.get(task)
+    if hosted_source is not None:
+        urls[hosted_source[0]] = hosted_source[1]
     errors = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
         feeds = dict(zip(urls, pool.map(lambda name: fetch(name, urls, errors), urls)))
     leads = {}
     scores = {}
+    hosted_leads = {}
     warnings = []
     for source, entries in feeds.items():
         if not entries:
@@ -552,6 +884,16 @@ def task_research(task):
                 warnings.append(f"{source} failed ({reason})")
             else:
                 warnings.append(f"{source} unavailable or no matches")
+            continue
+        if source.startswith("openrouter-"):
+            for item in entries:
+                try:
+                    hrow = classify_hosted(item, task, source)
+                    if hrow is not None:
+                        hosted_leads[hrow["id"]] = hrow
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    warnings.append(f"{source} invalid entry")
+            continue
         for item in entries:
             try:
                 tag = pipeline_for(item)
@@ -598,9 +940,20 @@ def task_research(task):
     selected = {}
     for row in ranked:
         selected.setdefault(row["id"].split("/")[0].casefold(), row)
+
+    hosted_ranked = sorted(
+        hosted_leads.values(), key=lambda r: r["_rank"], reverse=True
+    )
+    hosted_selected = {}
+    for hrow in hosted_ranked:
+        clean = {k: v for k, v in hrow.items() if k != "_rank"}
+        hosted_selected.setdefault(clean["provider"].casefold(), clean)
+
     checked = datetime.now(timezone.utc).isoformat()
     for row in selected.values():
         row["observed"] = checked
+    for hrow in hosted_selected.values():
+        hrow["observed"] = checked
     return {
         "task": task,
         "checked_at": checked if any(feeds.values()) else None,
@@ -611,7 +964,10 @@ def task_research(task):
         "sources": urls,
         "warnings": warnings,
         "candidates": list(selected.values())[:5],
-        "limits": "Sample of recent repositories with weights and a pipeline or model config. No ranking of quality, rights clearance or local runtime proof.",
+        "closed_source_candidates": list(hosted_selected.values())[:8],
+        "techniques": list(TECHNIQUES_BY_TASK.get(task, ())),
+        "coverage_note": COVERAGE_NOTE,
+        "limits": "Sample of recent open-weight repositories and hosted API catalog entries. No ranking of quality, rights clearance, spend approval, or local runtime proof.",
     }
 
 
@@ -735,9 +1091,51 @@ def discover(export, feeds, previous, errors=None):
         c for c in ranked if c["evidence"] in {"publisher", "tracker", "unsourced"}
     ] + [c for c in ranked if c["evidence"] == "community"][:500]
     ranked.sort(key=rank, reverse=True)
+    hosted_prev = previous.get("closed_source_candidates")
+    hosted_rows = {
+        r["id"]: r
+        for r in (hosted_prev if isinstance(hosted_prev, list) else [])
+        if isinstance(r, dict) and isinstance(r.get("id"), str) and r["id"]
+    }
+    for source, default_task in (
+        ("openrouter-images", "edit"),
+        ("openrouter-videos", "t2v"),
+    ):
+        for item in feeds.get(source, []):
+            try:
+                hrow = classify_hosted(item, default_task, source)
+                if hrow is None:
+                    continue
+                clean = {k: v for k, v in hrow.items() if k != "_rank"}
+                clean["observed"] = checked
+                if source == "openrouter-images":
+                    tasks = ["editorial", "photo", "product", "anime"]
+                    if clean["capabilities"].get("supports_edit"):
+                        tasks.insert(0, "edit")
+                    clean["tasks"] = tasks
+                elif source == "openrouter-videos":
+                    tasks = []
+                    if clean["capabilities"].get("supports_t2v"):
+                        tasks.append("t2v")
+                    if clean["capabilities"].get("supports_i2v"):
+                        tasks.append("i2v")
+                    clean["tasks"] = tasks or ["t2v"]
+                hosted_rows[clean["id"]] = clean
+            except (KeyError, TypeError, AttributeError, ValueError):
+                warnings.append(f"invalid {source} entry")
+
+    hosted_ranked = sorted(
+        hosted_rows.values(),
+        key=lambda r: (
+            r.get("license_class") == "proprietary",
+            str(r.get("released") or ""),
+            r.get("id", ""),
+        ),
+        reverse=True,
+    )
     if any(c["evidence"] == "unsourced" for c in ranked):
         warnings.append("tracker entries lack primary sources")
-    model_feeds_ok = any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS])
+    model_feeds_ok = any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS, *HOSTED_URLS])
     if not model_feeds_ok and any(feeds.values()):
         warnings.append("no model feeds refreshed; cached candidates unverified")
     return dict(
@@ -749,7 +1147,9 @@ def discover(export, feeds, previous, errors=None):
         else "offline",
         warnings=warnings,
         candidates=ranked,
+        closed_source_candidates=hosted_ranked,
         updates=updates,
+        coverage_note=COVERAGE_NOTE,
         exported_at=export.get("exported_at"),
         authority="research only",
     )
@@ -778,7 +1178,11 @@ def main():
         lookup_warnings = report["warnings"]
         if report["network_status"] != "offline":
             print(json.dumps(report, indent=2))
-            return 0 if report["candidates"] else 1
+            return (
+                0
+                if (report["candidates"] or report["closed_source_candidates"])
+                else 1
+            )
     previous, cache_warnings = _load_cache(path)
     feeds = {}
     feed_errors = {}
@@ -787,7 +1191,7 @@ def main():
             feeds = dict(
                 zip(URLS, pool.map(lambda k: fetch(k, URLS, feed_errors), URLS))
             )
-    if not any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS]):
+    if not any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS, *HOSTED_URLS]):
         offline_warnings = [
             "No live model metadata. Cache unverified. Check local incumbent only.",
             *cache_warnings,
@@ -804,6 +1208,7 @@ def main():
                     checked_at=previous.get("checked_at"),
                     cache=str(path),
                     candidates=[],
+                    closed_source_candidates=[],
                     warnings=offline_warnings,
                 )
             )

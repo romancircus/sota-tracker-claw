@@ -273,3 +273,144 @@ def test_mixed_permissive_and_noncommercial_or_gated_never_open_weight(lookup):
     )[0]
     assert gated["license_class"] == "restricted"
     assert mixed["license_class"] == "restricted"
+
+
+def test_closed_source_hosted_discovery_separates_families_and_privacy(monkeypatch):
+    hosted_images = [
+        {
+            "id": "google/gemini-nano-banana-3",
+            "name": "Google: Nano Banana 3",
+            "canonical_slug": "google/gemini-nano-banana-3-20261208",
+            "created": 1796749366,
+            "is_open_weight": False,
+            "input_modalities": [
+                {"type": "image", "supported_inputs": {"references": {"min": 0, "max": 14}}},
+                {"type": "text"},
+            ],
+            "output_modalities": [{"type": "image"}],
+            "benchmarks": {"design_arena": [{"category": "imageediting", "rank": 1}]},
+        },
+        {
+            "id": "google/gemini-nano-banana-3:batch",
+            "name": "Google: Nano Banana 3 (batch)",
+            "created": 1796749366,
+            "is_open_weight": False,
+            "input_modalities": [{"type": "image"}, {"type": "text"}],
+        },
+        {
+            "id": "recraft/remove-background",
+            "name": "Recraft: Remove Background",
+            "created": 1796400000,
+            "input_modalities": [{"type": "image"}],
+        },
+        {
+            "id": "openai/gpt-image-2.6-sunburst",
+            "name": "OpenAI: GPT Image 2.6 Sunburst",
+            "created": 1793800000,
+            "is_open_weight": False,
+            "input_modalities": [
+                {"type": "text"},
+                {"type": "image", "supported_inputs": {"references": {"min": 0, "max": 16}}},
+            ],
+        },
+        {
+            "id": "recraft/recraft-v2",
+            "name": "Recraft: Recraft V2",
+            "created": 1796300000,
+            "input_modalities": [{"type": "text"}],
+        },
+    ]
+
+    def mixed_fetch(name, urls, errors=None):
+        if name == "openrouter-images":
+            return hosted_images
+        if name == "image-to-image":
+            return [model("Qwen/Edit-Open", pipeline_tag="image-to-image")]
+        return []
+
+    monkeypatch.setattr(media, "fetch", mixed_fetch)
+    report = media.task_research("edit")
+    assert [c["id"] for c in report["candidates"]] == ["Qwen/Edit-Open"]
+    closed_ids = [c["id"] for c in report["closed_source_candidates"]]
+    assert closed_ids == [
+        "google/gemini-nano-banana-3",
+        "openai/gpt-image-2.6-sunburst",
+    ]
+    assert all(c["deployment"] == "hosted-api" for c in report["closed_source_candidates"])
+    assert all(c["license_class"] == "proprietary" for c in report["closed_source_candidates"])
+    assert all("never upload private" in c["privacy"] for c in report["closed_source_candidates"])
+    assert report["techniques"]
+    assert "OpenRouter" in report["coverage_note"]
+
+
+def test_closed_source_video_filters_t2v_vs_i2v_and_skips_upscalers(monkeypatch):
+    hosted_videos = [
+        {
+            "id": "black-forest-labs/flux-video-upscale",
+            "name": "FLUX Video Upscale V2",
+            "created": 1797955200,
+            "required_input_modalities": ["video"],
+            "input_modalities": [{"type": "video"}],
+        },
+        {
+            "id": "bytedance/seedance-2.6",
+            "name": "ByteDance: Seedance 2.6",
+            "created": 1797944619,
+            "generate_audio": True,
+            "supported_frame_images": ["first_frame", "last_frame"],
+            "required_input_modalities": ["text"],
+            "input_modalities": [{"type": "text"}, {"type": "image"}],
+        },
+        {
+            "id": "google/veo-3.1",
+            "name": "Google: Veo 3.1",
+            "created": 1785000000,
+            "generate_audio": True,
+            "required_input_modalities": ["text"],
+            "input_modalities": [{"type": "text"}],
+        },
+    ]
+
+    def mixed_fetch(name, urls, errors=None):
+        if name == "openrouter-videos":
+            return hosted_videos
+        return []
+
+    monkeypatch.setattr(media, "fetch", mixed_fetch)
+    t2v = media.task_research("t2v")
+    i2v = media.task_research("i2v")
+    assert [c["id"] for c in t2v["closed_source_candidates"]] == [
+        "bytedance/seedance-2.6",
+        "google/veo-3.1",
+    ]
+    assert [c["id"] for c in i2v["closed_source_candidates"]] == [
+        "bytedance/seedance-2.6",
+    ]
+    assert i2v["closed_source_candidates"][0]["capabilities"]["frame_images"] == [
+        "first_frame",
+        "last_frame",
+    ]
+
+
+def test_discover_captures_closed_source_alongside_open_weight():
+    report = media.discover(
+        {"exported_at": "today", "models": []},
+        {
+            "image-to-image": [model("Qwen/Edit-Open", pipeline_tag="image-to-image")],
+            "openrouter-images": [
+                {
+                    "id": "google/gemini-nano-banana-3",
+                    "name": "Google: Nano Banana 3",
+                    "created": 1796749366,
+                    "is_open_weight": False,
+                    "input_modalities": [{"type": "text"}, {"type": "image"}],
+                }
+            ],
+        },
+        {},
+    )
+    assert [c["id"] for c in report["candidates"]] == ["Qwen/Edit-Open"]
+    assert [c["id"] for c in report["closed_source_candidates"]] == [
+        "google/gemini-nano-banana-3"
+    ]
+    assert "edit" in report["closed_source_candidates"][0]["tasks"]
