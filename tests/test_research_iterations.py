@@ -177,3 +177,99 @@ def test_explicit_null_output_skips_writing_but_symlinks_are_rejected(tmp_path):
 def test_unreviewed_terms_require_review(lookup, license_id):
     row = lookup(model(cardData={"license": license_id}, tags=[]))[0]
     assert row["license_class"] == "unknown" and row["commercial"] == "review required"
+
+
+def test_partial_outage_returns_live_candidates_and_surfaces_failed_source(monkeypatch):
+    def mixed_fetch(key, urls, errors):
+        if key == "image-to-image":
+            return [model("Qwen/Edit-Live", pipeline_tag="image-to-image")]
+        errors[key] = "HTTP 503"
+        return []
+
+    monkeypatch.setattr(media, "fetch", mixed_fetch)
+    report = media.task_research("edit")
+    assert report["network_status"] == "partial"
+    assert [c["id"] for c in report["candidates"]] == ["Qwen/Edit-Live"]
+    assert any("503" in w for w in report["warnings"])
+
+
+def test_offline_explicit_flag_exits_zero_and_never_trusts_stale_cache(
+    monkeypatch, tmp_path, capsys
+):
+    cache = tmp_path / "candidates.json"
+    cache.write_text(
+        json.dumps(
+            {
+                "checked_at": "2026-01-01T00:00:00+00:00",
+                "candidates": [{"id": "Qwen/Stale-Model"}],
+            }
+        )
+    )
+    monkeypatch.setattr(
+        "sys.argv", ["media_candidates.py", "--offline", "--output", str(cache)]
+    )
+    assert media.main() == 0
+    report = json.loads(capsys.readouterr().out)
+    assert report["network_status"] == "offline"
+    assert report["checked_at"] == "2026-01-01T00:00:00+00:00"
+    assert report["candidates"] == []
+    assert any("Cache unverified" in w for w in report["warnings"])
+
+
+def test_video_and_stt_tasks_separate_distinct_families_and_restricted_terms(lookup):
+    t2v_rows = lookup(
+        model(
+            "Wan-AI/Wan2.2-T2V",
+            pipeline_tag="text-to-video",
+            cardData={"license": "apache-2.0"},
+            tags=["license:apache-2.0"],
+        ),
+        model(
+            "Lightricks/LTX-2.5",
+            pipeline_tag="text-to-video",
+            gated=True,
+            cardData={"license": "other"},
+            tags=[],
+        ),
+        task="t2v",
+    )
+    assert [r["id"] for r in t2v_rows] == ["Wan-AI/Wan2.2-T2V", "Lightricks/LTX-2.5"]
+    assert t2v_rows[0]["license_class"] == "open-weight"
+    assert t2v_rows[1]["license_class"] == "restricted"
+
+    stt_rows = lookup(
+        model(
+            "Qwen/Qwen3-ASR",
+            pipeline_tag="automatic-speech-recognition",
+            cardData={"license": "apache-2.0"},
+            tags=["license:apache-2.0"],
+        ),
+        model(
+            "openai/whisper-large-v3-turbo",
+            pipeline_tag="automatic-speech-recognition",
+            cardData={"license": "mit"},
+            tags=["license:mit"],
+        ),
+        task="stt",
+    )
+    assert {r["id"].split("/")[0] for r in stt_rows} == {"Qwen", "openai"}
+
+
+def test_mixed_permissive_and_noncommercial_or_gated_never_open_weight(lookup):
+    gated = lookup(
+        model(
+            "Qwen/Gated-Model",
+            gated=True,
+            cardData={"license": "apache-2.0"},
+            tags=["license:apache-2.0"],
+        )
+    )[0]
+    mixed = lookup(
+        model(
+            "Qwen/Mixed-NC",
+            cardData={"license": ["apache-2.0", "cc-by-nc-4.0"]},
+            tags=["license:apache-2.0", "license:cc-by-nc-4.0"],
+        )
+    )[0]
+    assert gated["license_class"] == "restricted"
+    assert mixed["license_class"] == "restricted"
