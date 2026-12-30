@@ -1,0 +1,62 @@
+name: Prompt Guides Daily Freshness Check
+
+on:
+  schedule:
+    - cron: '15 6 * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/prompt_guides.py'
+      - 'scripts/_http_transport.py'
+      - 'scripts/compile_briefs.py'
+      - 'bin/sota'
+      - 'data/guides/**'
+      - 'compiled/**'
+      - 'tests/test_prompt_guides.py'
+      - 'tests/test_compile_briefs.py'
+
+permissions:
+  contents: read
+
+jobs:
+  unit-and-py39:
+    # WHY: GitHub Actions ubuntu-latest (26.04) dropped Python 3.9 binaries; pin 24.04 for py3.9 matrix.
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        python-version: ['3.9', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run prompt_guides unit test suite
+        run: python3 -m unittest tests/test_prompt_guides.py -v
+
+  live-freshness:
+    runs-on: ubuntu-latest
+    needs: unit-and-py39
+    # WHY: Live checks hit 13 third-party docs hosts (WAF/transient-sensitive on PR runners); run on schedule/manual dispatch like daily-scrape.yml.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Live verify all prompt guide pins (fail on drift/missing/stale)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          python3 scripts/prompt_guides.py --check-all --fail-on-stale --no-gh-cli > /tmp/prompt-guides-check.json
+          rc=$?
+          set -e
+          python3 -c '
+          import json
+          d = json.load(open("/tmp/prompt-guides-check.json"))
+          print("Checked", d["total_models"], "models: live_verified=", d["live_verified_count"], "stale=", d["stale_count"], "unverified=", d["unverified_count"], "review_due=", d["review_due_count"])
+          for m in d["models"]:
+              if not m["freshness_verified"] or m["failed_sources"]:
+                  print("DRIFT/FAIL:", m["canonical_id"], m["update_status"], m["failed_sources"])
+          '
+          exit "$rc"

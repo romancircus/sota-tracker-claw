@@ -1,0 +1,258 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "midjourney/v7",
+      "display_name": "Midjourney v7 (Direct-Only)",
+      "family": "midjourney",
+      "version": "7",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "anime",
+        "product"
+      ],
+      "vendor_ids": {
+        "midjourney_direct": "v7"
+      },
+      "aliases": [
+        "midjourney/v7",
+        "midjourney-v7",
+        "midjourney v7",
+        "mj v7",
+        "mj-v7"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Midjourney Official Parameter List documentation",
+          "url": "https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List",
+          "human_url": "https://docs.midjourney.com/hc/en-us/articles/32859204029709-Parameter-List",
+          "expected_tokens": [
+            "Parameter List",
+            "--ar",
+            "--stylize",
+            "--no",
+            "--sref"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_syntax": {
+        "style": "evocative visual prompt followed by space-separated double-dash flags at the VERY END (zero punctuation inside flags)",
+        "negative_prompt": "--no <comma-separated exclusions> (e.g. '--no text, blur')",
+        "reference_syntax": "--sref <url> (--sw 0-1000) for style transfer; --cref <url> (--cw 0-100) for character lock",
+        "text_rendering": "enclose exact short text in double quotes",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "version_flag": "--v 7",
+          "stylize_range": "0-1000 (--s)",
+          "chaos_range": "0-100 (--c)",
+          "raw_mode": "--style raw"
+        },
+        "aspect_ratio_flag": "--ar W:H (e.g. --ar 16:9, --ar 2:3)"
+      },
+      "runtime_pitfalls": [
+        "Direct-only web/Discord platform (NOT on OpenRouter; no official public REST API) \u2014 never send private/unreleased studio IP.",
+        "NEVER put trailing commas/periods inside or after double-dash parameters (breaks parsing)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Place all double-dash parameters at the VERY END of the prompt separated by spaces with NO punctuation inside parameter blocks (e.g. '... --ar 2:3 --v 7 --s 250 --style raw').",
+        "Use --no <items> for exclusions, --style raw to reduce default aesthetic smoothing, --sref/--sw (0-1000) for style lock, and --cref/--cw (0-100) for character consistency.",
+        "Direct-only ecosystem (not available via OpenRouter); confirm Midjourney commercial plan tier (Stealth Mode / revenue threshold) and never upload private IP."
+      ],
+      "do_not_confuse_with": [
+        "Midjourney v6 / v6.1: older versions with different stylize/personalization defaults."
+      ],
+      "unknowns": [
+        "Confirm current Midjourney v7 personalization profile requirements and Stealth Mode commercial ToS directly on midjourney.com."
+      ]
+    },
+    {
+      "canonical_id": "kling/kling-4.5",
+      "display_name": "Kling 4.5 (Direct / Runway Dev)",
+      "family": "kling",
+      "version": "4.5",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "kling_direct": "kling-4.5",
+        "runway_dev": "kling_4_5"
+      },
+      "aliases": [
+        "kling/kling-4.5",
+        "kling/v4.5-preview",
+        "kling-4.5",
+        "kling 4.5",
+        "kling_4_5"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "KlingAI Open Platform official API overview",
+          "url": "https://kling.ai/document-api/quickStart/productIntroduction/overview",
+          "human_url": "https://kling.ai/document-api/quickStart/productIntroduction/overview",
+          "expected_tokens": [
+            "KlingAI"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "official_doc",
+          "label": "Runway Dev available models listing Kling 4.5",
+          "url": "https://docs.dev.runwayml.com/guides/models/",
+          "human_url": "https://docs.dev.runwayml.com/guides/models/",
+          "expected_tokens": [
+            "Kling 4.5",
+            "kling_4_5"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_syntax": {
+        "style": "Subject + Explicit Visible Action + Scene/Setting + Camera Language + Lighting/Atmosphere (concrete visual traits, no abstract buzzwords)",
+        "negative_prompt": "avoid vague adjectives; use concrete motion/lighting language",
+        "reference_syntax": "up to 9 refer_image references on direct Kling API",
+        "text_rendering": null,
+        "audio_cues": "describe sound/dialogue cleanly when targeting audio-enabled endpoints"
+      },
+      "parameters": {
+        "default": {
+          "draft_resolution": "480p",
+          "precision_resolution": "1080p",
+          "max_chars_en": 52000,
+          "max_chars_non_en": 22000
+        },
+        "resolutions": {
+          "supported": [
+            "480p",
+            "1080p"
+          ],
+          "pass_via_api": "setting.resolution / setting.aspect_ratio"
+        },
+        "max_references": 9
+      },
+      "runtime_pitfalls": [
+        "Not on OpenRouter \u2014 accessible via Kling Open Platform (kling.ai) or partner routers (Runway Dev kling_4_5, fal.ai).",
+        "Pass resolution and aspect_ratio in JSON payload fields rather than relying solely on prompt text."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Follow Kling's concrete 5-part scene direction: Subject + Explicit Visible Action + Scene/Setting + Camera Language + Lighting/Atmosphere.",
+        "Pass resolution (480p Draft Mode vs 1080p Precision Mode) and aspect_ratio via structured API settings rather than text strings; supports up to 9 refer_image inputs on direct API.",
+        "Not listed on OpenRouter; check Kling Open Platform or Runway Dev partner pricing/ToS and never upload private IP."
+      ],
+      "do_not_confuse_with": [
+        "Kling 4.0 / 4.0 Flash (kling_4 / kling_4_flash): earlier tiers with different pricing/quality tradeoffs."
+      ],
+      "unknowns": [
+        "Kling Open Platform docs are SPA-rendered; confirm exact endpoint payload schema inside the logged-in developer console before production API calls."
+      ]
+    },
+    {
+      "canonical_id": "ideogram/ideogram-4.6",
+      "display_name": "Ideogram 4.6 (Direct API v2)",
+      "family": "ideogram",
+      "version": "4.6",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "product",
+        "edit"
+      ],
+      "vendor_ids": {
+        "ideogram_api_v2": "ideogram-4-6"
+      },
+      "aliases": [
+        "ideogram/ideogram-4.6",
+        "ideogram/v4.6",
+        "ideogram-4.6",
+        "ideogram 4.6",
+        "ideogram-4-6"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Ideogram API v2 model selection guide",
+          "url": "https://developer.ideogram.ai/v2/ideogram-api/models.md",
+          "human_url": "https://developer.ideogram.ai/v2/ideogram-api/models",
+          "expected_tokens": [
+            "Ideogram",
+            "/v2/"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "official_doc",
+          "label": "Ideogram API v2 Precise Edit with Ideogram 4.6 specification",
+          "url": "https://developer.ideogram.ai/v2/api-reference/images/precise-edit/ideogram-4-6.md",
+          "human_url": "https://developer.ideogram.ai/v2/api-reference/images/precise-edit/ideogram-4-6",
+          "expected_tokens": [
+            "Ideogram 4.6",
+            "precise-edit/ideogram-4-6",
+            "context_window",
+            "16777216"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_syntax": {
+        "style": "plain text ([image type] of [subject], [action/placement], [setting], [lighting], [style]. Add text that reads \"...\") OR structured JSON captions (bbox, color_palette)",
+        "negative_prompt": "avoid conflicting style words; state exact typography & exclusions explicitly",
+        "reference_syntax": "multipart/form-data image + optional reference_images + mask + context_window (auto or y_min,x_min,y_max,x_max)",
+        "text_rendering": "top-tier typography; enclose exact copy in double quotes",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "endpoint_pattern": "POST /v2/{content}/{action}/ideogram-4-6",
+          "max_whole_image_pixels": 16777216
+        },
+        "high_res_edit": {
+          "param": "context_window='auto' (with mask) or 'y_min,x_min,y_max,x_max' for full-res 4K/8K edits"
+        }
+      },
+      "runtime_pitfalls": [
+        "Whole-image edits cap at 16,777,216 pixels (4096x4096 area); for 4K/8K full-resolution edits set context_window so unedited pixels remain untouched.",
+        "API v2 puts the model ID in the URL path (POST /v2/{content}/{action}/{model}); direct API only (not on OpenRouter)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Structure plain-text prompts predictably ([image type] of [subject], [action/placement], [setting], [lighting], [style]. Add text that reads \"[exact words]\") or use structured JSON captions for strict bbox/color_palette control.",
+        "For Ideogram 4.6 Precise Edit via API v2 (POST /v2/image/precise-edit/ideogram-4-6, multipart/form-data), supply image + optional reference_images + mask; set context_window ('auto' with mask or y_min,x_min,y_max,x_max) to edit >16.7 MP (4K/8K) images without downscaling.",
+        "Direct-only API (not on OpenRouter); never upload unreleased/private IP."
+      ],
+      "do_not_confuse_with": [
+        "Ideogram 4.5 / v3: older endpoints (v1 API paths differ from v2 path-based model routing)."
+      ],
+      "unknowns": [
+        "Confirm current Ideogram API v2 rate limits and pricing tiers on developer.ideogram.ai before production batches."
+      ]
+    }
+  ]
+}

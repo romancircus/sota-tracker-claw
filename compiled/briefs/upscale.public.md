@@ -1,0 +1,14 @@
+# SOTA Brief upscale (public) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
+Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+## Open-Commercial (local)
+- Comfy-Org/RelayVSR@202c35eb0a | - | permissive | INSTALLED | VRAM:unmeasured | comfy:2
+- kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers@8e0e442f31 | - | permissive | not-inst | VRAM:unmeasured | comfy:0
+## Open-Frontier (restricted)
+- Lightricks/ltxv-spatial-upscaler-0.9.7@c96c168c2b | - | restricted | not-inst | VRAM:unmeasured
+- mlx-community/RelayVSR-bf16@346abf7430 | - | unknown | not-inst | VRAM:unmeasured
+## Closed / Hosted
+- black-forest-labs/flux-video-upscale | - | n/a
+## Techniques
+- Decouple Stage-1 composition from Stage-2 SeedVR2-7B INT8 (stills) or RelayVSR (video) after contact-sheet QA.
+- Use FP8 mixed/e4m3fn, INT8-ConvRot (22B video/VSR), or NVFP4 to stay below the 29.3 GiB RTX 5090 ceiling.
+Ban: FLUX.1-dev, IP-Adapter, Redux, BAGEL, OmniGen2, SDXL, SVD. Full params: sota guide <id>.

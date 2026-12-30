@@ -1,0 +1,364 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "black-forest-labs/FLUX.2-klein-4B",
+      "display_name": "FLUX.2 [klein] 4B",
+      "family": "flux.2",
+      "version": "klein-4b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "permissive_apache_2_0",
+      "license_note": "Apache-2.0 with pinned LICENSE.md at HF revision e7b7dc27 (gated=false).",
+      "tasks": [
+        "edit",
+        "photo",
+        "editorial",
+        "product"
+      ],
+      "vendor_ids": {
+        "huggingface": "black-forest-labs/FLUX.2-klein-4B",
+        "openrouter": "black-forest-labs/flux.2-klein-4b"
+      },
+      "aliases": [
+        "black-forest-labs/FLUX.2-klein-4B",
+        "flux.2-klein-4b",
+        "flux2-klein-4b",
+        "flux 2 klein 4b",
+        "flux.2 klein 4b",
+        "flux.2 [klein] 4b"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face black-forest-labs/FLUX.2-klein-4B model card and pinned LICENSE.md",
+          "repo": "black-forest-labs/FLUX.2-klein-4B",
+          "pinned_sha": "e7b7dc27f91deacad38e78976d1f2b499d76a294",
+          "pinned_last_modified": "2026-02-24T00:18:56.000Z",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/blob/e7b7dc27f91deacad38e78976d1f2b499d76a294/README.md"
+        },
+        {
+          "kind": "official_doc",
+          "label": "Black Forest Labs FLUX.2 prompting guide",
+          "url": "https://docs.bfl.ai/guides/prompting_guide_flux2.md",
+          "human_url": "https://docs.bfl.ai/guides/prompting_guide_flux2",
+          "expected_tokens": [
+            "FLUX.2",
+            "No negative prompts",
+            "Subject + Action + Style + Context"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "official_doc",
+          "label": "Black Forest Labs FLUX.2 image editing guide",
+          "url": "https://docs.bfl.ai/flux_2/flux2_image_editing.md",
+          "human_url": "https://docs.bfl.ai/flux_2/flux2_image_editing",
+          "expected_tokens": [
+            "FLUX.2 Image Editing",
+            "klein"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_rules": [
+        "Follow BFL's FLUX.2 structure: Subject + Action + Style + Context, describing exact desired changes in positive natural language.",
+        "Do NOT use negative prompts: FLUX.2 explicitly does not support negative prompts; state what you want instead of what to omit.",
+        "Unified text-to-image and multi-reference editing via Flux2KleinPipeline (sub-second distilled variant; verify local VRAM peak on solapsvs before claiming hardware fit\u2014README cites ~13GB consumer GPU as vendor estimate only).",
+        "Keep private IP execution 100% local using HF open weights\u2014do not route private assets through the hosted BFL or OpenRouter API endpoints."
+      ],
+      "do_not_confuse_with": [
+        "black-forest-labs/FLUX.2-dev (e8af80c9) and FLUX.2-klein-9B (1498bcb8): gated non-commercial weights (flux-non-commercial-license), NOT Apache-2.0.",
+        "FLUX 3 Image Klein (5.6B): newer generation requiring a prompt upsampler (docs.bfl.ai/flux_3/flux3_image_klein.md); do not mix FLUX 3 bounding-box/upsampler rules with FLUX.2-klein-4B."
+      ],
+      "unknowns": [
+        "No standalone Klein-only prompting guide URL exists on docs.bfl.ai (prompting_guide_flux2_klein returned HTTP 404 on 2026-12-24); guidance combines the pinned HF README with BFL's FLUX.2 family prompting and editing guides.",
+        "Peak VRAM on solapsvs RTX 5090 for multi-reference Flux2KleinPipeline is not yet locally measured; vendor README ~13GB figure is unmeasured on our host."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Not currently installed on solapsvs (check solapsvs-media-probe before assuming local availability).",
+        "Never send private IP to the optional OpenRouter endpoint; use HF Apache-2.0 weights locally on solapsvs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "Subject + Action + Style + Context in positive natural prose",
+        "negative_prompt": "UNSUPPORTED \u2014 do not use negative prompts; state positive replacements only",
+        "reference_syntax": "Flux2KleinPipeline multi-reference input list",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 4,
+          "guidance_scale": 1.0,
+          "variant": "distilled 4B"
+        },
+        "resolutions": {
+          "multiple_of": 16,
+          "recommended": [
+            "1024x1024"
+          ]
+        }
+      }
+    },
+    {
+      "canonical_id": "black-forest-labs/FLUX.2-klein-9B",
+      "display_name": "FLUX.2 [klein] 9B (Non-Commercial Gated)",
+      "family": "flux.2",
+      "version": "klein-9b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "non-commercial",
+      "commercial_status": "blocked_non_commercial",
+      "license_note": "Gated (gated=auto) under flux-non-commercial-license; commercial use requires a separate BFL commercial license.",
+      "tasks": [
+        "edit",
+        "photo",
+        "editorial"
+      ],
+      "vendor_ids": {
+        "huggingface": "black-forest-labs/FLUX.2-klein-9B"
+      },
+      "aliases": [
+        "black-forest-labs/FLUX.2-klein-9B",
+        "flux.2-klein-9b",
+        "flux2-klein-9b",
+        "flux 2 klein 9b",
+        "flux.2 [klein] 9b"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face black-forest-labs/FLUX.2-klein-9B model card and LICENSE.md",
+          "repo": "black-forest-labs/FLUX.2-klein-9B",
+          "pinned_sha": "1498bcb8aaebb230bae82c34b02ecc4087beebac",
+          "pinned_last_modified": "2026-11-19T14:18:16.000Z",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-9B/blob/1498bcb8aaebb230bae82c34b02ecc4087beebac/README.md"
+        },
+        {
+          "kind": "official_doc",
+          "label": "Black Forest Labs FLUX.2 prompting guide",
+          "url": "https://docs.bfl.ai/guides/prompting_guide_flux2.md",
+          "human_url": "https://docs.bfl.ai/guides/prompting_guide_flux2",
+          "expected_tokens": [
+            "FLUX.2",
+            "No negative prompts"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_rules": [
+        "NON-COMMERCIAL EVALUATION ONLY unless a BFL commercial license is on file.",
+        "Use Subject + Action + Style + Context positive descriptions; FLUX.2 does not support negative prompts."
+      ],
+      "do_not_confuse_with": [
+        "black-forest-labs/FLUX.2-klein-4B (e7b7dc27): Apache-2.0 open-weight commercial-friendly variant."
+      ],
+      "unknowns": [
+        "Non-commercial license blocks commercial studio production without explicit operator commercial license clearance."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Gated flux-non-commercial-license; not installed on solapsvs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "Subject + Action + Style + Context in positive natural prose",
+        "negative_prompt": "UNSUPPORTED \u2014 positive phrasing only",
+        "reference_syntax": "Flux2KleinPipeline",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "variant": "gated 9B non-commercial"
+        }
+      }
+    },
+    {
+      "canonical_id": "black-forest-labs/FLUX.2-dev",
+      "display_name": "FLUX.2 [dev] (Non-Commercial Gated)",
+      "family": "flux.2",
+      "version": "dev",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "non-commercial",
+      "commercial_status": "blocked_non_commercial",
+      "license_note": "Gated (gated=auto) under flux-non-commercial-license; commercial use requires a separate BFL commercial license.",
+      "tasks": [
+        "edit",
+        "photo",
+        "editorial"
+      ],
+      "vendor_ids": {
+        "huggingface": "black-forest-labs/FLUX.2-dev"
+      },
+      "aliases": [
+        "black-forest-labs/FLUX.2-dev",
+        "flux.2-dev",
+        "flux2-dev",
+        "flux 2 dev"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face black-forest-labs/FLUX.2-dev model card and LICENSE.md",
+          "repo": "black-forest-labs/FLUX.2-dev",
+          "pinned_sha": "e8af80c9dd820ab07ee4171d024f03e5c4b3024b",
+          "pinned_last_modified": "2026-11-19T14:20:59.000Z",
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-dev/blob/e8af80c9dd820ab07ee4171d024f03e5c4b3024b/README.md"
+        },
+        {
+          "kind": "official_doc",
+          "label": "Black Forest Labs FLUX.2 prompting guide",
+          "url": "https://docs.bfl.ai/guides/prompting_guide_flux2.md",
+          "human_url": "https://docs.bfl.ai/guides/prompting_guide_flux2",
+          "expected_tokens": [
+            "FLUX.2",
+            "No negative prompts"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_rules": [
+        "NON-COMMERCIAL EVALUATION ONLY unless a BFL commercial license is on file.",
+        "Use Subject + Action + Style + Context positive descriptions; FLUX.2 does not support negative prompts."
+      ],
+      "do_not_confuse_with": [
+        "black-forest-labs/FLUX.2-klein-4B (e7b7dc27): Apache-2.0 open-weight commercial-friendly variant."
+      ],
+      "unknowns": [
+        "Non-commercial license blocks commercial studio production without explicit operator commercial license clearance."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "solapsvs models/image/FLUX.2-dev is INCOMPLETE (no transformer/ weights installed; only ae/vae/tokenizer/scheduler) \u2014 do NOT treat as runnable locally.",
+        "Gated flux-non-commercial-license blocks commercial production without a separate BFL commercial license."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "Subject + Action + Style + Context in positive natural prose",
+        "negative_prompt": "UNSUPPORTED \u2014 positive phrasing only",
+        "reference_syntax": "Flux2Pipeline multi-reference editing",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 28,
+          "guidance_scale": 3.5
+        }
+      }
+    },
+    {
+      "canonical_id": "black-forest-labs/flux-3-image-klein",
+      "display_name": "FLUX 3 Image Klein (5.6B, Kommunity License)",
+      "family": "flux-3",
+      "version": "klein-5.6b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Gated (gated=auto) under FLUX Kommunity License (flux-kommunity-license); manual legal/commercial review required before external commercial studio release.",
+      "tasks": [
+        "edit",
+        "editorial",
+        "anime",
+        "photo"
+      ],
+      "vendor_ids": {
+        "huggingface": "black-forest-labs/flux-3-image-klein",
+        "bfl_api": "flux-3-image-klein"
+      },
+      "aliases": [
+        "black-forest-labs/flux-3-image-klein",
+        "flux-3-image-klein",
+        "flux 3 image klein",
+        "flux3-image-klein",
+        "FLUX.3-Image-Klein",
+        "flux3-image-klein-bf16",
+        "flux3-image-klein-bf16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face black-forest-labs/flux-3-image-klein repository metadata",
+          "repo": "black-forest-labs/flux-3-image-klein",
+          "pinned_sha": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+          "pinned_last_modified": "2026-11-19T14:15:56.000Z",
+          "url": "https://huggingface.co/black-forest-labs/flux-3-image-klein/tree/3b767ff9b5261d71645e2ec49d87d298d955238d"
+        },
+        {
+          "kind": "official_doc",
+          "label": "Black Forest Labs FLUX 3 Image Klein official guide",
+          "url": "https://docs.bfl.ai/flux_3/flux3_image_klein.md",
+          "human_url": "https://docs.bfl.ai/flux_3/flux3_image_klein",
+          "expected_tokens": [
+            "FLUX 3 Image Klein",
+            "Always run a prompt upsampler",
+            "FLUX Kommunity License"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_rules": [
+        "ALWAYS run a prompt upsampler (e.g. local qwen3.5_9b_flux3_prompt_upsampler on solapsvs): BFL explicitly states the model is trained on upsampler captions and raw typed prompts yield noticeably weaker results.",
+        "Respect variant recipes: Klein Distilled uses 16 steps / CFG 1; Klein Base uses 50 steps / CFG 3.5 (preferred for fine-tuning / LoRA). Supports up to 4K, up to 10 references, and bounding boxes.",
+        "Default Klein edits match the first reference size automatically (Klein has no match_input parameter).",
+        "Run local weights strictly on solapsvs (Tailscale, 32 GB RTX 5090) for private IP; clear FLUX Kommunity License terms before commercial shipping."
+      ],
+      "do_not_confuse_with": [
+        "black-forest-labs/FLUX.2-klein-4B (e7b7dc27): Apache-2.0 4B FLUX.2 model (no FLUX 3 bounding boxes or mandatory FLUX 3 prompt upsampler).",
+        "black-forest-labs/flux-3-1-image: hosted-only proprietary FLUX 3.1 API."
+      ],
+      "unknowns": [
+        "FLUX Kommunity License text requires HF authentication to inspect directly (HTTP 401 unauthenticated on raw LICENSE.md); verify full terms in the gated HF repo before commercial deployment."
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/flux3-image-klein-bf16.safetensors",
+        "text_encoders/qwen3.5_9b_flux3_prompt_upsampler_w4a8.safetensors",
+        "text_encoders/qwen3.5_9b_int8_convrot.safetensors",
+        "vae/flux2-vae.safetensors"
+      ],
+      "runtime_pitfalls": [
+        "Skipping the local prompt upsampler (qwen3.5_9b_flux3_prompt_upsampler_w4a8) severely degrades quality.",
+        "Gated FLUX Kommunity License requires manual legal/commercial review before external commercial release."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "ALWAYS pass through qwen3.5_9b_flux3_prompt_upsampler before generation",
+        "negative_prompt": "UNSUPPORTED \u2014 positive phrasing only",
+        "reference_syntax": "up to 10 references ('image 1', 'image 2') + optional bounding_boxes; auto-matches first reference size",
+        "text_rendering": "quote exact text inside upsampled prompt",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 16,
+          "cfg": 1.0,
+          "variant": "Klein Distilled"
+        },
+        "base_finetune": {
+          "steps": 50,
+          "cfg": 3.5,
+          "variant": "Klein Base"
+        },
+        "resolutions": {
+          "max_tier": "4K",
+          "edit_size": "matches first reference automatically (no match_input param)"
+        },
+        "max_references": 10
+      }
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+#!/bin/sh
+# Ultra-fast POSIX fast-path CLI for precompiled <2.5 KB SOTA decision cards.
+# Zero external dependencies; skips subshells, cat exec, and pyenv shims on hot path.
+set -eu
+
+SELF="$0"
+while [ -L "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *) SELF="${SELF%/*}/$LINK" ;;
+  esac
+done
+BIN_DIR="${SELF%/*}"
+[ "$BIN_DIR" = "$SELF" ] && BIN_DIR="."
+case "$BIN_DIR" in
+  /*) ROOT_DIR="${BIN_DIR%/*}" ;;
+  *) ROOT_DIR="$(cd "$BIN_DIR/.." 2>/dev/null && pwd)" ;;
+esac
+[ -n "$ROOT_DIR" ] || ROOT_DIR="/"
+
+CACHE_COMPILED="${SOTA_CACHE_DIR:-$HOME/.cache/sota-advisor/compiled}"
+VENDOR_COMPILED="$ROOT_DIR/compiled"
+
+find_fast_python() {
+  for _c in /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+    [ -x "$_c" ] && { PY_BIN="$_c"; return 0; }
+  done
+  if [ -d "$HOME/.pyenv/versions" ]; then
+    for _c in "$HOME"/.pyenv/versions/3.*/bin/python3; do
+      [ -x "$_c" ] && { PY_BIN="$_c"; return 0; }
+    done
+  fi
+  [ -x /usr/bin/python3 ] && { PY_BIN=/usr/bin/python3; return 0; }
+  PY_BIN=python3
+}
+
+read_manifest_epoch() {
+  _EPOCH=0
+  [ -f "$1/_manifest.json" ] || return 0
+  while IFS= read -r _l; do
+    case "$_l" in
+      *'"compiled_epoch"'*)
+        _v="${_l#*'"compiled_epoch"'}"
+        _v="${_v#*:}"
+        _v="${_v%%[!0-9 ]*}"
+        _v="${_v#"${_v%%[! ]*}"}"
+        _v="${_v%"${_v##*[! ]}"}"
+        case "$_v" in ""|*[!0-9]*) _EPOCH=0 ;; *) _EPOCH="$_v" ;; esac
+        return 0
+        ;;
+    esac
+  done < "$1/_manifest.json"
+}
+
+pick_compiled_dir() {
+  if [ -n "${SOTA_COMPILED_DIR:-}" ]; then
+    CDIR="$SOTA_COMPILED_DIR"
+    return 0
+  fi
+  # Fast path: skip manifest parsing when no user cache overlay exists.
+  if [ ! -f "$CACHE_COMPILED/_manifest.json" ]; then
+    CDIR="$VENDOR_COMPILED"
+    return 0
+  fi
+  read_manifest_epoch "$CACHE_COMPILED"; _ce="$_EPOCH"
+  read_manifest_epoch "$VENDOR_COMPILED"; _ve="$_EPOCH"
+  if [ "$_ce" -gt "$_ve" ] && [ "$_ce" -gt 0 ]; then
+    CDIR="$CACHE_COMPILED"
+  else
+    CDIR="$VENDOR_COMPILED"
+  fi
+}
+
+# Pick newer valid compiled directory without spawning subshells (writes to CDIR).
+
+[ $# -ge 1 ] || { printf 'Usage: sota {brief|guide|refresh|status} ...\n' >&2; exit 2; }
+CMD="$1"; shift
+
+case "$CMD" in
+  brief)
+    TASK=""; PRIV="public"; EXT="md"; REFRESH=0; FAIL_STALE=0; CUSTOM=0; CUSTOM_DIR=""
+    OPT_VAL=""; LIC_VAL=""; INV_VAL=""; EXPLAIN_F=0; OFFLINE_F=0; LIVE_F=0
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --private) PRIV="private" ;;
+        --public) PRIV="public" ;;
+        --json) EXT="json" ;;
+        --md) EXT="md" ;;
+        --refresh) REFRESH=1 ;;
+        --fail-on-stale) FAIL_STALE=1 ;;
+        --compiled-dir) shift; CUSTOM_DIR="${1:-}" ;;
+        --optimize) CUSTOM=1; shift; OPT_VAL="${1:-}" ;;
+        --license) CUSTOM=1; shift; LIC_VAL="${1:-}" ;;
+        --inventory) CUSTOM=1; shift; INV_VAL="${1:-}" ;;
+        --explain) CUSTOM=1; EXPLAIN_F=1 ;;
+        --offline) CUSTOM=1; OFFLINE_F=1 ;;
+        --live) CUSTOM=1; LIVE_F=1 ;;
+        -*) printf 'unsupported flag: %s\n' "$1" >&2; exit 2 ;;
+        *) [ -z "$TASK" ] && TASK="$1" || { printf 'unexpected arg: %s\n' "$1" >&2; exit 2; } ;;
+      esac
+      shift
+    done
+    case "$TASK" in ""|*[!a-z0-9_-]*) printf 'invalid task: %s\n' "$TASK" >&2; exit 2 ;; esac
+    if [ "$REFRESH" -eq 1 ] && [ "$CUSTOM" -eq 0 ]; then
+      find_fast_python
+      "$PY_BIN" -B "$ROOT_DIR/scripts/compile_briefs.py" --refresh --tasks "$TASK" --output-dir "$CACHE_COMPILED" >/dev/null
+      CUSTOM_DIR="$CACHE_COMPILED"
+    fi
+    if [ "$CUSTOM" -eq 1 ]; then
+      find_fast_python
+      set -- "$PY_BIN" -B "$ROOT_DIR/scripts/media_candidates.py" --task "$TASK" --privacy "$PRIV" --compact
+      [ -n "$OPT_VAL" ] && set -- "$@" --optimize "$OPT_VAL"
+      [ -n "$LIC_VAL" ] && set -- "$@" --license "$LIC_VAL"
+      [ -n "$INV_VAL" ] && set -- "$@" --inventory "$INV_VAL"
+      [ "$EXPLAIN_F" -eq 1 ] && set -- "$@" --explain
+      [ "$OFFLINE_F" -eq 1 ] && set -- "$@" --offline
+      [ "$LIVE_F" -eq 1 ] && set -- "$@" --live
+      [ "$REFRESH" -eq 1 ] && set -- "$@" --refresh
+      exec "$@"
+    fi
+    [ -n "$CUSTOM_DIR" ] && CDIR="$CUSTOM_DIR" || pick_compiled_dir
+    CARD="$CDIR/briefs/$TASK.$PRIV.$EXT"
+    META_MD="$CDIR/briefs/$TASK.$PRIV.md"
+    if [ ! -f "$CARD" ] || [ ! -f "$META_MD" ]; then
+      find_fast_python
+      exec "$PY_BIN" -B "$ROOT_DIR/scripts/media_candidates.py" --task "$TASK" --privacy "$PRIV" --compact --live
+    fi
+    IFS= read -r HEADER < "$META_MD" || HEADER=""
+    CARD_EPOCH=""; TTL_H=36; NET_ST="unknown"
+    case "$HEADER" in *"epoch="*) CARD_EPOCH="${HEADER##*epoch=}"; CARD_EPOCH="${CARD_EPOCH%%[!0-9]*}" ;; esac
+    case "$HEADER" in *"ttl="*) TTL_H="${HEADER##*ttl=}"; TTL_H="${TTL_H%%[!0-9]*}" ;; esac
+    case "$HEADER" in *"net="*) NET_ST="${HEADER##*net=}"; NET_ST="${NET_ST%%[ |	]*}" ;; esac
+    [ -n "$TTL_H" ] || TTL_H=36
+    STALE_REASON=""
+    NOW_EPOCH="$(date +%s)"
+    case "$CARD_EPOCH" in
+      ""|*[!0-9]*) STALE_REASON="missing_epoch" ;;
+      *)
+        AGE_S=$((NOW_EPOCH - CARD_EPOCH))
+        MAX_S=$((TTL_H * 3600))
+        if [ "$AGE_S" -lt -300 ]; then
+          STALE_REASON="future_clock_skew(${AGE_S}s)"
+        elif [ "$AGE_S" -gt "$MAX_S" ]; then
+          STALE_REASON="expired($((AGE_S / 3600))h>${TTL_H}h)"
+        fi
+        ;;
+    esac
+    [ "$NET_ST" = "live" ] || STALE_REASON="${STALE_REASON:+$STALE_REASON,}network_status=${NET_ST}"
+    if [ -n "$STALE_REASON" ]; then
+      WARN="[STALE/UNVERIFIED: compiled brief ${TASK}.${PRIV} (${STALE_REASON}); re-run with 'sota brief ${TASK} --refresh']"
+      printf '%s\n' "$WARN" >&2
+      [ "$EXT" = "md" ] && printf '%s\n' "$WARN"
+      if [ "$FAIL_STALE" -eq 1 ]; then
+        cat "$CARD"
+        exit 4
+      fi
+    fi
+    exec cat "$CARD"
+    ;;
+  guide)
+    [ $# -ge 1 ] || { printf 'sota guide requires <id1[,id2]>\n' >&2; exit 2; }
+    QUERY="$1"; shift
+    find_fast_python; pick_compiled_dir
+    PRIV="public"; COMM="--commercial"; REFRESH=0; FAIL_STALE=0
+    while [ $# -gt 0 ]; do
+      case "$1" in
+        --private) PRIV="private" ;;
+        --public) PRIV="public" ;;
+        --non-commercial) COMM="--non-commercial" ;;
+        --commercial) COMM="--commercial" ;;
+        --refresh) REFRESH=1 ;;
+        --fail-on-stale) FAIL_STALE=1 ;;
+        --compiled-dir) shift; CDIR="${1:-$CDIR}" ;;
+        --json|--compact) ;;
+        *) printf 'unsupported flag: %s\n' "$1" >&2; exit 2 ;;
+      esac
+      shift
+    done
+    case "$QUERY" in *,*) QFLAG="--models" ;; *) QFLAG="--model" ;; esac
+    set -- "$PY_BIN" -B "$ROOT_DIR/scripts/prompt_guides.py" "$QFLAG" "$QUERY" --privacy "$PRIV" "$COMM" --compact
+    [ "$REFRESH" -eq 1 ] && set -- "$@" --refresh
+    [ "$FAIL_STALE" -eq 1 ] && set -- "$@" --fail-on-stale
+    [ "$REFRESH" -eq 0 ] && [ -f "$CDIR/_model_policy_index.json" ] && set -- "$@" --compiled-dir "$CDIR"
+    exec "$@"
+    ;;
+  refresh)
+    find_fast_python
+    HAS_OUT=0
+    for _a in "$@"; do [ "$_a" = "--output-dir" ] && HAS_OUT=1; done
+    [ "$HAS_OUT" -eq 1 ] && exec "$PY_BIN" -B "$ROOT_DIR/scripts/compile_briefs.py" --refresh "$@"
+    exec "$PY_BIN" -B "$ROOT_DIR/scripts/compile_briefs.py" --refresh --output-dir "$CACHE_COMPILED" "$@"
+    ;;
+  status)
+    pick_compiled_dir
+    [ -f "$CDIR/_manifest.json" ] && exec cat "$CDIR/_manifest.json"
+    printf 'No compiled SOTA manifest found under %s\n' "$CDIR" >&2
+    exit 1
+    ;;
+  -h|--help|help)
+    printf 'Usage: sota brief <task> [--private] [--json] [--refresh] [--fail-on-stale]\n       sota guide <id1[,id2]> [--private] [--non-commercial] [--refresh]\n       sota refresh [--inventory <path>] [--output-dir <dir>]\n       sota status\n'
+    exit 0
+    ;;
+  *)
+    printf 'unknown subcommand: %s\n' "$CMD" >&2
+    exit 2
+    ;;
+esac

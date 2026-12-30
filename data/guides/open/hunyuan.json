@@ -1,0 +1,89 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "tencent/HunyuanVideo-1.5",
+      "display_name": "HunyuanVideo 1.5 (Community License)",
+      "family": "hunyuan-video",
+      "version": "1.5",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Ungated HF repo (gated=false) with pinned LICENSE under tencent-hunyuan-community license (territorial/MAU restrictions apply); manual legal/commercial review required.",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "tencent/HunyuanVideo-1.5",
+        "github": "Tencent-Hunyuan/HunyuanVideo-1.5"
+      },
+      "aliases": [
+        "tencent/HunyuanVideo-1.5",
+        "Comfy-Org/Hunyuan-Video-1.5",
+        "hunyuanvideo-1.5",
+        "hunyuan video 1.5",
+        "hunyuan-video-1.5"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face tencent/HunyuanVideo-1.5 model card and LICENSE",
+          "repo": "tencent/HunyuanVideo-1.5",
+          "pinned_sha": "9b49404b3f5df2a8f0b31df27a0c7ab872e7b038",
+          "pinned_last_modified": "2025-12-25T03:58:59.000Z",
+          "url": "https://huggingface.co/tencent/HunyuanVideo-1.5/blob/9b49404b3f5df2a8f0b31df27a0c7ab872e7b038/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Tencent-Hunyuan/HunyuanVideo-1.5 upstream README",
+          "repo": "Tencent-Hunyuan/HunyuanVideo-1.5",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "a993e5468f1668630065cccdc7b1224912ef817c",
+          "pinned_date": "2026-04-10T05:53:28Z",
+          "historical_pin": false,
+          "url": "https://github.com/Tencent-Hunyuan/HunyuanVideo-1.5/blob/a993e5468f1668630065cccdc7b1224912ef817c/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "cinematic scene + motion + camera language (EN/CN); supports upstream prompt enhancement",
+        "negative_prompt": "supported",
+        "reference_syntax": "separate T2V 480p/720p and I2V 480p/720p checkpoints",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "attention": "FlashAttention / SageAttention / flex-block-attn"
+        },
+        "resolutions": {
+          "supported": [
+            "480p",
+            "720p"
+          ]
+        }
+      },
+      "runtime_pitfalls": [
+        "Not currently installed on solapsvs; subject to Tencent Hunyuan Community License territorial/usage restrictions.",
+        "Match T2V vs I2V checkpoint and 480p vs 720p resolution preset; enable SageAttention on Blackwell when tested."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Follow upstream HunyuanVideo-1.5 Prompt Guide structure: Subject + Motion + Environment + Camera movement + Lighting/Style (bilingual EN/CN).",
+        "Choose the matching T2V vs I2V and 480p vs 720p checkpoint variant rather than mixing weights.",
+        "Clear Tencent Hunyuan Community License territorial/commercial restrictions before production adoption."
+      ],
+      "do_not_confuse_with": [
+        "tencent/HunyuanVideo (1.0): older 2024 generation."
+      ],
+      "unknowns": [
+        "Not installed on solapsvs; peak RTX 5090 VRAM is unmeasured."
+      ]
+    }
+  ]
+}
