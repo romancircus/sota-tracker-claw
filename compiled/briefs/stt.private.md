@@ -1,5 +1,5 @@
-# SOTA Brief stt (private) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief stt (private) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 PRIVATE IP GATE: 100% local open-weight on solapsvs ONLY. Zero external uploads.
 ## Open-Commercial (local)
 - Qwen/Qwen3-ASR-1.7B-hf@bcd2b5b7f3 | - | permissive | not-inst | VRAM:unmeasured | comfy:0

@@ -1,5 +1,5 @@
-# SOTA Brief automation (public) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief automation (public) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 ## Open-Commercial (local)
 - zai-org/GLM-5.3-Flash@46a050bec1 | LM 1470#36.0 | permissive | not-inst | VRAM:unmeasured | comfy:0
 - Qwen/Qwen3.8-27B@37561816e6 | LM 1444#76.0 | permissive | not-inst | VRAM:unmeasured | comfy:0

@@ -1,358 +1,4265 @@
 {
-  "source": "lmarena",
-  "url": "https://lmarena.ai/leaderboard",
-  "scraped_at": "2026-01-09T08:22:39.096483",
-  "model_count": 50,
+  "source": "lmarena_hf",
+  "dataset": "lmarena-ai/leaderboard-dataset",
+  "scraped_at": "2026-12-30T13:19:20.166519+00:00",
+  "model_count": 250,
+  "config_counts": {
+    "text": 50,
+    "text_to_image": 50,
+    "image_edit": 50,
+    "text_to_video": 50,
+    "image_to_video": 50
+  },
   "models": [
     {
-      "rank": 1,
-      "name": "gemini-3-pro",
-      "elo": 1490,
+      "rank": 1.0,
+      "name": "GPT-6.3 Astra (Max)",
+      "elo": 1546.82,
+      "category": "llm_api",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1546.82,
+        "rating": 1546.82,
+        "rating_lower": 1537.0310133054552,
+        "rating_upper": 1556.6163881075402,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 2.0,
+      "name": "Gemini 4 Carbon (High)",
+      "elo": 1541.49,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1541.49,
+        "rating": 1541.49,
+        "rating_lower": 1535.347919493567,
+        "rating_upper": 1547.6337616026967,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 3.0,
+      "name": "Gemini 4 Argon (High)",
+      "elo": 1531.58,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1531.58,
+        "rating": 1531.58,
+        "rating_lower": 1527.0644956314527,
+        "rating_upper": 1536.1015334227666,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 4.0,
+      "name": "Gemini 4 Neon (xHigh)",
+      "elo": 1528.47,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1528.47,
+        "rating": 1528.47,
+        "rating_lower": 1522.3815355985716,
+        "rating_upper": 1534.563726268661,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 5.0,
+      "name": "Claude Fable 5.1 (Max)",
+      "elo": 1510.11,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1510.11,
+        "rating": 1510.11,
+        "rating_lower": 1505.1993803620212,
+        "rating_upper": 1515.0264659467398,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 6.0,
+      "name": "Claude Opus 5.5 (High)",
+      "elo": 1510.11,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1510.11,
+        "rating": 1510.11,
+        "rating_lower": 1504.9389861619782,
+        "rating_upper": 1515.2749938448153,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 7.0,
+      "name": "Gemini 4 Hydrogen (xHigh)",
+      "elo": 1509.33,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1509.33,
+        "rating": 1509.33,
+        "rating_lower": 1503.3314831674197,
+        "rating_upper": 1515.3218798258063,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 8.0,
+      "name": "Claude Opus 5 (Max)",
+      "elo": 1505.88,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1505.88,
+        "rating": 1505.88,
+        "rating_lower": 1501.1946356412004,
+        "rating_upper": 1510.5655769066398,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 9.0,
+      "name": "Muse Wonder (Max)",
+      "elo": 1505.46,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1505.46,
+        "rating": 1505.46,
+        "rating_lower": 1500.4298149147692,
+        "rating_upper": 1510.4973399451833,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 10.0,
+      "name": "Gemini Helium (xHigh)",
+      "elo": 1503.44,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1503.44,
+        "rating": 1503.44,
+        "rating_lower": 1493.881243776723,
+        "rating_upper": 1513.003808536502,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 11.0,
+      "name": "Claude Opus 5 (High)",
+      "elo": 1502.24,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1502.24,
+        "rating": 1502.24,
+        "rating_lower": 1498.6344356959683,
+        "rating_upper": 1505.85246801247,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 12.0,
+      "name": "Claude Opus 4.6 (High)",
+      "elo": 1501.64,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1501.64,
+        "rating": 1501.64,
+        "rating_lower": 1498.3993710323364,
+        "rating_upper": 1504.87107371328,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 13.0,
+      "name": "Gemini 3.8 Flash (High)",
+      "elo": 1501.54,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1501.54,
+        "rating": 1501.54,
+        "rating_lower": 1498.1081692697492,
+        "rating_upper": 1504.971970572158,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 14.0,
+      "name": "Claude Opus 4.6",
+      "elo": 1496.43,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1496.43,
+        "rating": 1496.43,
+        "rating_lower": 1493.2659231633443,
+        "rating_upper": 1499.5889358685652,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 15.0,
+      "name": "Muse Spark 1.3 (Max)",
+      "elo": 1493.05,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1493.05,
+        "rating": 1493.05,
+        "rating_lower": 1488.6519496122544,
+        "rating_upper": 1497.44121068776,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 16.0,
+      "name": "MiMo-V2.6-Pro",
+      "elo": 1492.37,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1492.37,
+        "rating": 1492.37,
+        "rating_lower": 1482.9046996464588,
+        "rating_upper": 1501.8395287971478,
+        "license": "MIT",
+        "organization": "xiaomi",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 17.0,
+      "name": "Claude Fable 5 (High)",
+      "elo": 1491.56,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1491.56,
+        "rating": 1491.56,
+        "rating_lower": 1487.3722047118615,
+        "rating_upper": 1495.7394301128672,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 18.0,
+      "name": "Gemini 3.7 Flash (High)",
+      "elo": 1490.05,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1490.05,
+        "rating": 1490.05,
+        "rating_lower": 1485.3652799910387,
+        "rating_upper": 1494.733869449946,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 19.0,
+      "name": "Claude Opus 4.7 (High)",
+      "elo": 1489.96,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1489.96,
+        "rating": 1489.96,
+        "rating_lower": 1486.2111936860629,
+        "rating_upper": 1493.715069786716,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 20.0,
+      "name": "Qwen3.8-Max",
+      "elo": 1486.75,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1486.75,
+        "rating": 1486.75,
+        "rating_lower": 1482.6701981430754,
+        "rating_upper": 1490.8362010162691,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 21.0,
+      "name": "Muse Spark 1.2 (xHigh)",
+      "elo": 1485.27,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1485.27,
+        "rating": 1485.27,
+        "rating_lower": 1480.256974123942,
+        "rating_upper": 1490.291734394287,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 22.0,
+      "name": "Claude Opus 4.7",
+      "elo": 1483.35,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1483.35,
+        "rating": 1483.35,
+        "rating_lower": 1479.5894563202062,
+        "rating_upper": 1487.1175355407781,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 23.0,
+      "name": "Gemini 3.5 Flash (High)",
+      "elo": 1482.59,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1482.59,
+        "rating": 1482.59,
+        "rating_lower": 1478.699466416738,
+        "rating_upper": 1486.489407400604,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 24.0,
+      "name": "Gemini 3.1 Pro Preview",
+      "elo": 1480.18,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1480.18,
+        "rating": 1480.18,
+        "rating_lower": 1477.2774557061045,
+        "rating_upper": 1483.0920836827954,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 25.0,
+      "name": "Gemini 3.6 Flash (High)",
+      "elo": 1479.69,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1479.69,
+        "rating": 1479.69,
+        "rating_lower": 1475.2560411264642,
+        "rating_upper": 1484.1254835720963,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 26.0,
+      "name": "Gemini 3 Pro",
+      "elo": 1479.57,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1479.57,
+        "rating": 1479.57,
+        "rating_lower": 1475.7922290893562,
+        "rating_upper": 1483.3397004211963,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 27.0,
+      "name": "Muse Spark 1.1",
+      "elo": 1479.37,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1479.37,
+        "rating": 1479.37,
+        "rating_lower": 1475.2246007802205,
+        "rating_upper": 1483.514094809681,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 28.0,
+      "name": "Claude Fable 5.2 (Max)",
+      "elo": 1478.33,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1478.33,
+        "rating": 1478.33,
+        "rating_lower": 1471.4836379839744,
+        "rating_upper": 1485.1709995899685,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 29.0,
+      "name": "Gemini 3.5 Flash (Medium)",
+      "elo": 1477.62,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1477.62,
+        "rating": 1477.62,
+        "rating_lower": 1473.471234020659,
+        "rating_upper": 1481.7753177847292,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 30.0,
+      "name": "GLM-5.3 (Max)",
+      "elo": 1475.94,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1475.94,
+        "rating": 1475.94,
+        "rating_lower": 1471.7140171235958,
+        "rating_upper": 1480.156481441343,
+        "license": "MIT",
+        "organization": "zai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 31.0,
+      "name": "Kimi K3 (Max)",
+      "elo": 1474.79,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1474.79,
+        "rating": 1474.79,
+        "rating_lower": 1470.8932609038798,
+        "rating_upper": 1478.6907650048208,
+        "license": "Kimi K3 license",
+        "organization": "moonshot",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 32.0,
+      "name": "Muse Spark",
+      "elo": 1474.64,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1474.64,
+        "rating": 1474.64,
+        "rating_lower": 1468.8982775472039,
+        "rating_upper": 1480.3885176119652,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 33.0,
+      "name": "Qwen3.7-Max-Preview",
+      "elo": 1474.18,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1474.18,
+        "rating": 1474.18,
+        "rating_lower": 1464.437901972537,
+        "rating_upper": 1483.9216367528988,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 34.0,
+      "name": "Qwen3.5-Max-Preview",
+      "elo": 1471.29,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1471.29,
+        "rating": 1471.29,
+        "rating_lower": 1466.4140154295856,
+        "rating_upper": 1476.1630368728136,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 35.0,
+      "name": "GPT-5.5 (High)",
+      "elo": 1471.15,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1471.15,
+        "rating": 1471.15,
+        "rating_lower": 1467.4479598440812,
+        "rating_upper": 1474.8508487932793,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 36.0,
+      "name": "GLM-5.3-Flash",
+      "elo": 1470.23,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1470.23,
+        "rating": 1470.23,
+        "rating_lower": 1466.463432876695,
+        "rating_upper": 1473.9905247948855,
+        "license": "MIT",
+        "organization": "zai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 37.0,
+      "name": "GLM-5.2 (Max)",
+      "elo": 1469.77,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1469.77,
+        "rating": 1469.77,
+        "rating_lower": 1465.7219812811381,
+        "rating_upper": 1473.8277826397043,
+        "license": "MIT",
+        "organization": "zai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 38.0,
+      "name": "Claude Sonnet 5.5 (xHigh)",
+      "elo": 1469.23,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1469.23,
+        "rating": 1469.23,
+        "rating_lower": 1464.0668445564208,
+        "rating_upper": 1474.3958054039297,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 39.0,
+      "name": "GPT-5.4 (High)",
+      "elo": 1468.85,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1468.85,
+        "rating": 1468.85,
+        "rating_lower": 1465.105789691323,
+        "rating_upper": 1472.6013999733786,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 40.0,
+      "name": "Claude Opus 5.6 (Medium)",
+      "elo": 1468.12,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1468.12,
+        "rating": 1468.12,
+        "rating_lower": 1458.3618396312968,
+        "rating_upper": 1477.8707629388796,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 41.0,
+      "name": "ERNIE 5.1",
+      "elo": 1467.92,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1467.92,
+        "rating": 1467.92,
+        "rating_lower": 1463.3883131087994,
+        "rating_upper": 1472.4424643800583,
+        "license": "Proprietary",
+        "organization": "baidu",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 42.0,
+      "name": "GPT-5.5",
+      "elo": 1466.27,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1466.27,
+        "rating": 1466.27,
+        "rating_lower": 1462.5964112156041,
+        "rating_upper": 1469.940339589343,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 43.0,
+      "name": "Gemini 3 Flash",
+      "elo": 1466.13,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1466.13,
+        "rating": 1466.13,
+        "rating_lower": 1461.8073347492823,
+        "rating_upper": 1470.4576004130874,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 44.0,
+      "name": "Muse Ember 1.0 (Max)",
+      "elo": 1464.26,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1464.26,
+        "rating": 1464.26,
+        "rating_lower": 1458.2198928897967,
+        "rating_upper": 1470.2999415293166,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 45.0,
+      "name": "MiMo-V2.5-Pro",
+      "elo": 1463.89,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1463.89,
+        "rating": 1463.89,
+        "rating_lower": 1460.3798871800511,
+        "rating_upper": 1467.4041441242707,
+        "license": "MIT",
+        "organization": "xiaomi",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 46.0,
+      "name": "GLM-5.1",
+      "elo": 1462.88,
+      "category": "llm_api",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1462.88,
+        "rating": 1462.88,
+        "rating_lower": 1459.37982491784,
+        "rating_upper": 1466.3832791019602,
+        "license": "MIT",
+        "organization": "zai",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 47.0,
+      "name": "Claude Opus 4.8 (High)",
+      "elo": 1461.96,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1461.96,
+        "rating": 1461.96,
+        "rating_lower": 1458.0811690095718,
+        "rating_upper": 1465.8409412053213,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 48.0,
+      "name": "Claude Sonnet 5.6 (Medium)",
+      "elo": 1459.07,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1459.07,
+        "rating": 1459.07,
+        "rating_lower": 1449.3427056980338,
+        "rating_upper": 1468.8047605875831,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 49.0,
+      "name": "Kimi K3.2 Flash (Max)",
+      "elo": 1458.46,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1458.46,
+        "rating": 1458.46,
+        "rating_lower": 1445.4703187402245,
+        "rating_upper": 1471.451957209004,
+        "license": "Proprietary",
+        "organization": "moonshot",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 50.0,
+      "name": "Claude Sonnet 4.6",
+      "elo": 1457.99,
+      "category": "llm_api",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1457.99,
+        "rating": 1457.99,
+        "rating_lower": 1454.491256590529,
+        "rating_upper": 1461.4974617582436,
+        "license": "Proprietary",
+        "organization": "anthropic",
+        "lmarena_config": "text",
+        "leaderboard_publish_date": "2026-12-28"
+      }
+    },
+    {
+      "rank": 1,
+      "name": "GPT-Image-2.5 Sunburst",
+      "elo": 1428.46,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1428.46,
+        "rating": 1428.46,
+        "rating_lower": 1424.2351471071033,
+        "rating_upper": 1432.6882481522032,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 2,
-      "name": "gemini-3-flash",
-      "elo": 1480,
+      "name": "GPT-Image-2.6 Sunburst (Medium)",
+      "elo": 1415.38,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1415.38,
+        "rating": 1415.38,
+        "rating_lower": 1408.926386225642,
+        "rating_upper": 1421.8275484787835,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 3,
-      "name": "grok-4.1-thinking",
-      "elo": 1477,
+      "name": "GPT-Image-2.5 Flare",
+      "elo": 1399.23,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1399.23,
+        "rating": 1399.23,
+        "rating_lower": 1395.0909293517225,
+        "rating_upper": 1403.3700584506125,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 4,
-      "name": "claude-opus-4-5-20251101-thinking-32k",
-      "elo": 1470,
+      "name": "GPT-Image-2 (Medium)",
+      "elo": 1380.28,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1380.28,
+        "rating": 1380.28,
+        "rating_lower": 1376.7423678171847,
+        "rating_upper": 1383.8264101643529,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 5,
-      "name": "claude-opus-4-5-20251101",
-      "elo": 1467,
+      "name": "MAI-Image-2.7",
+      "elo": 1377.54,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1377.54,
+        "rating": 1377.54,
+        "rating_lower": 1368.3277818816202,
+        "rating_upper": 1386.7586332946576,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 6,
-      "name": "grok-4.1",
-      "elo": 1466,
+      "name": "GPT-Image-2.6 Flare (Medium)",
+      "elo": 1375.79,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1375.79,
+        "rating": 1375.79,
+        "rating_lower": 1369.48290316219,
+        "rating_upper": 1382.1069939453164,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 7,
-      "name": "gemini-3-flash (thinking-minimal)",
-      "elo": 1464,
+      "name": "Muse Image 2",
+      "elo": 1367.51,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1367.51,
+        "rating": 1367.51,
+        "rating_lower": 1359.0563254574668,
+        "rating_upper": 1375.9596107799816,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 8,
-      "name": "gpt-5.1-high",
-      "elo": 1458,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Gemini Nano Banana 3",
+      "elo": 1340.87,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1340.87,
+        "rating": 1340.87,
+        "rating_lower": 1331.3729819101914,
+        "rating_upper": 1350.3623886075463,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 9,
-      "name": "gemini-2.5-pro",
-      "elo": 1451,
+      "name": "MAI-Image-2.6",
+      "elo": 1328.73,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1328.73,
+        "rating": 1328.73,
+        "rating_lower": 1323.8120515035048,
+        "rating_upper": 1333.6516290373647,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 10,
-      "name": "claude-sonnet-4-5-20250929-thinking-32k",
-      "elo": 1450,
+      "name": "Grok Imagine Image 2.0",
+      "elo": 1317.76,
+      "category": "image_gen",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1317.76,
+        "rating": 1317.76,
+        "rating_lower": 1310.295195988192,
+        "rating_upper": 1325.233200012251,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 11,
+      "name": "Gemini Nano Banana 2.1",
+      "elo": 1303.41,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1303.41,
+        "rating": 1303.41,
+        "rating_lower": 1299.0637975445957,
+        "rating_upper": 1307.7596535290772,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 12,
+      "name": "Reve 2.1",
+      "elo": 1301.51,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1301.51,
+        "rating": 1301.51,
+        "rating_lower": 1293.892082642026,
+        "rating_upper": 1309.1376356206658,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 13,
+      "name": "Seedream 5.5",
+      "elo": 1293.63,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1293.63,
+        "rating": 1293.63,
+        "rating_lower": 1286.8638237951911,
+        "rating_upper": 1300.3950641810434,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 14,
+      "name": "Grok Imagine Image 2.0 (20260801)",
+      "elo": 1288.37,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1288.37,
+        "rating": 1288.37,
+        "rating_lower": 1283.8892622666053,
+        "rating_upper": 1292.8484554923414,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 15,
+      "name": "Reve 2.0",
+      "elo": 1268.08,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1268.08,
+        "rating": 1268.08,
+        "rating_lower": 1261.832072262059,
+        "rating_upper": 1274.330117220115,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 16,
+      "name": "Muse Image",
+      "elo": 1264.79,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1264.79,
+        "rating": 1264.79,
+        "rating_lower": 1260.720060480668,
+        "rating_upper": 1268.8650443862898,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 17,
+      "name": "Gemini 3.1 Flash Image (nano-banana-2, Web Search)",
+      "elo": 1256.05,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1256.05,
+        "rating": 1256.05,
+        "rating_lower": 1252.5240906999911,
+        "rating_upper": 1259.5694428777815,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 18,
+      "name": "Qwen-Image-3.0-Pro",
+      "elo": 1253.45,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1253.45,
+        "rating": 1253.45,
+        "rating_lower": 1246.843252142092,
+        "rating_upper": 1260.0629288136706,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 19,
+      "name": "MAI-Image-2.5",
+      "elo": 1252.51,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1252.51,
+        "rating": 1252.51,
+        "rating_lower": 1248.2627452213267,
+        "rating_upper": 1256.7605658082061,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 20,
+      "name": "Gemini 3.1 Flash-Lite Image (nano-banana-2-lite)",
+      "elo": 1249.3,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1249.3,
+        "rating": 1249.3,
+        "rating_lower": 1243.2188411272612,
+        "rating_upper": 1255.3901132274818,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 21,
+      "name": "Seedream 5.0 Pro",
+      "elo": 1246.74,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1246.74,
+        "rating": 1246.74,
+        "rating_lower": 1243.2430466652509,
+        "rating_upper": 1250.2282189610696,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 22,
+      "name": "Gemini 3 Pro Image (nano-banana-pro, 2K)",
+      "elo": 1245.81,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1245.81,
+        "rating": 1245.81,
+        "rating_lower": 1242.7663047230628,
+        "rating_upper": 1248.8516613170377,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 23,
+      "name": "GPT-Image-1.5 (High Fidelity)",
+      "elo": 1235.89,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1235.89,
+        "rating": 1235.89,
+        "rating_lower": 1232.8035839262584,
+        "rating_upper": 1238.971119801732,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 24,
+      "name": "Gemini 3 Pro Image Preview (nano-banana-pro)",
+      "elo": 1231.07,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1231.07,
+        "rating": 1231.07,
+        "rating_lower": 1226.1200560337604,
+        "rating_upper": 1236.017521099544,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 25,
+      "name": "Qwen-Image-2.1",
+      "elo": 1226.62,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1226.62,
+        "rating": 1226.62,
+        "rating_lower": 1220.2762895012802,
+        "rating_upper": 1232.973525321506,
+        "license": "qwen-research",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 26,
+      "name": "MiniMax H3-Image",
+      "elo": 1199.7,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1199.7,
+        "rating": 1199.7,
+        "rating_lower": 1189.0888433714,
+        "rating_upper": 1210.3200672546427,
+        "license": "minimax-h3-image-community-license-agreement",
+        "organization": "minimax",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 27,
+      "name": "Ideogram 4.0 (Quality)",
+      "elo": 1196.43,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1196.43,
+        "rating": 1196.43,
+        "rating_lower": 1193.0401878027956,
+        "rating_upper": 1199.827985441423,
+        "license": "Ideogram Open Model",
+        "organization": "ideogram",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 28,
+      "name": "Qwen-Image-2.0-Pro (2026-06-22)",
+      "elo": 1190.48,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1190.48,
+        "rating": 1190.48,
+        "rating_lower": 1184.5306346627265,
+        "rating_upper": 1196.4234610720807,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 29,
+      "name": "UNI-1.1 Max",
+      "elo": 1187.8,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1187.8,
+        "rating": 1187.8,
+        "rating_lower": 1181.5745892427256,
+        "rating_upper": 1194.0242942471173,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 30,
+      "name": "MAI-Image-2",
+      "elo": 1182.97,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1182.97,
+        "rating": 1182.97,
+        "rating_lower": 1178.3619314116531,
+        "rating_upper": 1187.573571450298,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 31,
+      "name": "UNI-1.1",
+      "elo": 1180.99,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1180.99,
+        "rating": 1180.99,
+        "rating_lower": 1177.1675164316277,
+        "rating_upper": 1184.8082936470591,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 32,
+      "name": "Recraft V4.1 Utility Pro",
+      "elo": 1169.78,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1169.78,
+        "rating": 1169.78,
+        "rating_lower": 1158.6155843821289,
+        "rating_upper": 1180.9427352632197,
+        "license": "Proprietary",
+        "organization": "recraft",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 33,
+      "name": "Grok Imagine Image",
+      "elo": 1168.83,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1168.83,
+        "rating": 1168.83,
+        "rating_lower": 1166.3113889907709,
+        "rating_upper": 1171.3414802975815,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 34,
+      "name": "Cosmos3-Super-Text2Image (Agentic)",
+      "elo": 1164.55,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1164.55,
+        "rating": 1164.55,
+        "rating_lower": 1157.3551446451474,
+        "rating_upper": 1171.7442351199666,
+        "license": "OpenMDW-1.1",
+        "organization": "nvidia",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 35,
+      "name": "FLUX.2 [max]",
+      "elo": 1161.01,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1161.01,
+        "rating": 1161.01,
+        "rating_lower": 1157.4424403380428,
+        "rating_upper": 1164.5866652603468,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 36,
+      "name": "Grok Imagine Image Pro",
+      "elo": 1160.13,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1160.13,
+        "rating": 1160.13,
+        "rating_lower": 1156.2980672283113,
+        "rating_upper": 1163.9526116668594,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 37,
+      "name": "FLUX.2 [flex]",
+      "elo": 1156.5,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1156.5,
+        "rating": 1156.5,
+        "rating_lower": 1153.0613186697933,
+        "rating_upper": 1159.944433039441,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 38,
+      "name": "Reve v1.5",
+      "elo": 1153.78,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1153.78,
+        "rating": 1153.78,
+        "rating_lower": 1149.4754153727235,
+        "rating_upper": 1158.07803461773,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 39,
+      "name": "FLUX.2 [pro]",
+      "elo": 1152.57,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1152.57,
+        "rating": 1152.57,
+        "rating_lower": 1149.690603459719,
+        "rating_upper": 1155.4528854578814,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 40,
+      "name": "HunyuanImage 3.0",
+      "elo": 1151.55,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1151.55,
+        "rating": 1151.55,
+        "rating_lower": 1148.1693957151163,
+        "rating_upper": 1154.9296343408112,
+        "license": "tencent-hunyuan-community",
+        "organization": "tencent",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 41,
+      "name": "Cosmos3-Super-Text2Image",
+      "elo": 1148.79,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1148.79,
+        "rating": 1148.79,
+        "rating_lower": 1142.7719521982956,
+        "rating_upper": 1154.799906227505,
+        "license": "OpenMDW-1.1",
+        "organization": "nvidia",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 42,
+      "name": "Gemini 2.5 Flash Image Preview (nano-banana)",
+      "elo": 1148.12,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1148.12,
+        "rating": 1148.12,
+        "rating_lower": 1145.6732505284406,
+        "rating_upper": 1150.5668052982192,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 43,
+      "name": "Seedream 4.5",
+      "elo": 1147.57,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1147.57,
+        "rating": 1147.57,
+        "rating_lower": 1144.9644345510944,
+        "rating_upper": 1150.1747068928246,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 44,
+      "name": "Imagen 4 Ultra (generate-001)",
+      "elo": 1145.77,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1145.77,
+        "rating": 1145.77,
+        "rating_lower": 1141.417739436085,
+        "rating_upper": 1150.1220389922303,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 45,
+      "name": "FLUX.2 [dev]",
+      "elo": 1144.81,
+      "category": "image_gen",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1144.81,
+        "rating": 1144.81,
+        "rating_lower": 1140.6187840753585,
+        "rating_upper": 1149.0093054868796,
+        "license": "flux-non-commercial-license",
+        "organization": "bfl",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 46,
+      "name": "Seedream 5.0 Lite",
+      "elo": 1142.12,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1142.12,
+        "rating": 1142.12,
+        "rating_lower": 1139.1710417621953,
+        "rating_upper": 1145.0778500836755,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 47,
+      "name": "Wan 2.6",
+      "elo": 1138.66,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1138.66,
+        "rating": 1138.66,
+        "rating_lower": 1135.9783463212088,
+        "rating_upper": 1141.3471418218949,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 48,
+      "name": "Seedream 4.0 (2K)",
+      "elo": 1138.46,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1138.46,
+        "rating": 1138.46,
+        "rating_lower": 1131.8615206652366,
+        "rating_upper": 1145.0650599994378,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 49,
+      "name": "Recraft V4.1 Pro",
+      "elo": 1131.17,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1131.17,
+        "rating": 1131.17,
+        "rating_lower": 1120.5679332139634,
+        "rating_upper": 1141.776067412565,
+        "license": "Proprietary",
+        "organization": "recraft",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 50,
+      "name": "Krea 2 Medium",
+      "elo": 1130.94,
+      "category": "image_gen",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1130.94,
+        "rating": 1130.94,
+        "rating_lower": 1127.3119159931261,
+        "rating_upper": 1134.5725561945833,
+        "license": "Proprietary",
+        "organization": "krea",
+        "lmarena_config": "text_to_image",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 1,
-      "name": "claude-opus-4-5-20251101-thinking-32k",
-      "elo": 1512,
+      "name": "GPT-Image-2.5 Sunburst",
+      "elo": 1518.41,
+      "category": "image_edit",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1518.41,
+        "rating": 1518.41,
+        "rating_lower": 1514.4044948823434,
+        "rating_upper": 1522.4221417093593,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 2,
-      "name": "gpt-5.2-high",
-      "elo": 1480,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "GPT-Image-2.5 Flare",
+      "elo": 1485.3,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1485.3,
+        "rating": 1485.3,
+        "rating_lower": 1481.4501941762649,
+        "rating_upper": 1489.1511528297478,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 3,
-      "name": "claude-opus-4-5-20251101",
-      "elo": 1479,
+      "name": "GPT-Image-2.6 Sunburst (Medium)",
+      "elo": 1480.19,
+      "category": "image_edit",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1480.19,
+        "rating": 1480.19,
+        "rating_lower": 1474.9823372698695,
+        "rating_upper": 1485.3882590815006,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 4,
-      "name": "gemini-3-pro",
-      "elo": 1471,
+      "name": "MAI-Image-2.7",
+      "elo": 1475.22,
+      "category": "image_edit",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1475.22,
+        "rating": 1475.22,
+        "rating_lower": 1469.0342675700647,
+        "rating_upper": 1481.4105326616411,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 5,
-      "name": "gemini-3-flash",
-      "elo": 1454,
+      "name": "Gemini Nano Banana 3",
+      "elo": 1470.55,
+      "category": "image_edit",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1470.55,
+        "rating": 1470.55,
+        "rating_lower": 1463.120312281371,
+        "rating_upper": 1477.9790797494943,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 6,
-      "name": "minimax-m2.1-preview",
-      "elo": 1445,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "GPT-Image-2 (Medium)",
+      "elo": 1460.24,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1460.24,
+        "rating": 1460.24,
+        "rating_lower": 1457.4309954889754,
+        "rating_upper": 1463.0466127868942,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 7,
-      "name": "glm-4.7",
-      "elo": 1441,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Muse Image 2",
+      "elo": 1459.06,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1459.06,
+        "rating": 1459.06,
+        "rating_lower": 1452.0285370659758,
+        "rating_upper": 1466.0908913924104,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 8,
-      "name": "gpt-5-medium",
-      "elo": 1395,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "GPT-Image-2.6 Flare (Medium)",
+      "elo": 1454.78,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1454.78,
+        "rating": 1454.78,
+        "rating_lower": 1449.6405688149453,
+        "rating_upper": 1459.9216104515565,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 9,
-      "name": "gpt-5.2",
-      "elo": 1394,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Grok Imagine Image 2.0",
+      "elo": 1438.43,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1438.43,
+        "rating": 1438.43,
+        "rating_lower": 1432.6544625071583,
+        "rating_upper": 1444.2122827875346,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 10,
-      "name": "claude-sonnet-4-5-20250929-thinking-32k",
-      "elo": 1391,
+      "name": "MAI-Image-2.6",
+      "elo": 1427.25,
+      "category": "image_edit",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1427.25,
+        "rating": 1427.25,
+        "rating_lower": 1422.5414856666596,
+        "rating_upper": 1431.961775083802,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 11,
+      "name": "Seedream 5.5",
+      "elo": 1419.95,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1419.95,
+        "rating": 1419.95,
+        "rating_lower": 1414.374556311327,
+        "rating_upper": 1425.533612369777,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 12,
+      "name": "Grok Imagine Image 2.0 (20260801)",
+      "elo": 1419.29,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1419.29,
+        "rating": 1419.29,
+        "rating_lower": 1415.6182587912808,
+        "rating_upper": 1422.9701545597588,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 13,
+      "name": "Gemini Nano Banana 2.1",
+      "elo": 1416.46,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1416.46,
+        "rating": 1416.46,
+        "rating_lower": 1412.9879848212602,
+        "rating_upper": 1419.9228977159612,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 14,
+      "name": "Krea 3 Ultra",
+      "elo": 1410.69,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1410.69,
+        "rating": 1410.69,
+        "rating_lower": 1399.137278935316,
+        "rating_upper": 1422.2526059672805,
+        "license": "Proprietary",
+        "organization": "krea",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 15,
+      "name": "MAI-Image-2.5",
+      "elo": 1400.23,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1400.23,
+        "rating": 1400.23,
+        "rating_lower": 1396.4672368477368,
+        "rating_upper": 1403.996793915584,
+        "license": "Proprietary",
+        "organization": "microsoft-ai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 16,
+      "name": "Muse Image",
+      "elo": 1399.24,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1399.24,
+        "rating": 1399.24,
+        "rating_lower": 1395.8096139229742,
+        "rating_upper": 1402.6606118875147,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 17,
+      "name": "Seedream 5.0 Pro",
+      "elo": 1391.85,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1391.85,
+        "rating": 1391.85,
+        "rating_lower": 1388.9192808519765,
+        "rating_upper": 1394.7834951249504,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 18,
+      "name": "Grok Imagine Image (Quality, 20260519)",
+      "elo": 1391.5,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1391.5,
+        "rating": 1391.5,
+        "rating_lower": 1385.840944436592,
+        "rating_upper": 1397.1600101842964,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 19,
+      "name": "Gemini 3 Pro Image (nano-banana-pro, 2K)",
+      "elo": 1391.01,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1391.01,
+        "rating": 1391.01,
+        "rating_lower": 1388.426485585343,
+        "rating_upper": 1393.5871580134626,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 20,
+      "name": "ChatGPT Image Latest (High Fidelity, 20251216)",
+      "elo": 1387.59,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1387.59,
+        "rating": 1387.59,
+        "rating_lower": 1384.9173900971718,
+        "rating_upper": 1390.2674213535088,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 21,
+      "name": "Gemini 3.1 Flash Image (nano-banana-2, Web Search)",
+      "elo": 1387.25,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1387.25,
+        "rating": 1387.25,
+        "rating_lower": 1384.1221274664279,
+        "rating_upper": 1390.3752822519752,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 22,
+      "name": "Gemini 3 Pro Image Preview (nano-banana-pro)",
+      "elo": 1384.75,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1384.75,
+        "rating": 1384.75,
+        "rating_lower": 1381.8604198512833,
+        "rating_upper": 1387.6434223301774,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 23,
+      "name": "Reve 2.1",
+      "elo": 1372.83,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1372.83,
+        "rating": 1372.83,
+        "rating_lower": 1366.6993599991165,
+        "rating_upper": 1378.9637993364524,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 24,
+      "name": "GPT-Image-1.5 (High Fidelity)",
+      "elo": 1367.34,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1367.34,
+        "rating": 1367.34,
+        "rating_lower": 1364.726821899058,
+        "rating_upper": 1369.953314257467,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 25,
+      "name": "Qwen-Image-2.1",
+      "elo": 1363.39,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1363.39,
+        "rating": 1363.39,
+        "rating_lower": 1357.1631333991468,
+        "rating_upper": 1369.6122714180904,
+        "license": "qwen-research",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 26,
+      "name": "Reve 2.0",
+      "elo": 1359.2,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1359.2,
+        "rating": 1359.2,
+        "rating_lower": 1352.6659836346441,
+        "rating_upper": 1365.7350121674672,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 27,
+      "name": "MiniMax H3-Image",
+      "elo": 1357.71,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1357.71,
+        "rating": 1357.71,
+        "rating_lower": 1348.7508502183123,
+        "rating_upper": 1366.670915767712,
+        "license": "minimax-h3-image-community-license-agreement",
+        "organization": "minimax",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 28,
+      "name": "Ideogram 4.5",
+      "elo": 1342.04,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1342.04,
+        "rating": 1342.04,
+        "rating_lower": 1338.4606533415174,
+        "rating_upper": 1345.6101169067729,
+        "license": "Proprietary",
+        "organization": "ideogram",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 29,
+      "name": "UNI-1.1 Max",
+      "elo": 1333.05,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1333.05,
+        "rating": 1333.05,
+        "rating_lower": 1328.0968184922485,
+        "rating_upper": 1337.997106404254,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 30,
+      "name": "Grok Imagine Image",
+      "elo": 1328.44,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1328.44,
+        "rating": 1328.44,
+        "rating_lower": 1326.185940828609,
+        "rating_upper": 1330.6900026938338,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 31,
+      "name": "UNI-1.1",
+      "elo": 1317.38,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1317.38,
+        "rating": 1317.38,
+        "rating_lower": 1314.4041749997991,
+        "rating_upper": 1320.347955073586,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 32,
+      "name": "Gemini 3.1 Flash-Lite Image (nano-banana-2-lite)",
+      "elo": 1312.89,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1312.89,
+        "rating": 1312.89,
+        "rating_lower": 1308.08118640358,
+        "rating_upper": 1317.7015004160767,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 33,
+      "name": "Qwen-Image-2.0-Pro (2026-06-22)",
+      "elo": 1302.49,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1302.49,
+        "rating": 1302.49,
+        "rating_lower": 1297.7820447140311,
+        "rating_upper": 1307.197782927125,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 34,
+      "name": "Seedream 4.5",
+      "elo": 1302.32,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1302.32,
+        "rating": 1302.32,
+        "rating_lower": 1300.1400556418967,
+        "rating_upper": 1304.5022873674045,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 35,
+      "name": "Wan 2.7 Image Pro",
+      "elo": 1302.07,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1302.07,
+        "rating": 1302.07,
+        "rating_lower": 1297.9549651514749,
+        "rating_upper": 1306.1801796112738,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 36,
+      "name": "HunyuanImage 3.0 Instruct",
+      "elo": 1301.35,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1301.35,
+        "rating": 1301.35,
+        "rating_lower": 1297.9773353206406,
+        "rating_upper": 1304.7274294071176,
+        "license": "tencent-hunyuan-community",
+        "organization": "tencent",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 37,
+      "name": "Wan 2.7 Image",
+      "elo": 1300.78,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1300.78,
+        "rating": 1300.78,
+        "rating_lower": 1296.900712401858,
+        "rating_upper": 1304.6607915843176,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 38,
+      "name": "Seedream 5.0 Lite",
+      "elo": 1293.93,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1293.93,
+        "rating": 1293.93,
+        "rating_lower": 1291.4714560809052,
+        "rating_upper": 1296.3787262982808,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 39,
+      "name": "Gemini 2.5 Flash Image Preview (nano-banana)",
+      "elo": 1291.67,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1291.67,
+        "rating": 1291.67,
+        "rating_lower": 1289.5965285821453,
+        "rating_upper": 1293.7435840778994,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 40,
+      "name": "Seedream 4.0 (2K)",
+      "elo": 1267.06,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1267.06,
+        "rating": 1267.06,
+        "rating_lower": 1260.096382591869,
+        "rating_upper": 1274.0241260185855,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 41,
+      "name": "FLUX.2 [max]",
+      "elo": 1261.73,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1261.73,
+        "rating": 1261.73,
+        "rating_lower": 1258.5498157934053,
+        "rating_upper": 1264.9107770649043,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 42,
+      "name": "Reve v1.1",
+      "elo": 1261.43,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1261.43,
+        "rating": 1261.43,
+        "rating_lower": 1258.6453020952872,
+        "rating_upper": 1264.2157877150503,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 43,
+      "name": "Kling Image O1",
+      "elo": 1250.24,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1250.24,
+        "rating": 1250.24,
+        "rating_lower": 1246.522021772279,
+        "rating_upper": 1253.9645792521112,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 44,
+      "name": "FLUX.2 [pro]",
+      "elo": 1247.53,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1247.53,
+        "rating": 1247.53,
+        "rating_lower": 1244.9398700385873,
+        "rating_upper": 1250.128820058787,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 45,
+      "name": "Qwen-Image-Edit",
+      "elo": 1240.95,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1240.95,
+        "rating": 1240.95,
+        "rating_lower": 1238.3085299660502,
+        "rating_upper": 1243.5943073266221,
+        "license": "Apache 2.0",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 46,
+      "name": "Reve v1",
+      "elo": 1234.72,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1234.72,
+        "rating": 1234.72,
+        "rating_lower": 1229.7178594532434,
+        "rating_upper": 1239.7248621365513,
+        "license": "Proprietary",
+        "organization": "reve",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 47,
+      "name": "Qwen-Image-Edit (2511)",
+      "elo": 1233.05,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1233.05,
+        "rating": 1233.05,
+        "rating_lower": 1230.2419610713632,
+        "rating_upper": 1235.862879492879,
+        "license": "Apache 2.0",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 48,
+      "name": "Wan 2.6 Image",
+      "elo": 1230.97,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1230.97,
+        "rating": 1230.97,
+        "rating_lower": 1228.3515275772786,
+        "rating_upper": 1233.5914011525545,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 49,
+      "name": "FLUX.2 [flex]",
+      "elo": 1224.36,
+      "category": "image_edit",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1224.36,
+        "rating": 1224.36,
+        "rating_lower": 1221.1831338485533,
+        "rating_upper": 1227.5285760321217,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
+    },
+    {
+      "rank": 50,
+      "name": "FLUX.2 [klein] 9B",
+      "elo": 1224.34,
+      "category": "image_edit",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1224.34,
+        "rating": 1224.34,
+        "rating_lower": 1221.4282546895395,
+        "rating_upper": 1227.2543343002958,
+        "license": "flux-non-commercial-license",
+        "organization": "bfl",
+        "lmarena_config": "image_edit",
+        "leaderboard_publish_date": "2026-12-16"
+      }
     },
     {
       "rank": 1,
-      "name": "gemini-3-pro",
-      "elo": 1303,
+      "name": "Muse Video 2",
+      "elo": 1611.73,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1611.73,
+        "rating": 1611.73,
+        "rating_lower": 1588.3825438942372,
+        "rating_upper": 1635.0738318625304,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 2,
-      "name": "gemini-3-flash",
-      "elo": 1276,
+      "name": "Dreamina Seedance 2.6 (720p)",
+      "elo": 1582.79,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1582.79,
+        "rating": 1582.79,
+        "rating_lower": 1560.7258303216704,
+        "rating_upper": 1604.845596707035,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 3,
-      "name": "gemini-3-flash (thinking-minimal)",
-      "elo": 1264,
+      "name": "Gemini Omni 1.2 Flash",
+      "elo": 1539.05,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1539.05,
+        "rating": 1539.05,
+        "rating_lower": 1530.3273697024406,
+        "rating_upper": 1547.7714726178874,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 4,
-      "name": "gemini-2.5-pro",
-      "elo": 1249,
+      "name": "Gemini Omni 1.1 Flash",
+      "elo": 1513.16,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1513.16,
+        "rating": 1513.16,
+        "rating_lower": 1497.8296993693066,
+        "rating_upper": 1528.4861673246314,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 5,
-      "name": "gpt-5.1-high",
-      "elo": 1248,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Gemini Omni Flash",
+      "elo": 1511.12,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1511.12,
+        "rating": 1511.12,
+        "rating_lower": 1503.0697134793504,
+        "rating_upper": 1519.16977878629,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 6,
-      "name": "gpt-5.1",
-      "elo": 1238,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "kling-4.0-20261103",
+      "elo": 1506.56,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1506.56,
+        "rating": 1506.56,
+        "rating_lower": 1490.124199350712,
+        "rating_upper": 1522.995312748355,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 7,
-      "name": "chatgpt-4o-latest-20250326",
-      "elo": 1236,
+      "name": "Grok Imagine Video 1.5",
+      "elo": 1487.35,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1487.35,
+        "rating": 1487.35,
+        "rating_lower": 1468.888926308217,
+        "rating_upper": 1505.8164915829834,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 8,
-      "name": "ernie-5.0-preview-1220",
-      "elo": 1226,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Dreamina Seedance 2.5 (720p)",
+      "elo": 1486.77,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1486.77,
+        "rating": 1486.77,
+        "rating_lower": 1478.4093905764548,
+        "rating_upper": 1495.136816190789,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 9,
-      "name": "gpt-4.5-preview-2025-02-27",
-      "elo": 1225,
+      "name": "Dreamina Seedance 2.0 (720p)",
+      "elo": 1479.36,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1479.36,
+        "rating": 1479.36,
+        "rating_lower": 1472.0679912324467,
+        "rating_upper": 1486.6560211956744,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 10,
-      "name": "gpt-5-chat",
-      "elo": 1223,
+      "name": "Wan 3.0",
+      "elo": 1475.84,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1475.84,
+        "rating": 1475.84,
+        "rating_lower": 1464.302061597131,
+        "rating_upper": 1487.3847840685112,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 11,
+      "name": "FLUX 3 Video",
+      "elo": 1458.37,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1458.37,
+        "rating": 1458.37,
+        "rating_lower": 1450.478744212428,
+        "rating_upper": 1466.2577476117226,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 12,
+      "name": "SkyReels V4",
+      "elo": 1457.31,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1457.31,
+        "rating": 1457.31,
+        "rating_lower": 1439.008544884739,
+        "rating_upper": 1475.6166323437683,
+        "license": "Proprietary",
+        "organization": "skyreel",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 13,
+      "name": "Muse Video",
+      "elo": 1457.16,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1457.16,
+        "rating": 1457.16,
+        "rating_lower": 1442.4861317546774,
+        "rating_upper": 1471.8274492133687,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 14,
+      "name": "MiniMax H3",
+      "elo": 1453.35,
+      "category": "video",
       "is_open_source": true,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1453.35,
+        "rating": 1453.35,
+        "rating_lower": 1445.6586230990802,
+        "rating_upper": 1461.0316569744782,
+        "license": "minimax-h3-community-license-agreement",
+        "organization": "minimax",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 15,
+      "name": "HappyHorse 1.0",
+      "elo": 1429.31,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1429.31,
+        "rating": 1429.31,
+        "rating_lower": 1416.7570868928037,
+        "rating_upper": 1441.8589414276566,
+        "license": "Proprietary",
+        "organization": "aorizon",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 16,
+      "name": "Sora 2 Pro",
+      "elo": 1367.49,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1367.49,
+        "rating": 1367.49,
+        "rating_lower": 1360.869649423538,
+        "rating_upper": 1374.1134807879257,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 17,
+      "name": "Veo 3.1 (Audio)",
+      "elo": 1363.77,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1363.77,
+        "rating": 1363.77,
+        "rating_lower": 1349.3051542031092,
+        "rating_upper": 1378.2336209591813,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 18,
+      "name": "Veo 3.1 (Audio, 1080p)",
+      "elo": 1362.39,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1362.39,
+        "rating": 1362.39,
+        "rating_lower": 1352.1846359561741,
+        "rating_upper": 1372.5960393388523,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 19,
+      "name": "Veo 3.1 Fast (Audio)",
+      "elo": 1361.16,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1361.16,
+        "rating": 1361.16,
+        "rating_lower": 1350.7043345454176,
+        "rating_upper": 1371.6237788045942,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 20,
+      "name": "Veo 3.1 Fast (Audio, 1080p)",
+      "elo": 1359.56,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1359.56,
+        "rating": 1359.56,
+        "rating_lower": 1349.7244730462762,
+        "rating_upper": 1369.3858020097514,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 21,
+      "name": "Veo 3 Fast (Audio)",
+      "elo": 1347.67,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1347.67,
+        "rating": 1347.67,
+        "rating_lower": 1336.2891424445359,
+        "rating_upper": 1359.0567412235573,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 22,
+      "name": "Sora 2",
+      "elo": 1342.48,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1342.48,
+        "rating": 1342.48,
+        "rating_lower": 1336.422146055052,
+        "rating_upper": 1348.528432956619,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 23,
+      "name": "Grok Imagine Video (720p)",
+      "elo": 1340.22,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1340.22,
+        "rating": 1340.22,
+        "rating_lower": 1334.44807190403,
+        "rating_upper": 1345.9948239110263,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 24,
+      "name": "Veo 3 (Audio)",
+      "elo": 1339.07,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1339.07,
+        "rating": 1339.07,
+        "rating_lower": 1326.2877755650413,
+        "rating_upper": 1351.853652527642,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 25,
+      "name": "Wan 2.7",
+      "elo": 1338.25,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1338.25,
+        "rating": 1338.25,
+        "rating_lower": 1331.6469176971743,
+        "rating_upper": 1344.862468033603,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 26,
+      "name": "Wan 2.6",
+      "elo": 1324.96,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1324.96,
+        "rating": 1324.96,
+        "rating_lower": 1318.181552327802,
+        "rating_upper": 1331.7295276000132,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 27,
+      "name": "Seedance 1.5 Pro",
+      "elo": 1256.88,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1256.88,
+        "rating": 1256.88,
+        "rating_lower": 1250.1796412439376,
+        "rating_upper": 1263.5866698331404,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 28,
+      "name": "Veo 3",
+      "elo": 1254.49,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1254.49,
+        "rating": 1254.49,
+        "rating_lower": 1243.1289317433825,
+        "rating_upper": 1265.851929124556,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 29,
+      "name": "Veo 3 Fast",
+      "elo": 1250.4,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1250.4,
+        "rating": 1250.4,
+        "rating_lower": 1238.548863760363,
+        "rating_upper": 1262.2554909833375,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 30,
+      "name": "Wan 2.5 Preview",
+      "elo": 1244.07,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1244.07,
+        "rating": 1244.07,
+        "rating_lower": 1235.4892672616743,
+        "rating_upper": 1252.6497406868352,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 31,
+      "name": "PixVerse V5.6",
+      "elo": 1236.45,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1236.45,
+        "rating": 1236.45,
+        "rating_lower": 1226.7979859606255,
+        "rating_upper": 1246.1114611996504,
+        "license": "Proprietary",
+        "organization": "pixverse",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 32,
+      "name": "Runway Gen-4.5",
+      "elo": 1223.46,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1223.46,
+        "rating": 1223.46,
+        "rating_lower": 1215.3754698051039,
+        "rating_upper": 1231.5499137348004,
+        "license": "Proprietary",
+        "organization": "runway",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 33,
+      "name": "Kling 2.5 Turbo (1080p)",
+      "elo": 1219.35,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1219.35,
+        "rating": 1219.35,
+        "rating_lower": 1201.7986276056395,
+        "rating_upper": 1236.8972402603752,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 34,
+      "name": "Kling 2.6 Pro",
+      "elo": 1216.46,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1216.46,
+        "rating": 1216.46,
+        "rating_lower": 1209.7909637972898,
+        "rating_upper": 1223.1302513216338,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 35,
+      "name": "P-Video",
+      "elo": 1207.52,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1207.52,
+        "rating": 1207.52,
+        "rating_lower": 1191.9453728974868,
+        "rating_upper": 1223.1028298008173,
+        "license": "Proprietary",
+        "organization": "pruna",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 36,
+      "name": "Luma Ray3",
+      "elo": 1206.23,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1206.23,
+        "rating": 1206.23,
+        "rating_lower": 1183.8110760169538,
+        "rating_upper": 1228.6533501227032,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 37,
+      "name": "Hailuo 2.3",
+      "elo": 1205.99,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1205.99,
+        "rating": 1205.99,
+        "rating_lower": 1200.0586998267972,
+        "rating_upper": 1211.9260760825603,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 38,
+      "name": "Kling O1 Pro",
+      "elo": 1200.65,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1200.65,
+        "rating": 1200.65,
+        "rating_lower": 1173.7573915366395,
+        "rating_upper": 1227.5437624102726,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 39,
+      "name": "Hailuo 02 Pro",
+      "elo": 1198.64,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1198.64,
+        "rating": 1198.64,
+        "rating_lower": 1185.9580595163675,
+        "rating_upper": 1211.3130737436302,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 40,
+      "name": "Seedance 1.0 Pro",
+      "elo": 1191.7,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1191.7,
+        "rating": 1191.7,
+        "rating_lower": 1180.0718005491406,
+        "rating_upper": 1203.3270079580511,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 41,
+      "name": "Hailuo 02 Standard",
+      "elo": 1181.27,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1181.27,
+        "rating": 1181.27,
+        "rating_lower": 1169.041931442519,
+        "rating_upper": 1193.504061092554,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 42,
+      "name": "Kandinsky 5.0 Video Pro",
+      "elo": 1173.22,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1173.22,
+        "rating": 1173.22,
+        "rating_lower": 1153.048724917387,
+        "rating_upper": 1193.397971384059,
+        "license": "MIT",
+        "organization": "kandinsky",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 43,
+      "name": "HunyuanVideo 1.5",
+      "elo": 1166.08,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1166.08,
+        "rating": 1166.08,
+        "rating_lower": 1150.0283016335934,
+        "rating_upper": 1182.1302328312509,
+        "license": "tencent-hunyuan-community",
+        "organization": "tencent",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 44,
+      "name": "Veo 2",
+      "elo": 1164.6,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1164.6,
+        "rating": 1164.6,
+        "rating_lower": 1148.0960051675067,
+        "rating_upper": 1181.110402502362,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 45,
+      "name": "Kling 2.1 Master",
+      "elo": 1162.94,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1162.94,
+        "rating": 1162.94,
+        "rating_lower": 1152.8759094945726,
+        "rating_upper": 1172.9982858812045,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 46,
+      "name": "LTX-2 19B",
+      "elo": 1156.1,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1156.1,
+        "rating": 1156.1,
+        "rating_lower": 1148.7791289456668,
+        "rating_upper": 1163.412980185603,
+        "license": "ltx-2-community-license-agreement",
+        "organization": "lightricks",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 47,
+      "name": "Wan 2.2 A14B",
+      "elo": 1131.79,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1131.79,
+        "rating": 1131.79,
+        "rating_lower": 1116.473086918044,
+        "rating_upper": 1147.1036481593674,
+        "license": "Apache 2.0",
+        "organization": "alibaba",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 48,
+      "name": "Seedance 1.0 Lite",
+      "elo": 1112.57,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1112.57,
+        "rating": 1112.57,
+        "rating_lower": 1102.8121652976538,
+        "rating_upper": 1122.3317500839703,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 49,
+      "name": "Kandinsky 5.0 Video Lite",
+      "elo": 1112.42,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1112.42,
+        "rating": 1112.42,
+        "rating_lower": 1094.4695554729958,
+        "rating_upper": 1130.376278129067,
+        "license": "MIT",
+        "organization": "kandinsky",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 50,
+      "name": "Sora",
+      "elo": 1069.27,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1069.27,
+        "rating": 1069.27,
+        "rating_lower": 1052.8124299185235,
+        "rating_upper": 1085.723183088667,
+        "license": "Proprietary",
+        "organization": "openai",
+        "lmarena_config": "text_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 1,
-      "name": "gpt-image-1.5",
-      "elo": 1241,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Muse Video 2",
+      "elo": 1583.76,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1583.76,
+        "rating": 1583.76,
+        "rating_lower": 1570.5143974846055,
+        "rating_upper": 1596.998619454445,
+        "license": "Proprietary",
+        "organization": "meta",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 2,
-      "name": "gemini-3-pro-image-preview-2k (nano-banana-pro)",
-      "elo": 1238,
+      "name": "Dreamina Seedance 2.6 (720p)",
+      "elo": 1571.23,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1571.23,
+        "rating": 1571.23,
+        "rating_lower": 1552.1878311936302,
+        "rating_upper": 1590.2762166463017,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 3,
-      "name": "gemini-3-pro-image-preview (nano-banana-pro)",
-      "elo": 1233,
+      "name": "Gemini Omni 1.2 Flash",
+      "elo": 1510.82,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1510.82,
+        "rating": 1510.82,
+        "rating_lower": 1502.40393181948,
+        "rating_upper": 1519.2405327670726,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 4,
-      "name": "flux-2-max",
-      "elo": 1167,
+      "name": "MiniMax H3",
+      "elo": 1498.21,
+      "category": "video",
       "is_open_source": true,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1498.21,
+        "rating": 1498.21,
+        "rating_lower": 1490.585590477819,
+        "rating_upper": 1505.843371134442,
+        "license": "minimax-h3-community-license-agreement",
+        "organization": "minimax",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 5,
-      "name": "gemini-2.5-flash-image-preview (nano-banana)",
-      "elo": 1155,
+      "name": "kling-4.0-20261103",
+      "elo": 1497.76,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1497.76,
+        "rating": 1497.76,
+        "rating_lower": 1478.4362115716049,
+        "rating_upper": 1517.0817432071453,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 6,
-      "name": "flux-2-flex",
-      "elo": 1155,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Dreamina Seedance 2.5 (720p)",
+      "elo": 1496.65,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1496.65,
+        "rating": 1496.65,
+        "rating_lower": 1486.668655385688,
+        "rating_upper": 1506.6411082807936,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 7,
-      "name": "flux-2-pro",
-      "elo": 1152,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Gemini Omni 1.1 Flash",
+      "elo": 1488.94,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1488.94,
+        "rating": 1488.94,
+        "rating_lower": 1477.857512481938,
+        "rating_upper": 1500.0144241919484,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 8,
-      "name": "hunyuan-image-3.0",
-      "elo": 1151,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Wan 3.0",
+      "elo": 1483.63,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1483.63,
+        "rating": 1483.63,
+        "rating_lower": 1472.8000349566146,
+        "rating_upper": 1494.4589805552605,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 9,
-      "name": "seedream-4-2k",
-      "elo": 1145,
-      "is_open_source": true,
-      "category": "llm_api"
+      "name": "Dreamina Seedance 2.0 (720p)",
+      "elo": 1482.63,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1482.63,
+        "rating": 1482.63,
+        "rating_lower": 1475.0052236902352,
+        "rating_upper": 1490.2623293876754,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
       "rank": 10,
-      "name": "imagen-4.0-ultra-generate-preview-06-06",
-      "elo": 1144,
-      "is_open_source": true,
-      "category": "llm_api"
-    },
-    {
-      "rank": 1,
-      "name": "chatgpt-image-latest (20251216)",
-      "elo": 1417,
-      "is_open_source": true,
-      "category": "llm_api"
-    },
-    {
-      "rank": 2,
-      "name": "gemini-3-pro-image-preview-2k (nano-banana-pro)",
-      "elo": 1405,
+      "name": "SkyReels V4",
+      "elo": 1478.36,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1478.36,
+        "rating": 1478.36,
+        "rating_lower": 1462.5911711523363,
+        "rating_upper": 1494.1282260387957,
+        "license": "Proprietary",
+        "organization": "skyreel",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 3,
-      "name": "gpt-image-1.5",
-      "elo": 1403,
-      "is_open_source": true,
-      "category": "llm_api"
-    },
-    {
-      "rank": 4,
-      "name": "gemini-3-pro-image-preview (nano-banana-pro)",
-      "elo": 1400,
+      "rank": 11,
+      "name": "Gemini Omni Flash",
+      "elo": 1470.26,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1470.26,
+        "rating": 1470.26,
+        "rating_lower": 1463.3859766746791,
+        "rating_upper": 1477.1349907538938,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 5,
-      "name": "seedream-4.5",
-      "elo": 1331,
-      "is_open_source": true,
-      "category": "llm_api"
-    },
-    {
-      "rank": 6,
-      "name": "gemini-2.5-flash-image-preview (nano-banana)",
-      "elo": 1322,
+      "rank": 12,
+      "name": "HiDream-O1-Video-1.0",
+      "elo": 1457.05,
+      "category": "video",
       "is_open_source": false,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1457.05,
+        "rating": 1457.05,
+        "rating_lower": 1447.9924870154305,
+        "rating_upper": 1466.1152588601758,
+        "license": "Proprietary",
+        "organization": "hidream",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 7,
-      "name": "seedream-4-2k",
-      "elo": 1312,
-      "is_open_source": true,
-      "category": "llm_api"
+      "rank": 13,
+      "name": "FLUX 3 Video (20260811)",
+      "elo": 1456.55,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1456.55,
+        "rating": 1456.55,
+        "rating_lower": 1449.697151141896,
+        "rating_upper": 1463.3989972232703,
+        "license": "Proprietary",
+        "organization": "bfl",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 8,
-      "name": "reve-v1.1",
-      "elo": 1261,
-      "is_open_source": true,
-      "category": "llm_api"
+      "rank": 14,
+      "name": "Grok Imagine Video 1.5 (720p)",
+      "elo": 1451.22,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1451.22,
+        "rating": 1451.22,
+        "rating_lower": 1445.165125836811,
+        "rating_upper": 1457.280442508316,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 9,
-      "name": "qwen-image-edit-2511",
-      "elo": 1250,
-      "is_open_source": true,
-      "category": "llm_api"
+      "rank": 15,
+      "name": "HappyHorse 1.0",
+      "elo": 1443.55,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1443.55,
+        "rating": 1443.55,
+        "rating_lower": 1433.3138383825171,
+        "rating_upper": 1453.779560883886,
+        "license": "Proprietary",
+        "organization": "aorizon",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     },
     {
-      "rank": 10,
-      "name": "reve-v1",
-      "elo": 1249,
+      "rank": 16,
+      "name": "Wan 2.7",
+      "elo": 1429.71,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1429.71,
+        "rating": 1429.71,
+        "rating_lower": 1423.8530758582738,
+        "rating_upper": 1435.5693159589287,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 17,
+      "name": "Grok Imagine Video (720p)",
+      "elo": 1406.45,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1406.45,
+        "rating": 1406.45,
+        "rating_lower": 1401.6046182547693,
+        "rating_upper": 1411.296051587547,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 18,
+      "name": "Veo 3.1 (Audio)",
+      "elo": 1398.92,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1398.92,
+        "rating": 1398.92,
+        "rating_lower": 1388.3975431421268,
+        "rating_upper": 1409.4326700549404,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 19,
+      "name": "Veo 3.1 (Audio, 1080p)",
+      "elo": 1388.59,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1388.59,
+        "rating": 1388.59,
+        "rating_lower": 1380.1034052951322,
+        "rating_upper": 1397.079643289867,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 20,
+      "name": "Veo 3.1 Fast (Audio)",
+      "elo": 1386.24,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1386.24,
+        "rating": 1386.24,
+        "rating_lower": 1377.384550055644,
+        "rating_upper": 1395.0941699941914,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 21,
+      "name": "Grok Imagine Video (480p)",
+      "elo": 1385.62,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1385.62,
+        "rating": 1385.62,
+        "rating_lower": 1377.2736171005909,
+        "rating_upper": 1393.9726714985818,
+        "license": "Proprietary",
+        "organization": "xai",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 22,
+      "name": "Veo 3.1 Fast (Audio, 1080p)",
+      "elo": 1373.02,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1373.02,
+        "rating": 1373.02,
+        "rating_lower": 1363.6907642805945,
+        "rating_upper": 1382.35244107268,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 23,
+      "name": "Vidu Q3 Pro",
+      "elo": 1362.91,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1362.91,
+        "rating": 1362.91,
+        "rating_lower": 1354.3453447597146,
+        "rating_upper": 1371.4700846773671,
+        "license": "Proprietary",
+        "organization": "shengshu",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 24,
+      "name": "Kling 3.0 Pro",
+      "elo": 1352.03,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1352.03,
+        "rating": 1352.03,
+        "rating_lower": 1346.3724601612512,
+        "rating_upper": 1357.6928360808588,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 25,
+      "name": "Veo 3 (Audio)",
+      "elo": 1331.6,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1331.6,
+        "rating": 1331.6,
+        "rating_lower": 1320.1033813058225,
+        "rating_upper": 1343.09783547743,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 26,
+      "name": "Veo 3 Fast (Audio)",
+      "elo": 1327.57,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1327.57,
+        "rating": 1327.57,
+        "rating_lower": 1318.0021643098141,
+        "rating_upper": 1337.1324306174624,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 27,
+      "name": "Wan 2.5 Preview",
+      "elo": 1321.67,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1321.67,
+        "rating": 1321.67,
+        "rating_lower": 1311.2912233455395,
+        "rating_upper": 1332.0494180614144,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 28,
+      "name": "Wan 2.6",
+      "elo": 1309.68,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1309.68,
+        "rating": 1309.68,
+        "rating_lower": 1303.1322184507808,
+        "rating_upper": 1316.2332774283004,
+        "license": "Proprietary",
+        "organization": "alibaba",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 29,
+      "name": "Seedance 1.5 Pro",
+      "elo": 1306.75,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1306.75,
+        "rating": 1306.75,
+        "rating_lower": 1299.3527707669045,
+        "rating_upper": 1314.1530143154228,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 30,
+      "name": "PixVerse V5.6",
+      "elo": 1298.32,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1298.32,
+        "rating": 1298.32,
+        "rating_lower": 1290.9963529708398,
+        "rating_upper": 1305.6475848110101,
+        "license": "Proprietary",
+        "organization": "pixverse",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 31,
+      "name": "Kling 2.6 Pro",
+      "elo": 1293.93,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1293.93,
+        "rating": 1293.93,
+        "rating_lower": 1286.2756410477891,
+        "rating_upper": 1301.5781429870967,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 32,
+      "name": "Kling 2.5 Turbo (1080p)",
+      "elo": 1276.47,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1276.47,
+        "rating": 1276.47,
+        "rating_lower": 1263.7955193778496,
+        "rating_upper": 1289.1357653599516,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 33,
+      "name": "Seedance 1.0 Pro",
+      "elo": 1274.02,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1274.02,
+        "rating": 1274.02,
+        "rating_lower": 1266.0419025413971,
+        "rating_upper": 1281.993486848106,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 34,
+      "name": "Hailuo 2.3",
+      "elo": 1262.95,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1262.95,
+        "rating": 1262.95,
+        "rating_lower": 1258.0744031482855,
+        "rating_upper": 1267.8352367600692,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 35,
+      "name": "Veo 3",
+      "elo": 1259.55,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1259.55,
+        "rating": 1259.55,
+        "rating_lower": 1249.0347352284086,
+        "rating_upper": 1270.0711856026687,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 36,
+      "name": "Veo 3 Fast",
+      "elo": 1259.54,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1259.54,
+        "rating": 1259.54,
+        "rating_lower": 1249.5626205500757,
+        "rating_upper": 1269.5075812573523,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 37,
+      "name": "Vidu Q2 Turbo",
+      "elo": 1244.69,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1244.69,
+        "rating": 1244.69,
+        "rating_lower": 1227.8027838107114,
+        "rating_upper": 1261.567918628109,
+        "license": "Proprietary",
+        "organization": "shengshu",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 38,
+      "name": "P-Video",
+      "elo": 1240.36,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1240.36,
+        "rating": 1240.36,
+        "rating_lower": 1224.2991704928604,
+        "rating_upper": 1256.4235305130521,
+        "license": "Proprietary",
+        "organization": "pruna",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 39,
+      "name": "Kling 2.1 Master",
+      "elo": 1236.24,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1236.24,
+        "rating": 1236.24,
+        "rating_lower": 1228.1156458143814,
+        "rating_upper": 1244.37297497579,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 40,
+      "name": "Hailuo 02 Pro",
+      "elo": 1229.91,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1229.91,
+        "rating": 1229.91,
+        "rating_lower": 1219.0751012173519,
+        "rating_upper": 1240.7548750136461,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 41,
+      "name": "Kling 2.1 Standard",
+      "elo": 1229.9,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1229.9,
+        "rating": 1229.9,
+        "rating_lower": 1221.3220936058606,
+        "rating_upper": 1238.4851698621083,
+        "license": "Proprietary",
+        "organization": "kling",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 42,
+      "name": "Luma Ray3",
+      "elo": 1227.24,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1227.24,
+        "rating": 1227.24,
+        "rating_lower": 1208.1492085337597,
+        "rating_upper": 1246.332959044777,
+        "license": "Proprietary",
+        "organization": "luma-ai",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 43,
+      "name": "Hailuo 02 Standard",
+      "elo": 1225.02,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1225.02,
+        "rating": 1225.02,
+        "rating_lower": 1215.2455750809563,
+        "rating_upper": 1234.7892889336877,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 44,
+      "name": "Vidu Q2 Pro",
+      "elo": 1224.48,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1224.48,
+        "rating": 1224.48,
+        "rating_lower": 1207.6165985287184,
+        "rating_upper": 1241.3507305184326,
+        "license": "Proprietary",
+        "organization": "shengshu",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 45,
+      "name": "HunyuanVideo 1.5",
+      "elo": 1198.8,
+      "category": "video",
       "is_open_source": true,
-      "category": "llm_api"
+      "metrics": {
+        "elo": 1198.8,
+        "rating": 1198.8,
+        "rating_lower": 1183.1821838433875,
+        "rating_upper": 1214.4122338329257,
+        "license": "tencent-hunyuan-community",
+        "organization": "tencent",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 46,
+      "name": "Hailuo 02 Fast",
+      "elo": 1195.19,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1195.19,
+        "rating": 1195.19,
+        "rating_lower": 1184.3546002185062,
+        "rating_upper": 1206.0256650240312,
+        "license": "Proprietary",
+        "organization": "minimax",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 47,
+      "name": "Seedance 1.0 Lite",
+      "elo": 1186.53,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1186.53,
+        "rating": 1186.53,
+        "rating_lower": 1178.5197730662355,
+        "rating_upper": 1194.5367897659253,
+        "license": "Proprietary",
+        "organization": "bytedance",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 48,
+      "name": "Wan 2.2 A14B",
+      "elo": 1171.59,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1171.59,
+        "rating": 1171.59,
+        "rating_lower": 1161.3233525520586,
+        "rating_upper": 1181.848467376814,
+        "license": "Apache 2.0",
+        "organization": "alibaba",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 49,
+      "name": "Veo 2",
+      "elo": 1167.22,
+      "category": "video",
+      "is_open_source": false,
+      "metrics": {
+        "elo": 1167.22,
+        "rating": 1167.22,
+        "rating_lower": 1150.8502651024664,
+        "rating_upper": 1183.5873535261076,
+        "license": "Proprietary",
+        "organization": "google",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
+    },
+    {
+      "rank": 50,
+      "name": "LTX-2 19B",
+      "elo": 1161.29,
+      "category": "video",
+      "is_open_source": true,
+      "metrics": {
+        "elo": 1161.29,
+        "rating": 1161.29,
+        "rating_lower": 1156.448212567408,
+        "rating_upper": 1166.1349666324743,
+        "license": "ltx-2-community-license-agreement",
+        "organization": "lightricks",
+        "lmarena_config": "image_to_video",
+        "leaderboard_publish_date": "2026-12-22"
+      }
     }
   ]
 }

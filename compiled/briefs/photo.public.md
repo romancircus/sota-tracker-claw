@@ -1,8 +1,8 @@
-# SOTA Brief photo (public) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief photo (public) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 ## Open-Commercial (local)
-- OpenMOSS-Team/MOSS-Image-SFT@f972bd4b4b | - | permissive | INSTALLED | VRAM:unmeasured | comfy:3
-- Qwen/Qwen-Image-2512@25468b98e3 | LM 1133#51 | permissive | INSTALLED | VRAM:22.0GiB(fp8_e4m3fn) | comfy:3
+- OpenMOSS-Team/MOSS-Image-SFT@f972bd4b4b | - | permissive | not-inst | VRAM:unmeasured | comfy:3
+- Qwen/Qwen-Image-2512@25468b98e3 | LM 1133#51 | permissive | not-inst | VRAM:22.0GiB(fp8_e4m3fn) | comfy:3
 ## Open-Frontier (restricted)
 - MiniMaxAI/MiniMax-H3-Image@8ced600686 | LM 1211#26/AA 1064#31 | minimax-comm | not-inst | VRAM:unmeasured
 - Qwen/Qwen-Image-2.1-Turbo@fc13ba1986 | LM 1230#25/AA 1046#33 | qwen-research | not-inst | VRAM:unmeasured

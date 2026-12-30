@@ -1,11 +1,11 @@
-# SOTA Brief video_edit (public) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief video_edit (public) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 ## Open-Commercial (local)
-- ByteDance/Bernini-R@bcede06da8 | - | permissive | INSTALLED | VRAM:unmeasured | comfy:2
+- ByteDance/Bernini-R@bcede06da8 | - | permissive | not-inst | VRAM:unmeasured | comfy:2
 - kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers@8e0e442f31 | - | permissive | not-inst | VRAM:unmeasured | comfy:0
 ## Open-Frontier (restricted)
-- MiniMaxAI/MiniMax-H3@12253298ad | LM 1389#5 | minimax-comm | INSTALLED | VRAM:unmeasured
-- Comfy-Org/Frame-Interpolation@aa7009be4d | - | mit-and-apache-2.0 | INSTALLED | VRAM:unmeasured
+- MiniMaxAI/MiniMax-H3@12253298ad | LM 1389#5 | minimax-comm | not-inst | VRAM:unmeasured
+- Comfy-Org/Frame-Interpolation@aa7009be4d | - | mit-and-apache-2.0 | not-inst | VRAM:unmeasured
 ## Closed / Hosted
 - meta/muse-video-2 | LM 1454#1 | n/a
 - bytedance/seedance-2.6 | LM 1443#2 | n/a

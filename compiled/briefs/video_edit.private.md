@@ -1,12 +1,12 @@
-# SOTA Brief video_edit (private) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief video_edit (private) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 PRIVATE IP GATE: 100% local open-weight on solapsvs ONLY. Zero external uploads.
 ## Open-Commercial (local)
-- ByteDance/Bernini-R@bcede06da8 | - | permissive | INSTALLED | VRAM:unmeasured | comfy:2
+- ByteDance/Bernini-R@bcede06da8 | - | permissive | not-inst | VRAM:unmeasured | comfy:2
 - kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers@8e0e442f31 | - | permissive | not-inst | VRAM:unmeasured | comfy:0
 ## Open-Frontier (restricted)
-- MiniMaxAI/MiniMax-H3@12253298ad | LM 1389#5 | minimax-comm | INSTALLED | VRAM:unmeasured
-- Comfy-Org/Frame-Interpolation@aa7009be4d | - | mit-and-apache-2.0 | INSTALLED | VRAM:unmeasured
+- MiniMaxAI/MiniMax-H3@12253298ad | LM 1389#5 | minimax-comm | not-inst | VRAM:unmeasured
+- Comfy-Org/Frame-Interpolation@aa7009be4d | - | mit-and-apache-2.0 | not-inst | VRAM:unmeasured
 ## Techniques
 - Enable Blackwell sm_120 SageAttention (~30-40% faster DiT) plus conservative TeaCache on iterative video sweeps.
 - Chain multi-shot continuity with local first+last-frame keyframe interpolation (MiniMax-H3 fl2va / LTX-2.5 I2V).

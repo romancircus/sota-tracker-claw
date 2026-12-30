@@ -5,12 +5,12 @@ instantmesh,InstantMesh,3d,1,3,2025-06-01,manual,2026-02-03 13:49:32
 triposr,TripoSR (Stability AI),3d,1,4,2024-03-01,manual,2026-02-03 13:49:32
 openlrm,OpenLRM,3d,1,5,2024-01-01,manual,2026-02-03 13:49:32
 jinaai-jina-embeddings-v3,jinaai/jina-embeddings-v3,embeddings,1,,,huggingface,2026-08-28T17:50:23.227458
-baai-bge-large-en-v1-5,BAAI/bge-large-en-v1.5,embeddings,1,,,huggingface,2026-12-29T14:09:33.663025
-baai-bge-small-en-v1-5,BAAI/bge-small-en-v1.5,embeddings,1,,,huggingface,2026-12-29T14:09:33.662938
-baai-bge-base-en-v1-5,BAAI/bge-base-en-v1.5,embeddings,1,,,huggingface,2026-12-29T14:09:33.663037
-intfloat-multilingual-e5-large,intfloat/multilingual-e5-large,embeddings,1,,,huggingface,2026-12-29T14:09:33.663049
+baai-bge-large-en-v1-5,BAAI/bge-large-en-v1.5,embeddings,1,,,huggingface,2026-12-30T13:19:21.225279+00:00
+baai-bge-small-en-v1-5,BAAI/bge-small-en-v1.5,embeddings,1,,,huggingface,2026-12-30T13:19:21.225149+00:00
+baai-bge-base-en-v1-5,BAAI/bge-base-en-v1.5,embeddings,1,,,huggingface,2026-12-30T13:19:21.225302+00:00
+intfloat-multilingual-e5-large,intfloat/multilingual-e5-large,embeddings,1,,,huggingface,2026-12-30T13:19:21.225323+00:00
 facebook-w2v-bert-2-0,facebook/w2v-bert-2.0,embeddings,1,,,huggingface,2026-07-13T08:44:17.709917
-qwen-qwen3-embedding-0-6b,Qwen/Qwen3-Embedding-0.6B,embeddings,1,,,huggingface,2026-12-29T14:09:33.663061
+qwen-qwen3-embedding-0-6b,Qwen/Qwen3-Embedding-0.6B,embeddings,1,,,huggingface,2026-12-30T13:19:21.225345+00:00
 qwen-qwen3-embedding-8b,Qwen/Qwen3-Embedding-8B,embeddings,1,,,huggingface,2026-12-05T14:51:17.868835
 opensearch-project-opensearch-neural-sparse-encoding-doc-v2-distill,opensearch-project/opensearch-neural-sparse-encoding-doc-v2-distill,embeddings,1,,,huggingface,2026-03-14T06:34:03.738303
 microsoft-wavlm-base-plus,microsoft/wavlm-base-plus,embeddings,1,,,huggingface,2026-02-24T06:46:42.591120
@@ -21,14 +21,14 @@ supabase-gte-small,Supabase/gte-small,embeddings,1,,,huggingface,2026-04-09T07:0
 mixedbread-ai-mxbai-embed-large-v1,mixedbread-ai/mxbai-embed-large-v1,embeddings,1,,,huggingface,2026-09-15T10:37:43.469690
 qwen-qwen3-embedding-4b,Qwen/Qwen3-Embedding-4B,embeddings,1,,,huggingface,2026-11-19T14:51:16.946373
 baai-bge-small-zh-v1-5,BAAI/bge-small-zh-v1.5,embeddings,1,,,huggingface,2026-11-25T16:22:47.484720
-xenova-all-minilm-l6-v2,Xenova/all-MiniLM-L6-v2,embeddings,1,,,huggingface,2026-12-29T14:09:33.663010
+xenova-all-minilm-l6-v2,Xenova/all-MiniLM-L6-v2,embeddings,1,,,huggingface,2026-12-30T13:19:21.225253+00:00
 xenova-multilingual-e5-small,Xenova/multilingual-e5-small,embeddings,1,,,huggingface,2026-05-25T09:45:44.908070
-ibm-granite-granite-embedding-small-english-r2,ibm-granite/granite-embedding-small-english-r2,embeddings,1,,,huggingface,2026-12-29T14:09:33.662989
+ibm-granite-granite-embedding-small-english-r2,ibm-granite/granite-embedding-small-english-r2,embeddings,1,,,huggingface,2026-12-30T13:19:21.225217+00:00
 baai-bge-reranker-large,BAAI/bge-reranker-large,embeddings,1,,,huggingface,2026-10-14T10:47:18.600114
-xenova-bge-base-en-v1-5,Xenova/bge-base-en-v1.5,embeddings,1,,,huggingface,2026-12-29T14:09:33.663075
+xenova-bge-base-en-v1-5,Xenova/bge-base-en-v1.5,embeddings,1,,,huggingface,2026-12-30T13:19:21.225366+00:00
 baai-bge-base-en,BAAI/bge-base-en,embeddings,1,,,huggingface,2026-11-12T14:09:58.340048
-microsoft-wavlm-large,microsoft/wavlm-large,embeddings,1,,,huggingface,2026-12-29T14:09:33.663100
-intfloat-multilingual-e5-large-instruct,intfloat/multilingual-e5-large-instruct,embeddings,1,,,huggingface,2026-12-29T14:09:33.663088
+microsoft-wavlm-large,microsoft/wavlm-large,embeddings,1,,,huggingface,2026-12-30T13:19:21.225406+00:00
+intfloat-multilingual-e5-large-instruct,intfloat/multilingual-e5-large-instruct,embeddings,1,,,huggingface,2026-12-30T13:19:21.225386+00:00
 bge-m3,BGE-M3 (BAAI),embeddings,1,1,2024-06-01,manual,2026-02-03 13:49:32
 gte-qwen2-7b,GTE-Qwen2-7B (Alibaba),embeddings,1,2,2025-01-01,manual,2026-02-03 13:49:32
 e5-mistral-7b,E5-Mistral-7B (Microsoft),embeddings,1,3,2024-03-01,manual,2026-02-03 13:49:32
@@ -39,32 +39,63 @@ flux1-kontext,FLUX.1-Kontext (BFL),image_edit,1,2,2025-06-01,manual,2026-02-03 1
 instructpix2pix,InstructPix2Pix,image_edit,1,3,2023-08-01,manual,2026-02-03 13:49:32
 adobe-firefly-edit,Adobe Firefly (Edit),image_edit,0,4,2025-03-01,manual,2026-02-03 13:49:32
 ideogram-edit,Ideogram Edit,image_edit,0,5,2025-01-01,manual,2026-02-03 13:49:32
+krea-3-ultra,Krea 3 Ultra,image_edit,0,14,,lmarena_hf,2026-12-30T13:19:20.958312+00:00
+"grok-imagine-image-(quality,-20260519)","Grok Imagine Image (Quality, 20260519)",image_edit,0,18,,lmarena_hf,2026-12-30T13:19:20.958420+00:00
+"chatgpt-image-latest-(high-fidelity,-20251216)","ChatGPT Image Latest (High Fidelity, 20251216)",image_edit,0,20,,lmarena_hf,2026-12-30T13:19:20.958467+00:00
+ideogram-4-5,Ideogram 4.5,image_edit,0,28,,lmarena_hf,2026-12-30T13:19:20.958678+00:00
+wan-2-7-image-pro,Wan 2.7 Image Pro,image_edit,0,35,,lmarena_hf,2026-12-30T13:19:20.958767+00:00
+hunyuanimage-3-0-instruct,HunyuanImage 3.0 Instruct,image_edit,1,36,,lmarena_hf,2026-12-30T13:19:20.958800+00:00
+wan-2-7-image,Wan 2.7 Image,image_edit,0,37,,lmarena_hf,2026-12-30T13:19:20.958819+00:00
+kling-image-o1,Kling Image O1,image_edit,0,43,,lmarena_hf,2026-12-30T13:19:20.958908+00:00
+qwen-image-edit,Qwen-Image-Edit,image_edit,1,45,,lmarena_hf,2026-12-30T13:19:20.958954+00:00
+reve-v1,Reve v1,image_edit,0,46,,lmarena_hf,2026-12-30T13:19:20.958972+00:00
+qwen-image-edit-(2511),Qwen-Image-Edit (2511),image_edit,1,47,,lmarena_hf,2026-12-30T13:19:20.958989+00:00
+wan-2-6-image,Wan 2.6 Image,image_edit,0,48,,lmarena_hf,2026-12-30T13:19:20.959007+00:00
+flux-2-[klein]-9b,FLUX.2 [klein] 9B,image_edit,1,50,,lmarena_hf,2026-12-30T13:19:20.959054+00:00
 gpt-image-1.5,GPT Image 1.5,image_gen,0,1,2025-12-16,manual,2026-02-03 13:49:32
-pony-diffusion-v6-xl,Pony Diffusion V6 XL,image_gen,1,1,,civitai,2026-12-29T14:09:33.933228
-wai-illustrious-sdxl,WAI-illustrious-SDXL,image_gen,1,1,,civitai,2026-04-23T07:21:22.564012
+gpt-image-2-5-sunburst,GPT-Image-2.5 Sunburst,image_gen,0,1,,lmarena_hf,2026-12-30T13:19:20.957968+00:00
 gemini-3-pro-image,Gemini 3 Pro Image,image_gen,0,2,2025-12-01,manual,2026-02-03 13:49:32
-majicmix-realistic-麦橘写实,majicMIX realistic 麦橘写实,image_gen,1,2,,civitai,2026-12-29T14:09:33.933290
+gpt-image-2-5-flare,GPT-Image-2.5 Flare,image_gen,0,2,,lmarena_hf,2026-12-30T13:19:20.958020+00:00
 z-image-turbo,Z-Image-Turbo,image_gen,1,3,2025-11-26,manual,2026-02-03 13:49:32
-dreamshaper,DreamShaper,image_gen,1,3,,civitai,2026-12-29T14:09:33.933311
+gpt-image-2-6-sunburst-(medium),GPT-Image-2.6 Sunburst (Medium),image_gen,0,3,,lmarena_hf,2026-12-30T13:19:20.958053+00:00
 flux2-dev,FLUX.2-dev,image_gen,1,4,2025-11-25,manual,2026-02-03 13:49:32
-realistic-vision-v6-0-b1,Realistic Vision V6.0 B1,image_gen,1,4,,civitai,2026-12-29T14:09:33.933327
+mai-image-2-7,MAI-Image-2.7,image_gen,0,4,,lmarena_hf,2026-12-30T13:19:20.958082+00:00
 qwen-image-2512,"Qwen Image (Alibaba, Dec 2025)",image_gen,1,5,2025-12-31,manual,2026-02-03 13:49:32
-counterfeit-v3-0,Counterfeit-V3.0,image_gen,1,5,,civitai,2026-12-29T14:09:33.933342
-meinamix,MeinaMix,image_gen,1,6,,civitai,2026-12-29T14:09:33.933355
-rev-animated,ReV Animated,image_gen,1,7,,civitai,2026-12-29T14:09:33.933368
-autismmix-sdxl,AutismMix SDXL,image_gen,1,8,,civitai,2026-12-29T14:09:33.933380
-juggernaut-xl,Juggernaut XL,image_gen,1,9,,civitai,2026-10-24T09:57:40.314523
-pony-realism-🔮,Pony Realism 🔮,image_gen,1,10,,civitai,2026-12-29T14:09:33.933410
-cyberrealistic-pony,CyberRealistic Pony,image_gen,1,11,,civitai,2026-12-29T14:09:33.933424
-cetus-mix,Cetus-Mix,image_gen,1,12,,civitai,2026-12-29T14:09:33.933437
-prefect-pony-xl,Prefect Pony XL,image_gen,1,13,,civitai,2026-12-29T14:09:33.933449
-epicrealism,epiCRealism,image_gen,1,14,,civitai,2026-12-29T14:09:33.933461
-万象熔炉-|-anything-xl,万象熔炉 | Anything XL,image_gen,1,15,,civitai,2026-12-29T14:09:33.933475
-ghostmix,GhostMix,image_gen,1,16,,civitai,2026-12-29T14:09:33.933487
-cyberrealistic,CyberRealistic,image_gen,1,17,,civitai,2026-12-29T14:09:33.933499
-flux,FLUX,image_gen,1,18,,civitai,2026-12-29T14:09:33.933513
-xxmix_9realistic,XXMix_9realistic,image_gen,1,19,,civitai,2026-12-29T14:09:33.933526
-beautiful-realistic-asians,Beautiful Realistic Asians,image_gen,1,20,,civitai,2026-12-29T14:09:33.933538
+gemini-nano-banana-3,Gemini Nano Banana 3,image_gen,0,5,,lmarena_hf,2026-12-30T13:19:20.958109+00:00
+muse-image-2,Muse Image 2,image_gen,0,7,,lmarena_hf,2026-12-30T13:19:20.958140+00:00
+gpt-image-2-6-flare-(medium),GPT-Image-2.6 Flare (Medium),image_gen,0,8,,lmarena_hf,2026-12-30T13:19:20.958166+00:00
+grok-imagine-image-2-0,Grok Imagine Image 2.0,image_gen,0,9,,lmarena_hf,2026-12-30T13:19:20.958192+00:00
+mai-image-2-6,MAI-Image-2.6,image_gen,0,10,,lmarena_hf,2026-12-30T13:19:20.958217+00:00
+seedream-5-5,Seedream 5.5,image_gen,0,11,,lmarena_hf,2026-12-30T13:19:20.958243+00:00
+grok-imagine-image-2-0-(20260801),Grok Imagine Image 2.0 (20260801),image_gen,0,12,,lmarena_hf,2026-12-30T13:19:20.958268+00:00
+gemini-nano-banana-2-1,Gemini Nano Banana 2.1,image_gen,0,13,,lmarena_hf,2026-12-30T13:19:20.958294+00:00
+mai-image-2-5,MAI-Image-2.5,image_gen,0,15,,lmarena_hf,2026-12-30T13:19:20.958344+00:00
+muse-image,Muse Image,image_gen,0,16,,lmarena_hf,2026-12-30T13:19:20.958376+00:00
+seedream-5-0-pro,Seedream 5.0 Pro,image_gen,0,17,,lmarena_hf,2026-12-30T13:19:20.958402+00:00
+qwen-image-3-0-pro,Qwen-Image-3.0-Pro,image_gen,0,18,,lmarena_hf,2026-12-30T13:19:20.957414+00:00
+"gemini-3-pro-image-(nano-banana-pro,-2k)","Gemini 3 Pro Image (nano-banana-pro, 2K)",image_gen,0,19,,lmarena_hf,2026-12-30T13:19:20.958449+00:00
+"gemini-3-1-flash-image-(nano-banana-2,-web-search)","Gemini 3.1 Flash Image (nano-banana-2, Web Search)",image_gen,0,21,,lmarena_hf,2026-12-30T13:19:20.958504+00:00
+reve-2-1,Reve 2.1,image_gen,0,23,,lmarena_hf,2026-12-30T13:19:20.958536+00:00
+gpt-image-1-5-(high-fidelity),GPT-Image-1.5 (High Fidelity),image_gen,0,24,,lmarena_hf,2026-12-30T13:19:20.958562+00:00
+qwen-image-2-1,Qwen-Image-2.1,image_gen,1,25,,lmarena_hf,2026-12-30T13:19:20.958587+00:00
+reve-2-0,Reve 2.0,image_gen,0,26,,lmarena_hf,2026-12-30T13:19:20.958632+00:00
+minimax-h3-image,MiniMax H3-Image,image_gen,1,27,,lmarena_hf,2026-12-30T13:19:20.958660+00:00
+ideogram-4-0-(quality),Ideogram 4.0 (Quality),image_gen,1,27,,lmarena_hf,2026-12-30T13:19:20.957557+00:00
+wan-2-6,Wan 2.6,image_gen,0,28,,lmarena_hf,2026-12-30T13:19:20.960746+00:00
+gemini-3-1-flash-lite-image-(nano-banana-2-lite),Gemini 3.1 Flash-Lite Image (nano-banana-2-lite),image_gen,0,32,,lmarena_hf,2026-12-30T13:19:20.958719+00:00
+recraft-v4-1-utility-pro,Recraft V4.1 Utility Pro,image_gen,0,32,,lmarena_hf,2026-12-30T13:19:20.957636+00:00
+qwen-image-2-0-pro-(2026-06-22),Qwen-Image-2.0-Pro (2026-06-22),image_gen,0,33,,lmarena_hf,2026-12-30T13:19:20.958745+00:00
+cosmos3-super-text2image-(agentic),Cosmos3-Super-Text2Image (Agentic),image_gen,1,34,,lmarena_hf,2026-12-30T13:19:20.957662+00:00
+hunyuanimage-3-0,HunyuanImage 3.0,image_gen,1,40,,lmarena_hf,2026-12-30T13:19:20.957767+00:00
+seedream-4-0-(2k),Seedream 4.0 (2K),image_gen,0,40,,lmarena_hf,2026-12-30T13:19:20.958859+00:00
+flux-2-[max],FLUX.2 [max],image_gen,0,41,,lmarena_hf,2026-12-30T13:19:20.958886+00:00
+cosmos3-super-text2image,Cosmos3-Super-Text2Image,image_gen,1,41,,lmarena_hf,2026-12-30T13:19:20.957784+00:00
+flux-2-[pro],FLUX.2 [pro],image_gen,0,44,,lmarena_hf,2026-12-30T13:19:20.958937+00:00
+imagen-4-ultra-(generate-001),Imagen 4 Ultra (generate-001),image_gen,0,44,,lmarena_hf,2026-12-30T13:19:20.957810+00:00
+flux-2-[dev],FLUX.2 [dev],image_gen,1,45,,lmarena_hf,2026-12-30T13:19:20.957829+00:00
+flux-2-[flex],FLUX.2 [flex],image_gen,0,49,,lmarena_hf,2026-12-30T13:19:20.959035+00:00
+recraft-v4-1-pro,Recraft V4.1 Pro,image_gen,0,49,,lmarena_hf,2026-12-30T13:19:20.957896+00:00
+krea-2-medium,Krea 2 Medium,image_gen,0,50,,lmarena_hf,2026-12-30T13:19:20.957913+00:00
 claude-opus-4.5,Claude Opus 4.5,llm_api,0,1,2025-11-01,manual,2026-02-03 13:49:32
 chatgpt-image-latest-high-fidelity-(20251216),chatgpt-image-latest-high-fidelity (20251216),llm_api,0,1,,lmarena,2026-03-03T06:37:27.645297
 claude-opus-4-6-(adaptive),Claude Opus 4.6 (Adaptive),llm_api,0,1,,artificial_analysis,2026-02-17T06:44:59.393624
@@ -75,6 +106,7 @@ gpt-image-2-(medium),gpt-image-2 (medium),llm_api,0,1,,lmarena,2026-05-28T09:42:
 11,11,llm_api,1,1,,lmarena,2026-09-24T10:41:25.714693
 claude-fable-5-2-(max),Claude Fable 5.2 (max),llm_api,0,1,,artificial_analysis,2026-11-13T13:34:27.177513
 "claude-opus-5-6-max,-default-fallback","Claude Opus 5.6 Max, Default Fallback",llm_api,0,1,,artificial_analysis,2026-12-29T14:09:33.332510
+gpt-6-3-astra-(max),GPT-6.3 Astra (Max),llm_api,0,1,,lmarena_hf,2026-12-30T13:19:20.956454+00:00
 gpt-4.5,GPT-4.5,llm_api,0,2,2025-10-01,manual,2026-02-03 13:49:32
 gemini-3-1-flash-image-preview-(nano-banana-2)-[web-search],gemini-3.1-flash-image-preview (nano-banana-2) [web-search],llm_api,0,2,,lmarena,2026-05-28T09:42:33.308759
 44,44,llm_api,1,2,,lmarena,2026-09-24T10:41:25.715312
@@ -123,6 +155,7 @@ gemini-4-carbon-(high),Gemini 4 Carbon (high),llm_api,0,4,,artificial_analysis,2
 "claude-opus-5-5-max,-default-fallback","Claude Opus 5.5 Max, Default Fallback",llm_api,0,4,,artificial_analysis,2026-12-21T13:44:40.534143
 gpt-6-astra-max,GPT-6 Astra Max,llm_api,0,4,,artificial_analysis,2026-11-17T15:04:41.278771
 gemini-4-neon-xhigh,Gemini 4 Neon Xhigh,llm_api,0,4,,artificial_analysis,2026-12-29T14:09:33.332614
+gemini-4-neon-(xhigh),Gemini 4 Neon (xHigh),llm_api,0,4,,lmarena_hf,2026-12-30T13:19:20.956561+00:00
 deepseek-v3-api,DeepSeek V3 API (DeepSeek),llm_api,1,5,2025-12-25,manual,2026-02-03 13:49:32
 gpt-image-1-5-high-fidelity,gpt-image-1.5-high-fidelity,llm_api,0,5,,lmarena,2026-05-28T09:42:33.308817
 gpt-5-4-(xhigh),GPT-5.4 (xhigh),llm_api,0,5,,artificial_analysis,2026-05-01T08:00:05.572333
@@ -235,6 +268,7 @@ claude-opus-4-8-(max),Claude Opus 4.8 (max),llm_api,0,10,,artificial_analysis,20
 gpt-6-astra-(xhigh),GPT-6 Astra (xhigh),llm_api,0,10,,artificial_analysis,2026-11-13T13:34:27.177689
 gpt-6-1-terra-max,GPT-6.1 Terra Max,llm_api,0,10,,artificial_analysis,2026-12-29T14:09:33.332694
 gemini-4-argon-high,Gemini 4 Argon High,llm_api,0,10,,artificial_analysis,2026-12-18T11:44:21.439828
+gemini-helium-(xhigh),Gemini Helium (xHigh),llm_api,0,10,,lmarena_hf,2026-12-30T13:19:20.956664+00:00
 claude-opus-4-7-(max),Claude Opus 4.7 (max),llm_api,0,11,,artificial_analysis,2026-07-20T08:36:04.841613
 claude-opus-5-(high),Claude Opus 5 (high),llm_api,0,11,,artificial_analysis,2026-09-22T10:29:41.800398
 gpt-6-astra-(high),GPT-6 Astra (high),llm_api,0,11,,artificial_analysis,2026-11-13T13:34:27.177701
@@ -267,6 +301,7 @@ gpt-6-astra-(non-reasoning),GPT-6 Astra (Non-reasoning),llm_api,0,17,,artificial
 qwen3-8-max-(0902),Qwen3.8 Max (0902),llm_api,1,17,,artificial_analysis,2026-11-15T13:05:57.427186
 gpt-6-1-sol-(xhigh),GPT-6.1 Sol (xhigh),llm_api,0,17,,artificial_analysis,2026-11-13T13:34:27.177804
 deepseek-v4-1-flash-1214-max,DeepSeek V4.1 Flash 1214 Max,llm_api,1,17,,artificial_analysis,2026-12-29T14:09:33.332788
+claude-fable-5-(high),Claude Fable 5 (High),llm_api,0,17,,lmarena_hf,2026-12-30T13:19:20.956715+00:00
 kimi-k2-thinking,Kimi K2 Thinking,llm_api,1,18,,artificial_analysis,2026-02-10T06:54:05.780984
 kat-coder-pro-v2,KAT-Coder-Pro V2,llm_api,1,18,,artificial_analysis,2026-03-31T07:01:39.795755
 gpt-5-5-(medium),GPT-5.5 (medium),llm_api,0,18,,artificial_analysis,2026-07-20T08:36:04.841749
@@ -310,6 +345,7 @@ claude-sonnet-5-(non-reasoning),Claude Sonnet 5 (Non-reasoning),llm_api,0,23,,ar
 gpt-6-1-sol-(high),GPT-6.1 Sol (high),llm_api,0,23,,artificial_analysis,2026-11-13T13:34:27.177881
 glm-5-3-max,GLM-5.3 Max,llm_api,1,23,,artificial_analysis,2026-12-04T06:31:13.389697
 step-5,Step 5,llm_api,1,23,,artificial_analysis,2026-12-29T14:09:33.332863
+gemini-3-5-flash-(high),Gemini 3.5 Flash (High),llm_api,0,23,,lmarena_hf,2026-12-30T13:19:20.956770+00:00
 gpt-5-(high),GPT-5 (high),llm_api,0,24,,artificial_analysis,2026-04-08T07:06:40.646712
 nex-n2-pro,Nex-N2-Pro,llm_api,1,24,,artificial_analysis,2026-07-09T09:23:22.239962
 muse-wonder-full-(max),Muse Wonder Full (max),llm_api,1,24,,artificial_analysis,2026-11-13T13:34:27.177895
@@ -320,6 +356,7 @@ gpt-5-4-(low),GPT-5.4 (low),llm_api,0,25,,artificial_analysis,2026-05-25T09:45:4
 gpt-5-6-sol-(xhigh),GPT-5.6 Sol (xhigh),llm_api,0,25,,artificial_analysis,2026-09-22T10:29:41.800811
 claude-sonnet-5-5-(xhigh),Claude Sonnet 5.5 (xhigh),llm_api,0,25,,artificial_analysis,2026-11-13T13:34:27.177907
 grok-4-7-xhigh,Grok 4.7 Xhigh,llm_api,0,25,,artificial_analysis,2026-12-29T14:09:33.332887
+gemini-3-6-flash-(high),Gemini 3.6 Flash (High),llm_api,0,25,,lmarena_hf,2026-12-30T13:19:20.956795+00:00
 gpt-5-mini-(high),GPT-5 mini (high),llm_api,0,26,,artificial_analysis,2026-03-19T06:44:31.293825
 deepseek-v4-flash-(max),DeepSeek V4 Flash (Max),llm_api,1,26,,artificial_analysis,2026-07-09T09:23:22.239995
 gpt-5-6-terra-(xhigh),GPT-5.6 Terra (xhigh),llm_api,0,26,,artificial_analysis,2026-09-01T10:41:05.896103
@@ -337,6 +374,7 @@ step-5-preview,Step 5 Preview,llm_api,1,27,,artificial_analysis,2026-11-30T17:40
 grok-4-7-(high),Grok 4.7 (high),llm_api,0,27,,artificial_analysis,2026-10-27T11:12:59.222296
 beam-2-0-(pre-rl-checkpoint),Beam 2.0 (Pre-RL Checkpoint),llm_api,1,27,,artificial_analysis,2026-12-18T11:44:21.440036
 mistral-5-nano-max,Mistral 5 Nano Max,llm_api,1,27,,artificial_analysis,2026-12-29T14:09:33.332911
+muse-spark-1-1,Muse Spark 1.1,llm_api,0,27,,lmarena_hf,2026-12-30T13:19:20.956818+00:00
 qwen3-max-thinking,Qwen3 Max Thinking,llm_api,1,28,,artificial_analysis,2026-03-31T07:01:39.795980
 minimax-m2-1,MiniMax-M2.1,llm_api,1,28,,artificial_analysis,2026-02-20T06:41:29.147361
 doubao-seed-2-0-lite,Doubao Seed 2.0 lite,llm_api,1,28,,artificial_analysis,2026-02-25T06:50:22.060417
@@ -450,6 +488,15 @@ glm-5-3-flash-max,GLM-5.3-Flash Max,llm_api,1,30,,artificial_analysis,2026-11-29
 ernie-5-5-flash-preview,ERNIE 5.5 Flash Preview,llm_api,1,30,,artificial_analysis,2026-12-29T14:09:33.332948
 ling-3-2-flash,Ling 3.2 Flash,llm_api,1,30,,artificial_analysis,2026-12-28T15:01:17.312174
 nex-n3-flash-preview-max,Nex N3-Flash-Preview max,llm_api,1,30,,artificial_analysis,2026-12-18T11:44:21.440062
+qwen3-7-max-preview,Qwen3.7-Max-Preview,llm_api,0,33,,lmarena_hf,2026-12-30T13:19:20.956862+00:00
+qwen3-5-max-preview,Qwen3.5-Max-Preview,llm_api,0,34,,lmarena_hf,2026-12-30T13:19:20.956885+00:00
+gpt-5-4-(high),GPT-5.4 (High),llm_api,0,39,,lmarena_hf,2026-12-30T13:19:20.956918+00:00
+claude-opus-5-6-(medium),Claude Opus 5.6 (Medium),llm_api,0,40,,lmarena_hf,2026-12-30T13:19:20.956943+00:00
+ernie-5-1,ERNIE 5.1,llm_api,0,41,,lmarena_hf,2026-12-30T13:19:20.956961+00:00
+muse-ember-1-0-(max),Muse Ember 1.0 (Max),llm_api,0,44,,lmarena_hf,2026-12-30T13:19:20.956989+00:00
+claude-opus-4-8-(high),Claude Opus 4.8 (High),llm_api,0,47,,lmarena_hf,2026-12-30T13:19:20.957015+00:00
+claude-sonnet-5-6-(medium),Claude Sonnet 5.6 (Medium),llm_api,0,48,,lmarena_hf,2026-12-30T13:19:20.957033+00:00
+kimi-k3-2-flash-(max),Kimi K3.2 Flash (Max),llm_api,0,49,,lmarena_hf,2026-12-30T13:19:20.957050+00:00
 qwen3-coder,Qwen 3 Coder (Alibaba),llm_coding,1,1,2026-01-01,manual,2026-02-03 13:49:32
 deepseek-v3-coder,DeepSeek V3 (DeepSeek),llm_coding,1,2,2025-12-25,manual,2026-02-03 13:49:32
 claude-opus-4.5-coding,Claude Opus 4.5,llm_coding,0,3,2025-11-01,manual,2026-02-03 13:49:32
@@ -484,13 +531,71 @@ bark,Bark (Suno),tts,1,4,2024-04-01,manual,2026-02-03 13:49:32
 coqui-xtts-v2,Coqui XTTS v2,tts,1,5,2024-01-01,manual,2026-02-03 13:49:32
 seed-vc,Seed-VC,tts,1,6,2025-06-01,manual,2026-02-03 13:49:32
 veo-3.1,Google Veo 3.1,video,0,1,2025-12-01,manual,2026-02-03 13:49:32
+muse-video-2,Muse Video 2,video,0,1,,lmarena_hf,2026-12-30T13:19:20.960017+00:00
 runway-gen-4.5,Runway Gen-4.5,video,0,2,2025-12-11,manual,2026-02-03 13:49:32
+dreamina-seedance-2-6-(720p),Dreamina Seedance 2.6 (720p),video,0,2,,lmarena_hf,2026-12-30T13:19:20.960047+00:00
 sora-2,OpenAI Sora 2,video,0,3,2025-11-01,manual,2026-02-03 13:49:32
+gemini-omni-1-2-flash,Gemini Omni 1.2 Flash,video,0,3,,lmarena_hf,2026-12-30T13:19:20.960074+00:00
 kling-2.6,Kling 2.6,video,0,4,2025-12-01,manual,2026-02-03 13:49:32
+minimax-h3,MiniMax H3,video,1,4,,lmarena_hf,2026-12-30T13:19:20.960101+00:00
 ltx-2,LTX-2,video,1,5,2026-01-06,manual,2026-02-03 13:49:32
+kling-4-0-20261103,kling-4.0-20261103,video,0,5,,lmarena_hf,2026-12-30T13:19:20.960126+00:00
 wan-2.2,Wan 2.2 (Alibaba),video,1,6,2025-12-01,manual,2026-02-03 13:49:32
+dreamina-seedance-2-5-(720p),Dreamina Seedance 2.5 (720p),video,0,6,,lmarena_hf,2026-12-30T13:19:20.960152+00:00
 hunyuan-video-1.5,HunyuanVideo 1.5,video,1,7,2025-11-21,manual,2026-02-03 13:49:32
+gemini-omni-1-1-flash,Gemini Omni 1.1 Flash,video,0,7,,lmarena_hf,2026-12-30T13:19:20.960178+00:00
+grok-imagine-video-1-5,Grok Imagine Video 1.5,video,0,7,,lmarena_hf,2026-12-30T13:19:20.959188+00:00
 wan-2.1-i2v,Wan 2.1 I2V (Alibaba),video,1,8,2025-06-01,manual,2026-02-03 13:49:32
+wan-3-0,Wan 3.0,video,0,8,,lmarena_hf,2026-12-30T13:19:20.960204+00:00
+dreamina-seedance-2-0-(720p),Dreamina Seedance 2.0 (720p),video,0,9,,lmarena_hf,2026-12-30T13:19:20.960234+00:00
+skyreels-v4,SkyReels V4,video,0,10,,lmarena_hf,2026-12-30T13:19:20.960260+00:00
+gemini-omni-flash,Gemini Omni Flash,video,0,11,,lmarena_hf,2026-12-30T13:19:20.960285+00:00
+flux-3-video,FLUX 3 Video,video,0,11,,lmarena_hf,2026-12-30T13:19:20.959254+00:00
+hidream-o1-video-1-0,HiDream-O1-Video-1.0,video,0,12,,lmarena_hf,2026-12-30T13:19:20.960302+00:00
+muse-video,Muse Video,video,0,13,,lmarena_hf,2026-12-30T13:19:20.959298+00:00
+flux-3-video-(20260811),FLUX 3 Video (20260811),video,0,13,,lmarena_hf,2026-12-30T13:19:20.960320+00:00
+grok-imagine-video-1-5-(720p),Grok Imagine Video 1.5 (720p),video,0,14,,lmarena_hf,2026-12-30T13:19:20.960337+00:00
+happyhorse-1-0,HappyHorse 1.0,video,0,15,,lmarena_hf,2026-12-30T13:19:20.960366+00:00
+sora-2-pro,Sora 2 Pro,video,0,16,,lmarena_hf,2026-12-30T13:19:20.959348+00:00
+wan-2-7,Wan 2.7,video,0,16,,lmarena_hf,2026-12-30T13:19:20.960394+00:00
+grok-imagine-video-(720p),Grok Imagine Video (720p),video,0,17,,lmarena_hf,2026-12-30T13:19:20.960420+00:00
+veo-3-1-(audio),Veo 3.1 (Audio),video,0,18,,lmarena_hf,2026-12-30T13:19:20.960446+00:00
+"veo-3-1-(audio,-1080p)","Veo 3.1 (Audio, 1080p)",video,0,19,,lmarena_hf,2026-12-30T13:19:20.960472+00:00
+veo-3-1-fast-(audio),Veo 3.1 Fast (Audio),video,0,20,,lmarena_hf,2026-12-30T13:19:20.960497+00:00
+grok-imagine-video-(480p),Grok Imagine Video (480p),video,0,21,,lmarena_hf,2026-12-30T13:19:20.960515+00:00
+"veo-3-1-fast-(audio,-1080p)","Veo 3.1 Fast (Audio, 1080p)",video,0,22,,lmarena_hf,2026-12-30T13:19:20.960552+00:00
+vidu-q3-pro,Vidu Q3 Pro,video,0,23,,lmarena_hf,2026-12-30T13:19:20.960570+00:00
+kling-3-0-pro,Kling 3.0 Pro,video,0,24,,lmarena_hf,2026-12-30T13:19:20.960588+00:00
+veo-3-(audio),Veo 3 (Audio),video,0,25,,lmarena_hf,2026-12-30T13:19:20.960657+00:00
+veo-3-fast-(audio),Veo 3 Fast (Audio),video,0,26,,lmarena_hf,2026-12-30T13:19:20.960692+00:00
+wan-2-5-preview,Wan 2.5 Preview,video,0,27,,lmarena_hf,2026-12-30T13:19:20.960720+00:00
+seedance-1-5-pro,Seedance 1.5 Pro,video,0,29,,lmarena_hf,2026-12-30T13:19:20.960773+00:00
+pixverse-v5-6,PixVerse V5.6,video,0,30,,lmarena_hf,2026-12-30T13:19:20.960799+00:00
+kling-2-6-pro,Kling 2.6 Pro,video,0,31,,lmarena_hf,2026-12-30T13:19:20.960825+00:00
+runway-gen-4-5,Runway Gen-4.5,video,0,32,,lmarena_hf,2026-12-30T13:19:20.959653+00:00
+kling-2-5-turbo-(1080p),Kling 2.5 Turbo (1080p),video,0,32,,lmarena_hf,2026-12-30T13:19:20.960850+00:00
+seedance-1-0-pro,Seedance 1.0 Pro,video,0,33,,lmarena_hf,2026-12-30T13:19:20.960876+00:00
+hailuo-2-3,Hailuo 2.3,video,0,34,,lmarena_hf,2026-12-30T13:19:20.960901+00:00
+veo-3,Veo 3,video,0,35,,lmarena_hf,2026-12-30T13:19:20.960926+00:00
+veo-3-fast,Veo 3 Fast,video,0,36,,lmarena_hf,2026-12-30T13:19:20.960957+00:00
+vidu-q2-turbo,Vidu Q2 Turbo,video,0,37,,lmarena_hf,2026-12-30T13:19:20.960976+00:00
+p-video,P-Video,video,0,38,,lmarena_hf,2026-12-30T13:19:20.961008+00:00
+kling-o1-pro,Kling O1 Pro,video,0,38,,lmarena_hf,2026-12-30T13:19:20.959779+00:00
+kling-2-1-master,Kling 2.1 Master,video,0,39,,lmarena_hf,2026-12-30T13:19:20.961035+00:00
+hailuo-02-pro,Hailuo 02 Pro,video,0,40,,lmarena_hf,2026-12-30T13:19:20.961061+00:00
+kling-2-1-standard,Kling 2.1 Standard,video,0,41,,lmarena_hf,2026-12-30T13:19:20.961079+00:00
+luma-ray3,Luma Ray3,video,0,42,,lmarena_hf,2026-12-30T13:19:20.961122+00:00
+kandinsky-5-0-video-pro,Kandinsky 5.0 Video Pro,video,1,42,,lmarena_hf,2026-12-30T13:19:20.959843+00:00
+hailuo-02-standard,Hailuo 02 Standard,video,0,43,,lmarena_hf,2026-12-30T13:19:20.961150+00:00
+vidu-q2-pro,Vidu Q2 Pro,video,0,44,,lmarena_hf,2026-12-30T13:19:20.961167+00:00
+hunyuanvideo-1-5,HunyuanVideo 1.5,video,1,45,,lmarena_hf,2026-12-30T13:19:20.961196+00:00
+hailuo-02-fast,Hailuo 02 Fast,video,0,46,,lmarena_hf,2026-12-30T13:19:20.961213+00:00
+seedance-1-0-lite,Seedance 1.0 Lite,video,0,47,,lmarena_hf,2026-12-30T13:19:20.961241+00:00
+wan-2-2-a14b,Wan 2.2 A14B,video,1,48,,lmarena_hf,2026-12-30T13:19:20.961266+00:00
+veo-2,Veo 2,video,0,49,,lmarena_hf,2026-12-30T13:19:20.961292+00:00
+kandinsky-5-0-video-lite,Kandinsky 5.0 Video Lite,video,1,49,,lmarena_hf,2026-12-30T13:19:20.959964+00:00
+ltx-2-19b,LTX-2 19B,video,1,50,,lmarena_hf,2026-12-30T13:19:20.961318+00:00
+sora,Sora,video,0,50,,lmarena_hf,2026-12-30T13:19:20.959981+00:00
 mmaudio-v2-large,MMAudio V2 Large (Sony AI),video2audio,1,1,2025-10-01,manual,2026-02-03 13:49:32
 mmaudio-v1,MMAudio V1 (Sony AI),video2audio,1,2,2025-05-01,manual,2026-02-03 13:49:32
 foleycrafter,FoleyCrafter,video2audio,1,3,2024-06-01,manual,2026-02-03 13:49:32

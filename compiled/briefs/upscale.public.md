@@ -1,7 +1,7 @@
-# SOTA Brief upscale (public) | 2026-12-30T10:58:12Z | ttl=36h | epoch=1798628292 | net=live
-Host: solapsvs RTX 5090 32GB (inv 2026-12-30T10:54:46Z; gpu_mutex: LIVE_CHECK_REQUIRED before render)
+# SOTA Brief upscale (public) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 ## Open-Commercial (local)
-- Comfy-Org/RelayVSR@202c35eb0a | - | permissive | INSTALLED | VRAM:unmeasured | comfy:2
+- Comfy-Org/RelayVSR@202c35eb0a | - | permissive | not-inst | VRAM:unmeasured | comfy:2
 - kandinskylab/Kandinsky-6.0-VSR-2.0-distilled2steps-Diffusers@8e0e442f31 | - | permissive | not-inst | VRAM:unmeasured | comfy:0
 ## Open-Frontier (restricted)
 - Lightricks/ltxv-spatial-upscaler-0.9.7@c96c168c2b | - | restricted | not-inst | VRAM:unmeasured
