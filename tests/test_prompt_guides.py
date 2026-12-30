@@ -172,8 +172,21 @@ class PromptGuidesRegistryIntegrityTests(unittest.TestCase):
                 and node.func.value.id == "subprocess"
             ):
                 subprocess_calls.append(node)
-        self.assertEqual(len(subprocess_calls), 1)
-        call = subprocess_calls[0]
+        self.assertEqual(len(subprocess_calls), 0)
+        transport_path = SCRIPT_PATH.parent / "_http_transport.py"
+        t_src = transport_path.read_text(encoding="utf-8")
+        t_tree = ast.parse(t_src, filename=str(transport_path))
+        ast.parse(t_src, filename=str(transport_path), feature_version=9)
+        t_sub = [
+            node
+            for node in ast.walk(t_tree)
+            if isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "subprocess"
+        ]
+        self.assertEqual(len(t_sub), 1)
+        call = t_sub[0]
         self.assertEqual(call.func.attr, "run")
         self.assertIsInstance(call.args[0], ast.List)
         self.assertTrue(all(isinstance(elt, ast.Constant) for elt in call.args[0].elts))
@@ -901,13 +914,53 @@ class PromptGuidesLookupTests(unittest.TestCase):
         self.assertTrue(res404["stale"])
         self.assertEqual(res404["update_status"], "source_missing")
 
-        # Offline / rate limit / network error all exit 4 under --fail-on-stale
+        # Offline / rate limit / network error / HTTP 403, 429, 500, partial failure all exit 4 under --fail-on-stale
         out_off = io.StringIO()
         with patch.object(prompt_guides, "urlopen") as net, patch("sys.stdout", out_off):
             self.assertEqual(
                 prompt_guides.main(["--model", "Nano Banana 3", "--offline", "--fail-on-stale", "--no-gh-cli"]), 4
             )
             net.assert_not_called()
+
+        for label, exc_factory in (
+            ("http_403_all", lambda url: HTTPError(url, 403, "Forbidden", {}, None)),
+            ("http_429_all", lambda url: HTTPError(url, 429, "Too Many Requests", {}, None)),
+            ("http_500_all", lambda url: HTTPError(url, 500, "Server Error", {}, None)),
+            ("oserror_all", lambda url: OSError("connection reset by peer")),
+        ):
+            def _all_fail(req, timeout=20.0, _mk=exc_factory):
+                raise _mk(req.full_url)
+
+            out_err = io.StringIO()
+            with self.subTest(case=label), patch.object(prompt_guides, "urlopen", side_effect=_all_fail), patch(
+                "sys.stdout", out_err
+            ):
+                rc_err = prompt_guides.main(["--model", "Nano Banana 3", "--fail-on-stale", "--no-gh-cli"])
+                self.assertEqual(rc_err, 4)
+                payload_err = json.loads(out_err.getvalue())
+                self.assertFalse(payload_err["freshness_verified"])
+
+        # Partial failure: GitHub returns 403/500/OSError while doc & OpenRouter succeed -> still rc=4!
+        for label, exc_factory in (
+            ("partial_403", lambda url: HTTPError(url, 403, "Forbidden", {}, None)),
+            ("partial_429", lambda url: HTTPError(url, 429, "Rate Limited", {}, None)),
+            ("partial_500", lambda url: HTTPError(url, 500, "Internal Error", {}, None)),
+            ("partial_oserror", lambda url: OSError("network unreachable")),
+        ):
+            def _partial_fail(req, timeout=20.0, _mk=exc_factory):
+                if "api.github.com" in req.full_url:
+                    raise _mk(req.full_url)
+                return self._mock_live_ok(req, timeout=timeout)
+
+            out_part = io.StringIO()
+            with self.subTest(case=label), patch.object(prompt_guides, "urlopen", side_effect=_partial_fail), patch(
+                "sys.stdout", out_part
+            ):
+                rc_part = prompt_guides.main(["--model", "Nano Banana 3", "--fail-on-stale", "--no-gh-cli"])
+                self.assertEqual(rc_part, 4)
+                payload_part = json.loads(out_part.getvalue())
+                self.assertEqual(payload_part["network_status"], "partial")
+                self.assertFalse(payload_part["freshness_verified"])
 
     def test_targeted_lookup_and_live_compact_byte_budget(self) -> None:
         with patch.object(prompt_guides, "urlopen", side_effect=self._mock_live_ok):

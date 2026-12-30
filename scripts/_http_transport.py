@@ -2,19 +2,25 @@
 
 Stdlib-only, Python >= 3.9 compatible. Designed for read-only metadata discovery
 and upstream prompt-guide verification across media_candidates.py and prompt_guides.py.
+Supports transparent gzip decompression and optional atomic ETag/TTL disk caching.
 """
 
 from __future__ import annotations
 
+import gzip
+import hashlib
 import http.client
+import io
 import json
 import os
 import re
 import socket
 import ssl
 import subprocess
+import tempfile
 import time
 import urllib.request
+from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urljoin, urlparse
@@ -28,11 +34,13 @@ DEFAULT_BACKOFF_SECONDS: tuple[float, ...] = (0.5, 1.5)
 MAX_DOC_BYTES: int = 1_000_000
 MAX_JSON_BYTES: int = 12_000_000
 MAX_REDIRECTS: int = 5
+DEFAULT_HTTP_CACHE_DIR: Path = Path.home() / ".cache/sota-advisor/http-cache"
 
 _RETRYABLE_HTTP_CODES = frozenset({429, 502, 503, 504})
 _TOKEN_RE = re.compile(r"^[\x21-\x7e]+$")
 _BEARER_SECRET_RE = re.compile(r"(?i)\bBearer\s+[^\s'\"]+")
 _GH_TOKEN_LITERAL_RE = re.compile(r"\b(?:gh[opusr]_|github_pat_)[A-Za-z0-9_]+")
+_MAX_AGE_RE = re.compile(r"(?:^|,)\s*max-age\s*=\s*(\d+)", re.IGNORECASE)
 _SSL_CONTEXT = ssl.create_default_context()
 
 
@@ -67,6 +75,30 @@ def validate_url(
         if host not in allowed_cf:
             raise ValueError(f"refusing untrusted host: {host}")
     return url
+
+
+def parse_max_age(cache_control: str | None) -> int | None:
+    """Extract Cache-Control max-age seconds when present and non-negative."""
+    if not cache_control:
+        return None
+    low = cache_control.casefold()
+    if "no-store" in low or "no-cache" in low:
+        return 0
+    m = _MAX_AGE_RE.search(cache_control)
+    if not m:
+        return None
+    return int(m.group(1))
+
+
+def _decompress_gzip_bounded(raw: bytes, max_bytes: int, final_url: str) -> bytes:
+    """Decompress gzip payload while enforcing a strict upper byte cap."""
+    with gzip.GzipFile(fileobj=io.BytesIO(raw), mode="rb") as gz:
+        out = gz.read(max_bytes + 1)
+    if len(out) > max_bytes:
+        raise ValueError(
+            f"decompressed response exceeded {max_bytes} byte cap for {final_url}"
+        )
+    return out
 
 
 class _IPv4HTTPSConnection(http.client.HTTPSConnection):
@@ -277,6 +309,82 @@ def get_github_token(
 _get_github_token = get_github_token
 
 
+def _cache_paths(cache_dir: Path, url: str, accept: str) -> tuple[Path, Path]:
+    key = hashlib.sha256(f"{url}\0{accept}".encode("utf-8")).hexdigest()
+    return cache_dir / f"{key}.meta.json", cache_dir / f"{key}.body"
+
+
+def _atomic_write_bytes(path: Path, data: bytes) -> None:
+    if path.is_symlink() or (path.exists() and not path.is_file()):
+        raise ValueError("cache target must be a regular file")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: str | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=path.parent, delete=False
+        ) as tmp:
+            tmp_path = tmp.name
+            tmp.write(data)
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None:
+            Path(tmp_path).unlink(missing_ok=True)
+
+
+def _read_http_cache(
+    cache_dir: Path, url: str, accept: str
+) -> tuple[dict[str, Any], bytes] | None:
+    meta_path, body_path = _cache_paths(cache_dir, url, accept)
+    if not meta_path.is_file() or not body_path.is_file():
+        return None
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        if not isinstance(meta, dict) or meta.get("url") != url:
+            return None
+        body = body_path.read_bytes()
+        return meta, body
+    except (OSError, ValueError):
+        return None
+
+
+def _write_http_cache(
+    cache_dir: Path,
+    url: str,
+    accept: str,
+    *,
+    status: int,
+    final_url: str,
+    resp_headers: dict[str, str],
+    body: bytes,
+    now_epoch: float,
+) -> None:
+    meta_path, body_path = _cache_paths(cache_dir, url, accept)
+    safe_headers = {
+        k: v
+        for k, v in resp_headers.items()
+        if k not in ("set-cookie", "authorization", "content-encoding")
+    }
+    meta = {
+        "url": url,
+        "final_url": final_url,
+        "status": int(status),
+        "fetched_at": float(now_epoch),
+        "etag": resp_headers.get("etag"),
+        "last_modified": resp_headers.get("last-modified"),
+        "cache_control": resp_headers.get("cache-control"),
+        "max_age_s": parse_max_age(resp_headers.get("cache-control")),
+        "headers": safe_headers,
+    }
+    try:
+        _atomic_write_bytes(body_path, body)
+        _atomic_write_bytes(
+            meta_path, json.dumps(meta, separators=(",", ":")).encode("utf-8")
+        )
+    except (OSError, ValueError):
+        pass
+
+
 def http_get(
     url: str,
     *,
@@ -292,8 +400,12 @@ def http_get(
     allowed_hosts: frozenset[str] | set[str] | None = None,
     github_token: str | None = None,
     urlopen_fn: Any = None,
+    use_cache: bool = False,
+    cache_dir: Path | None = None,
+    cache_ttl_seconds: float | None = None,
+    honor_cache_control: bool = True,
 ) -> tuple[int, str, dict[str, str], bytes]:
-    """Hardened HTTPS GET with split timeouts, retry backoff, and fail-closed byte cap."""
+    """Hardened HTTPS GET with gzip, optional ETag/TTL disk cache, and fail-closed byte cap."""
     validate_url(url, allowed_hosts=allowed_hosts)
     host = (urlparse(url).hostname or "").casefold()
     req_headers: dict[str, str] = {
@@ -305,12 +417,49 @@ def http_get(
             if k.casefold() == "authorization" and host != "api.github.com":
                 continue
             req_headers[k] = v
+    if not any(k.casefold() == "accept-encoding" for k in req_headers):
+        req_headers["Accept-Encoding"] = "gzip"
     if github_token and host == "api.github.com":
         if not isinstance(github_token, str) or not _TOKEN_RE.fullmatch(github_token):
             raise ValueError("refusing malformed GitHub token")
         req_headers["Authorization"] = f"Bearer {github_token}"
 
     use_custom_urlopen = urlopen_fn is not None and urlopen_fn is not urllib.request.urlopen
+    active_cache_dir: Path | None = None
+    cached_entry: tuple[dict[str, Any], bytes] | None = None
+    now_epoch = time.time()
+
+    if use_cache and (not use_custom_urlopen or cache_dir is not None):
+        active_cache_dir = cache_dir if cache_dir is not None else DEFAULT_HTTP_CACHE_DIR
+        cached_entry = _read_http_cache(active_cache_dir, url, accept)
+        if cached_entry is not None:
+            c_meta, c_body = cached_entry
+            age_s = now_epoch - float(c_meta.get("fetched_at") or 0.0)
+            if 0.0 <= age_s:
+                eff_ttl: float | None = cache_ttl_seconds
+                if eff_ttl is None and honor_cache_control:
+                    srv_ma = c_meta.get("max_age_s")
+                    if isinstance(srv_ma, (int, float)) and srv_ma > 0:
+                        eff_ttl = float(srv_ma)
+                if eff_ttl is not None and age_s <= eff_ttl:
+                    c_hdrs = dict(c_meta.get("headers") or {})
+                    c_hdrs["x-sota-cache"] = "ttl_hit"
+                    return (
+                        int(c_meta.get("status") or 200),
+                        str(c_meta.get("final_url") or url),
+                        c_hdrs,
+                        c_body,
+                    )
+            # Attach conditional validators for ETag / Last-Modified 304 revalidation.
+            if c_meta.get("etag") and not any(
+                k.casefold() == "if-none-match" for k in req_headers
+            ):
+                req_headers["If-None-Match"] = str(c_meta["etag"])
+            if c_meta.get("last_modified") and not any(
+                k.casefold() == "if-modified-since" for k in req_headers
+            ):
+                req_headers["If-Modified-Since"] = str(c_meta["last_modified"])
+
     attempts = 1 if use_custom_urlopen else max(1, int(max_retries))
     last_err: Exception | None = None
     for attempt in range(attempts):
@@ -335,14 +484,72 @@ def http_get(
                     if hasattr(raw_hdrs, "items")
                     else {}
                 )
+                status = int(getattr(resp, "status", 200))
+                if status == 304 and cached_entry is not None:
+                    c_meta, c_body = cached_entry
+                    merged_hdrs = dict(c_meta.get("headers") or {})
+                    merged_hdrs.update(resp_headers)
+                    merged_hdrs["x-sota-cache"] = "304_revalidated"
+                    if active_cache_dir is not None:
+                        _write_http_cache(
+                            active_cache_dir,
+                            url,
+                            accept,
+                            status=int(c_meta.get("status") or 200),
+                            final_url=str(c_meta.get("final_url") or url),
+                            resp_headers=merged_hdrs,
+                            body=c_body,
+                            now_epoch=time.time(),
+                        )
+                    return (
+                        int(c_meta.get("status") or 200),
+                        str(c_meta.get("final_url") or url),
+                        merged_hdrs,
+                        c_body,
+                    )
                 body = resp.read(max_bytes + 1)
                 if len(body) > max_bytes:
                     raise ValueError(
                         f"response exceeded {max_bytes} byte cap for {final_url}"
                     )
-                status = getattr(resp, "status", 200)
-                return int(status), str(final_url), resp_headers, body
+                if "gzip" in (resp_headers.get("content-encoding") or "").casefold():
+                    body = _decompress_gzip_bounded(body, max_bytes, str(final_url))
+                if active_cache_dir is not None and status == 200:
+                    _write_http_cache(
+                        active_cache_dir,
+                        url,
+                        accept,
+                        status=status,
+                        final_url=str(final_url),
+                        resp_headers=resp_headers,
+                        body=body,
+                        now_epoch=time.time(),
+                    )
+                return status, str(final_url), resp_headers, body
         except HTTPError as exc:
+            if exc.code == 304 and cached_entry is not None:
+                c_meta, c_body = cached_entry
+                merged_hdrs = dict(c_meta.get("headers") or {})
+                if exc.headers and hasattr(exc.headers, "items"):
+                    merged_hdrs.update({k.lower(): v for k, v in exc.headers.items()})
+                merged_hdrs["x-sota-cache"] = "304_revalidated"
+                if active_cache_dir is not None:
+                    _write_http_cache(
+                        active_cache_dir,
+                        url,
+                        accept,
+                        status=int(c_meta.get("status") or 200),
+                        final_url=str(c_meta.get("final_url") or url),
+                        resp_headers=merged_hdrs,
+                        body=c_body,
+                        now_epoch=time.time(),
+                    )
+                return (
+                    int(c_meta.get("status") or 200),
+                    str(c_meta.get("final_url") or url),
+                    merged_hdrs,
+                    c_body,
+                )
             last_err = exc
             if (
                 exc.code in _RETRYABLE_HTTP_CODES

@@ -11,35 +11,33 @@ import argparse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import hashlib
-import http.client
 import json
 from os import environ
 from pathlib import Path
 import re
-import socket
-import ssl
-import subprocess
 import sys
 import threading
 import time
 from typing import Any
 from urllib.error import HTTPError
-from urllib.parse import quote, urljoin, urlparse
+from urllib.parse import quote, urlparse
 import urllib.request
 from urllib.request import Request, urlopen
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
 
-# Align with shared scripts/_http_transport.py when present (Wave 2B merge),
-# with an identical hardened stdlib fallback so prompt_guides.py runs standalone.
-_TRANSPORT_MOD: Any = None
 try:
+    from scripts import _http_transport as _TRANSPORT_MOD
+except ImportError:
     if str(SCRIPT_DIR) not in sys.path:
         sys.path.insert(0, str(SCRIPT_DIR))
-    import _http_transport as _TRANSPORT_MOD  # type: ignore[import-not-found]
-except ImportError:
-    _TRANSPORT_MOD = None
+    import _http_transport as _TRANSPORT_MOD  # type: ignore[no-redef]
+
+_COMPILED_CACHE_DIR = Path.home() / ".cache/sota-advisor/compiled"
+_PIN_CACHE_TTL_SECONDS = 86400.0
+_GH_TOKEN_LOCK = threading.Lock()
+_GH_TOKEN_CACHE: dict[tuple[bool, str, str], tuple[str | None, str]] = {}
 
 
 def _resolve_default_registry() -> Path:
@@ -164,135 +162,20 @@ _DEFAULT_DEPRECATED_PATTERNS: tuple[dict[str, str], ...] = (
 )
 
 
-class _IPv4HTTPSConnection(http.client.HTTPSConnection):
-    """Prefer IPv4 and separate TCP connect, TLS handshake, and read timeouts."""
-
-    def __init__(
-        self,
-        host: str,
-        port: int | None = None,
-        *,
-        connect_timeout: float = DEFAULT_CONNECT_TIMEOUT,
-        tls_handshake_timeout: float = DEFAULT_TLS_HANDSHAKE_TIMEOUT,
-        **kwargs: Any,
-    ) -> None:
-        super().__init__(host, port=port, **kwargs)
-        self.connect_timeout = float(connect_timeout)
-        self.tls_handshake_timeout = float(tls_handshake_timeout)
-
-    def connect(self) -> None:
-        last_err: OSError | None = None
-        read_timeout = (
-            float(self.timeout)
-            if isinstance(self.timeout, (int, float))
-            else DEFAULT_READ_TIMEOUT
-        )
-        tcp_timeout = min(read_timeout, self.connect_timeout)
-        tls_timeout = min(read_timeout, self.tls_handshake_timeout)
-        for af in (socket.AF_INET, socket.AF_INET6):
-            try:
-                infos = socket.getaddrinfo(
-                    self.host, self.port, af, socket.SOCK_STREAM
-                )
-            except OSError as exc:
-                last_err = exc
-                continue
-            for family, socktype, proto, _, sockaddr in infos:
-                sock = None
-                try:
-                    sock = socket.socket(family, socktype, proto)
-                    sock.settimeout(tcp_timeout)
-                    sock.connect(sockaddr)
-                    sock.settimeout(tls_timeout)
-                    wrapped = self._context.wrap_socket(
-                        sock, server_hostname=self.host
-                    )
-                    wrapped.settimeout(read_timeout)
-                    self.sock = wrapped
-                    return
-                except OSError as exc:
-                    last_err = exc
-                    if sock is not None:
-                        try:
-                            sock.close()
-                        except OSError:
-                            pass
-        if last_err is not None:
-            raise last_err
-        raise OSError(f"unable to resolve {self.host}")
-
-
-_SSL_CONTEXT = ssl.create_default_context()
-
-
-class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
-    def https_open(self, req: Request) -> http.client.HTTPResponse:
-        return self.do_open(_IPv4HTTPSConnection, req, context=_SSL_CONTEXT)
-
-
-class _SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
+class _SafeRedirectHandler(_TRANSPORT_MOD._SafeRedirectHandler):
     """Validate every redirect target against ALLOWED_HOSTS before opening a socket."""
 
-    max_redirections = MAX_REDIRECTS
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        resolved = urljoin(req.full_url, newurl)
-        try:
-            _validate_url(resolved)
-        except Exception:
-            if fp is not None:
-                try:
-                    fp.close()
-                except Exception:
-                    pass
-            raise
-        new_req = super().redirect_request(req, fp, code, msg, headers, resolved)
-        if new_req is not None:
-            dest_host = (urlparse(resolved).hostname or "").casefold()
-            if dest_host != "api.github.com":
-                for hdr_dict in (new_req.headers, new_req.unredirected_hdrs):
-                    for key in list(hdr_dict.keys()):
-                        if key.casefold() == "authorization":
-                            del hdr_dict[key]
-        return new_req
+    def __init__(self) -> None:
+        super().__init__(allowed_hosts=ALLOWED_HOSTS)
 
 
 def _build_safe_opener() -> urllib.request.OpenerDirector:
     """Minimal HTTPS-only opener without ProxyHandler, FileHandler, FTPHandler, or DataHandler."""
-    if _TRANSPORT_MOD is not None and hasattr(_TRANSPORT_MOD, "build_safe_opener"):
-        return _TRANSPORT_MOD.build_safe_opener(allowed_hosts=ALLOWED_HOSTS)
-    opener = urllib.request.OpenerDirector()
-    opener.add_handler(_IPv4HTTPSHandler())
-    opener.add_handler(_SafeRedirectHandler())
-    opener.add_handler(urllib.request.HTTPDefaultErrorHandler())
-    opener.add_handler(urllib.request.HTTPErrorProcessor())
-    return opener
+    return _TRANSPORT_MOD.build_safe_opener(allowed_hosts=ALLOWED_HOSTS)
 
 
 def _validate_url(url: str) -> None:
-    if _TRANSPORT_MOD is not None and hasattr(_TRANSPORT_MOD, "validate_url"):
-        _TRANSPORT_MOD.validate_url(url, allowed_hosts=ALLOWED_HOSTS)
-        return
-    if (
-        not isinstance(url, str)
-        or not url
-        or any(ord(ch) < 33 or ord(ch) == 127 for ch in url)
-    ):
-        raise ValueError(f"refusing malformed URL: {url!r}")
-    parsed = urlparse(url)
-    if parsed.scheme != "https":
-        raise ValueError(f"refusing non-HTTPS URL: {url}")
-    if parsed.username is not None or parsed.password is not None:
-        raise ValueError(f"refusing URL with embedded credentials: {url}")
-    try:
-        port = parsed.port
-    except ValueError as exc:
-        raise ValueError(f"refusing URL with invalid port: {url}") from exc
-    if port not in (None, 443):
-        raise ValueError(f"refusing non-443 port {port}: {url}")
-    host = (parsed.hostname or "").casefold()
-    if host not in ALLOWED_HOSTS:
-        raise ValueError(f"refusing untrusted host: {host}")
+    _TRANSPORT_MOD.validate_url(url, allowed_hosts=ALLOWED_HOSTS)
 
 
 def _validate_repo(repo: Any) -> str:
@@ -332,17 +215,7 @@ def _validate_github_path(path: Any) -> str:
 
 def _redact_secrets(text: str, github_token: str | None = None) -> str:
     """Scrub any token or Bearer credential from warning strings before serialization."""
-    if _TRANSPORT_MOD is not None and hasattr(_TRANSPORT_MOD, "redact_secrets"):
-        return str(_TRANSPORT_MOD.redact_secrets(text, extra_secrets=github_token))
-    out = str(text)
-    if isinstance(github_token, str) and github_token:
-        out = out.replace(github_token, "[REDACTED]")
-        escaped = repr(github_token)[1:-1]
-        if escaped and escaped != github_token:
-            out = out.replace(escaped, "[REDACTED]")
-    out = _BEARER_SECRET_RE.sub("Bearer [REDACTED]", out)
-    out = _GH_TOKEN_LITERAL_RE.sub("[REDACTED]", out)
-    return out
+    return str(_TRANSPORT_MOD.redact_secrets(text, extra_secrets=github_token))
 
 
 def _has_external_vendor_ids(entry: dict[str, Any]) -> bool:
@@ -376,41 +249,37 @@ def _execution_host_for(entry: dict[str, Any], *, privacy: str = "public") -> st
 
 
 def _get_github_token(*, use_gh_cli: bool = True) -> tuple[str | None, str]:
-    """Resolve an optional read-only GitHub token without exposing or logging it."""
-    for env_key in ("GITHUB_TOKEN", "GH_TOKEN"):
-        val = (environ.get(env_key) or "").strip()
-        if val:
-            if not _TOKEN_RE.fullmatch(val):
-                return None, "unauthenticated"
-            return val, "env"
-    if not use_gh_cli:
-        return None, "unauthenticated"
-    if _TRANSPORT_MOD is not None and hasattr(_TRANSPORT_MOD, "get_github_token"):
-        return _TRANSPORT_MOD.get_github_token(use_gh_cli=True)
-    try:
-        proc = subprocess.run(
-            ["gh", "auth", "token", "--hostname", "github.com"],
-            capture_output=True,
-            text=True,
-            timeout=3,
-            check=False,
-            shell=False,
+    """Resolve and memoize an optional read-only GitHub token without exposing it."""
+    env_gh = (environ.get("GITHUB_TOKEN") or "").strip()
+    env_alt = (environ.get("GH_TOKEN") or "").strip()
+    cache_key = (bool(use_gh_cli), env_gh, env_alt)
+    with _GH_TOKEN_LOCK:
+        cached = _GH_TOKEN_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    if env_gh or env_alt:
+        val = env_gh or env_alt
+        res: tuple[str | None, str] = (
+            (val, "env") if _TOKEN_RE.fullmatch(val) else (None, "unauthenticated")
         )
-        tok = (proc.stdout or "").strip()
-        if proc.returncode == 0 and tok and _TOKEN_RE.fullmatch(tok):
-            return tok, "gh_cli"
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return None, "unauthenticated"
+    elif not use_gh_cli:
+        res = (None, "unauthenticated")
+    else:
+        res = _TRANSPORT_MOD.get_github_token(use_gh_cli=True)
+    with _GH_TOKEN_LOCK:
+        _GH_TOKEN_CACHE[cache_key] = res
+    return res
 
 
 class _FetchCache:
-    """Thread-safe per-invocation GET cache to deduplicate shared catalog/doc URLs."""
+    """Thread-safe singleflight per-invocation GET cache deduplicating concurrent requests."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, use_disk_cache: bool = False) -> None:
         self._lock = threading.Lock()
         self._store: dict[tuple[str, str, int], tuple[int, str, dict[str, str], bytes]] = {}
         self._errors: dict[tuple[str, str, int], Exception] = {}
+        self._inflight: dict[tuple[str, str, int], threading.Event] = {}
+        self.use_disk_cache = bool(use_disk_cache)
 
     def get_or_fetch(
         self,
@@ -422,26 +291,43 @@ class _FetchCache:
         github_token: str | None,
     ) -> tuple[int, str, dict[str, str], bytes]:
         key = (url, accept, max_bytes)
-        with self._lock:
-            if key in self._store:
-                return self._store[key]
-            if key in self._errors:
-                raise self._errors[key]
-        try:
-            res = _http_get(
-                url,
-                accept=accept,
-                max_bytes=max_bytes,
-                timeout=timeout,
-                github_token=github_token,
-            )
-        except Exception as exc:
+        while True:
             with self._lock:
-                self._errors[key] = exc
-            raise
-        with self._lock:
-            self._store[key] = res
-        return res
+                if key in self._store:
+                    return self._store[key]
+                if key in self._errors:
+                    raise self._errors[key]
+                evt = self._inflight.get(key)
+                if evt is None:
+                    evt = threading.Event()
+                    self._inflight[key] = evt
+                    leader = True
+                else:
+                    leader = False
+            if not leader:
+                evt.wait()
+                continue
+            try:
+                res = _http_get(
+                    url,
+                    accept=accept,
+                    max_bytes=max_bytes,
+                    timeout=timeout,
+                    github_token=github_token,
+                    use_cache=self.use_disk_cache,
+                    cache_ttl_seconds=_PIN_CACHE_TTL_SECONDS if self.use_disk_cache else None,
+                )
+            except Exception as exc:
+                with self._lock:
+                    self._errors[key] = exc
+                    self._inflight.pop(key, None)
+                    evt.set()
+                raise
+            with self._lock:
+                self._store[key] = res
+                self._inflight.pop(key, None)
+                evt.set()
+            return res
 
 
 def _http_get(
@@ -451,6 +337,8 @@ def _http_get(
     max_bytes: int = MAX_DOC_BYTES,
     timeout: float = DEFAULT_READ_TIMEOUT,
     github_token: str | None = None,
+    use_cache: bool = False,
+    cache_ttl_seconds: float | None = None,
 ) -> tuple[int, str, dict[str, str], bytes]:
     _validate_url(url)
     host = (urlparse(url).hostname or "").casefold()
@@ -458,71 +346,18 @@ def _http_get(
         if not isinstance(github_token, str) or not _TOKEN_RE.fullmatch(github_token):
             raise ValueError("refusing malformed GitHub token")
     use_custom_urlopen = urlopen is not urllib.request.urlopen
-    if _TRANSPORT_MOD is not None and hasattr(_TRANSPORT_MOD, "http_get"):
-        return _TRANSPORT_MOD.http_get(
-            url,
-            accept=accept,
-            user_agent="prompt-guides-lookup/2 (read-only metadata)",
-            max_bytes=max_bytes,
-            timeout=timeout,
-            allowed_hosts=ALLOWED_HOSTS,
-            github_token=github_token,
-            urlopen_fn=urlopen if use_custom_urlopen else None,
-        )
-    headers = {
-        "User-Agent": "prompt-guides-lookup/2 (read-only metadata)",
-        "Accept": accept,
-    }
-    if github_token and host == "api.github.com":
-        headers["Authorization"] = f"Bearer {github_token}"
-    attempts = 1 if use_custom_urlopen else DEFAULT_MAX_RETRIES
-    last_err: Exception | None = None
-    for attempt in range(attempts):
-        req = Request(url, headers=dict(headers))
-        try:
-            if use_custom_urlopen:
-                resp_cm = urlopen(req, timeout=timeout)
-            else:
-                resp_cm = _build_safe_opener().open(req, timeout=timeout)
-            with resp_cm as resp:
-                final_url = resp.geturl()
-                _validate_url(final_url)
-                resp_headers = {k.lower(): v for k, v in resp.headers.items()}
-                body = resp.read(max_bytes + 1)
-                if len(body) > max_bytes:
-                    raise ValueError(
-                        f"response exceeded {max_bytes} byte cap for {final_url}"
-                    )
-                status = getattr(resp, "status", 200)
-                return int(status), final_url, resp_headers, body
-        except HTTPError as exc:
-            last_err = exc
-            if (
-                exc.code in _RETRYABLE_HTTP_CODES
-                and attempt + 1 < attempts
-                and not use_custom_urlopen
-            ):
-                delay = (
-                    DEFAULT_BACKOFF_SECONDS[attempt]
-                    if attempt < len(DEFAULT_BACKOFF_SECONDS)
-                    else DEFAULT_BACKOFF_SECONDS[-1]
-                )
-                time.sleep(delay)
-                continue
-            raise
-        except OSError as exc:
-            last_err = exc
-            if attempt + 1 < attempts and not use_custom_urlopen:
-                delay = (
-                    DEFAULT_BACKOFF_SECONDS[attempt]
-                    if attempt < len(DEFAULT_BACKOFF_SECONDS)
-                    else DEFAULT_BACKOFF_SECONDS[-1]
-                )
-                time.sleep(delay)
-                continue
-            raise
-    assert last_err is not None
-    raise last_err
+    return _TRANSPORT_MOD.http_get(
+        url,
+        accept=accept,
+        user_agent="prompt-guides-lookup/2 (read-only metadata)",
+        max_bytes=max_bytes,
+        timeout=timeout,
+        allowed_hosts=ALLOWED_HOSTS,
+        github_token=github_token,
+        urlopen_fn=urlopen if use_custom_urlopen else None,
+        use_cache=(use_cache and not use_custom_urlopen),
+        cache_ttl_seconds=cache_ttl_seconds,
+    )
 
 
 def _normalize_key(raw: str) -> str:
@@ -1856,13 +1691,13 @@ def lookup_models_batch(
     verbose: bool = False,
     fail_on_stale: bool = False,
     inventory_names: set[str] | None = None,
+    use_disk_cache: bool = False,
 ) -> tuple[dict[str, Any], int]:
-    """Batch lookup 1+ model queries while deduplicating shared HTTP requests."""
+    """Batch lookup 1+ model queries in parallel while deduplicating shared HTTP requests."""
     reg = registry if registry is not None else load_registry(registry_path)
-    cache = _FetchCache()
-    results: list[dict[str, Any]] = []
-    worst_rc = 0
-    for q in queries:
+    cache = _FetchCache(use_disk_cache=use_disk_cache)
+
+    def _one(q: str) -> tuple[dict[str, Any], int]:
         res, rc = lookup_guide(
             q,
             registry=reg,
@@ -1879,9 +1714,15 @@ def lookup_models_batch(
         if rc == 0 and fail_on_stale and (res.get("stale") or not res.get("freshness_verified")):
             rc = 4
         res["exit_code"] = rc
-        results.append(res)
-        if rc != 0:
-            worst_rc = max(worst_rc, rc)
+        return res, rc
+
+    if len(queries) <= 1:
+        pairs = [_one(q) for q in queries]
+    else:
+        with ThreadPoolExecutor(max_workers=min(8, len(queries))) as pool:
+            pairs = list(pool.map(_one, queries))
+    results = [p[0] for p in pairs]
+    worst_rc = max((p[1] for p in pairs), default=0)
     ok_count = sum(1 for r in results if r.get("exit_code") == 0)
     overall = "ok" if ok_count == len(results) else ("partial" if ok_count > 0 else "failed")
     return (
@@ -1893,6 +1734,287 @@ def lookup_models_batch(
         },
         worst_rc,
     )
+
+
+def _resolve_compiled_dir(compiled_dir: Path | None = None) -> Path | None:
+    """Pick the newer valid compiled directory (user cache overlay vs vendored baseline)."""
+    if compiled_dir is not None:
+        return compiled_dir if (compiled_dir / "_model_policy_index.json").is_file() else None
+    best: tuple[int, Path] | None = None
+    for cand in (_COMPILED_CACHE_DIR, SKILL_ROOT / "compiled"):
+        idx_path = cand / "_model_policy_index.json"
+        if not idx_path.is_file():
+            continue
+        try:
+            idx = json.loads(idx_path.read_text(encoding="utf-8"))
+            epoch = int(idx.get("compiled_epoch") or 0)
+        except (OSError, ValueError, TypeError):
+            continue
+        if best is None or epoch > best[0]:
+            best = (epoch, cand)
+    return best[1] if best is not None else None
+
+
+def lookup_guide_compiled(
+    model_query: str,
+    *,
+    compiled_dir: Path | None = None,
+    privacy: str = "public",
+    commercial: bool = True,
+    now: datetime | None = None,
+) -> tuple[dict[str, Any], int] | None:
+    """Fast fail-closed policy-gated lookup against compiled _model_policy_index.json + guides/."""
+    cdir = _resolve_compiled_dir(compiled_dir)
+    if cdir is None:
+        return None
+    try:
+        idx = json.loads((cdir / "_model_policy_index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(idx, dict) or not isinstance(idx.get("models"), dict):
+        return None
+
+    checked_now = now or datetime.now(timezone.utc)
+    if checked_now.tzinfo is None:
+        checked_now = checked_now.replace(tzinfo=timezone.utc)
+
+    # Gate 0: safe query validation
+    if (
+        not isinstance(model_query, str)
+        or not model_query.strip()
+        or len(model_query.strip()) > MAX_QUERY_LEN
+        or "://" in model_query
+        or not _SAFE_QUERY_RE.fullmatch(model_query.strip())
+    ):
+        return (
+            {
+                "status": "invalid_query",
+                "query": None,
+                "substituted": False,
+                "allowed": False,
+                "network_status": "compiled_cache",
+                "warnings": [
+                    "Invalid model query: pass only a concise public model ID or versioned alias (no prompts, URLs, newlines, or private text)."
+                ],
+                "guide": None,
+            },
+            2,
+        )
+
+    query_clean = model_query.strip()
+    qnorm = _normalize_key(query_clean)
+    qfold = _fold_key(query_clean)
+    models_map: dict[str, dict[str, Any]] = idx["models"]
+    aliases_map: dict[str, str] = idx.get("aliases") or {}
+    folded_map: dict[str, str] = idx.get("folded_aliases") or {}
+
+    # Gate 1: deprecated regex patterns
+    for pat_entry in idx.get("deprecated_patterns") or _DEFAULT_DEPRECATED_PATTERNS:
+        pat = pat_entry.get("pattern")
+        if pat and re.match(pat, qnorm, flags=re.IGNORECASE):
+            return (
+                {
+                    "status": "deprecated_model",
+                    "query": query_clean,
+                    "substituted": False,
+                    "allowed": False,
+                    "network_status": "compiled_cache",
+                    "warnings": [pat_entry["message"]],
+                    "guide": None,
+                },
+                2,
+            )
+
+    # Gate 2: ambiguous unversioned families
+    amb_exact = {_normalize_key(k): v for k, v in (idx.get("ambiguous_families") or {}).items()}
+    amb_folded = {_fold_key(k): v for k, v in (idx.get("ambiguous_families") or {}).items()}
+    amb_cids = amb_exact.get(qnorm)
+    if amb_cids is None and qnorm not in aliases_map:
+        amb_cids = amb_folded.get(qfold)
+    if amb_cids is not None:
+        return (
+            {
+                "status": "ambiguous_version",
+                "query": query_clean,
+                "substituted": False,
+                "allowed": False,
+                "network_status": "compiled_cache",
+                "warnings": [
+                    f"Ambiguous unversioned model family '{query_clean}'. Specify an exact model ID or versioned alias; refusing to guess across versions."
+                ],
+                "candidates": [
+                    {
+                        "canonical_id": cid,
+                        "display_name": models_map[cid]["display_name"],
+                        "status": models_map[cid]["status"],
+                        "deployment": models_map[cid]["deployment"],
+                        "license_class": models_map[cid]["license_class"],
+                    }
+                    for cid in amb_cids
+                    if cid in models_map
+                ],
+                "guide": None,
+            },
+            2,
+        )
+
+    # Gate 3: exact or folded alias lookup (unknown -> rc=2)
+    cid = aliases_map.get(qnorm) or folded_map.get(qfold)
+    meta = models_map.get(cid) if cid else None
+    if meta is None or cid is None:
+        return (
+            {
+                "status": "unknown_model",
+                "query": query_clean,
+                "substituted": False,
+                "allowed": False,
+                "network_status": "compiled_cache",
+                "warnings": [
+                    f"Unconfirmed or unindexed model version '{query_clean}'. Do not substitute another version's prompt guide; verify official primary docs and exact vendor IDs first."
+                ],
+                "guide": None,
+            },
+            2,
+        )
+
+    # Gate 3b: explicit deprecated status -> rc=2
+    if meta.get("status") == "deprecated":
+        return (
+            {
+                "status": "deprecated_model",
+                "query": query_clean,
+                "canonical_id": cid,
+                "display_name": meta["display_name"],
+                "tasks": meta.get("tasks", []),
+                "substituted": False,
+                "allowed": False,
+                "network_status": "compiled_cache",
+                "warnings": [
+                    meta.get("deprecation_note")
+                    or f"Model {cid} is deprecated/shut down."
+                ],
+                "do_not_confuse_with": meta.get("do_not_confuse_with", []),
+                "guide": None,
+            },
+            2,
+        )
+
+    # Gate 4: privacy & commercial policy guardrails -> rc=3
+    policy_violations: list[str] = []
+    if privacy == "private" and meta.get("privacy_class") != "local_private_safe":
+        policy_violations.append(
+            f"Privacy block: '{cid}' is {meta.get('deployment')} (external API). Private/unreleased studio IP must stay 100% local open-weight; refusing automatic model substitution."
+        )
+    if commercial and meta.get("commercial_status") == "blocked_non_commercial":
+        policy_violations.append(
+            f"Commercial license block: '{cid}' is non-commercial ({meta.get('license_note', 'restricted license')}). Do not use for commercial work without separate license clearance; refusing automatic model substitution."
+        )
+    if policy_violations:
+        return (
+            {
+                "status": "blocked_policy",
+                "query": query_clean,
+                "canonical_id": cid,
+                "display_name": meta["display_name"],
+                "deployment": meta.get("deployment"),
+                "execution_host": _execution_host_for(meta, privacy=privacy),
+                "license_class": meta.get("license_class"),
+                "commercial_status": meta.get("commercial_status"),
+                "license_note": meta.get("license_note"),
+                "tasks": meta.get("tasks", []),
+                "substituted": False,
+                "allowed": False,
+                "network_status": "compiled_cache",
+                "policy_violations": policy_violations,
+                "warnings": policy_violations,
+                "do_not_confuse_with": meta.get("do_not_confuse_with", []),
+                "guide": None,
+            },
+            3,
+        )
+
+    slug = str(meta.get("slug") or "")
+    guide_file = cdir / "guides" / f"{slug}.json"
+    if not slug or not guide_file.is_file():
+        return None
+    try:
+        entry = json.loads(guide_file.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+
+    compiled_epoch = int(idx.get("compiled_epoch") or 0)
+    max_age_h = int(idx.get("max_age_hours") or 36)
+    age_s = int(checked_now.timestamp()) - compiled_epoch
+    compiled_stale = compiled_epoch <= 0 or age_s < -300 or age_s > max_age_h * 3600
+    warnings: list[str] = []
+    if compiled_stale:
+        warnings.append(
+            f"Compiled guide cache is stale or clock-skewed (age_hours={round(age_s / 3600.0, 1)}, max_age_hours={max_age_h}); re-run with --refresh."
+        )
+    if commercial and entry.get("commercial_status") == "review_required":
+        warnings.append(
+            "Commercial license review required: "
+            + str(entry.get("license_note") or "verify primary license text before commercial release.")
+        )
+    if entry.get("status") == "legacy":
+        warnings.append(
+            f"Model '{cid}' is marked legacy by the vendor; confirm version intent before drafting prompts."
+        )
+    vendor_ids, omitted_hosted_ids = _filter_vendor_ids(entry, privacy=privacy)
+    if omitted_hosted_ids:
+        warnings.append(
+            f"Privacy filter: omitted external hosted API vendor_ids {omitted_hosted_ids} for private IP; execute strictly locally on solapsvs (Tailscale, 32 GB RTX 5090)."
+        )
+
+    guide_block: dict[str, Any] = {
+        "prompt_rules": entry.get("prompt_rules", []),
+        "do_not_confuse_with": entry.get("do_not_confuse_with", []),
+        "unknowns": entry.get("unknowns", []),
+    }
+    for opt_key in ("prompt_syntax", "parameters", "runtime_pitfalls", "vram_receipts"):
+        if opt_key in entry and entry[opt_key] is not None:
+            guide_block[opt_key] = entry[opt_key]
+
+    payload: dict[str, Any] = {
+        "status": "ok",
+        "query": query_clean,
+        "canonical_id": cid,
+        "display_name": entry["display_name"],
+        "family": entry["family"],
+        "version": entry["version"],
+        "model_status": entry["status"],
+        "tasks": entry.get("tasks", []),
+        "deployment": entry["deployment"],
+        "execution_host": _execution_host_for(entry, privacy=privacy),
+        "privacy_class": entry["privacy_class"],
+        "license_class": entry["license_class"],
+        "commercial_status": entry["commercial_status"],
+        "vendor_ids": vendor_ids,
+        "solapsvs_artifacts": entry.get("solapsvs_artifacts", []),
+        "installed_on_solapsvs": bool(meta.get("installed_on_solapsvs")),
+        "checked_at": checked_now.isoformat(),
+        "compiled_at": idx.get("compiled_at"),
+        "verified_at": entry.get("verified_at") or idx.get("source_verified_at"),
+        "live_pin_verified": not compiled_stale and idx.get("network_status") == "live",
+        "stale": compiled_stale,
+        "freshness_verified": not compiled_stale and idx.get("network_status") == "live",
+        "network_status": "compiled_cache",
+        "update_status": "compiled_fresh" if not compiled_stale else "compiled_stale",
+        "substituted": False,
+        "allowed": True,
+        "authority": idx.get("authority"),
+        "warnings": list(dict.fromkeys(warnings)),
+        "guide": guide_block,
+        "sources": [
+            {k: s.get(k) for k in ("kind", "label", "url", "pinned_commit", "pinned_sha") if s.get(k)}
+            for s in (entry.get("sources") or [])
+        ],
+    }
+    if entry.get("license_note"):
+        payload["license_note"] = entry["license_note"]
+    if entry.get("upstream_repo"):
+        payload["upstream_repo"] = entry["upstream_repo"]
+    return payload, 0
 
 
 def check_all_models(
@@ -2180,9 +2302,87 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Path to modular guides directory/_index.json or legacy single prompt-guides.json.",
     )
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="Bypass compiled guide fast-path and 24h disk pin cache to verify upstream pins live.",
+    )
+    parser.add_argument(
+        "--compiled-dir",
+        type=Path,
+        default=None,
+        help="Optional explicit compiled/ directory for fast policy-gated guide lookups.",
+    )
     args = parser.parse_args(argv)
     if args.max_age_days is not None and args.max_age_days < 0:
         parser.error("--max-age-days must be non-negative")
+
+    use_compiled_fast = (
+        not args.check_all
+        and not args.list
+        and not args.offline
+        and not args.refresh
+        and not args.verbose
+        and args.registry is None
+        and args.inventory is None
+        and args.max_age_days is None
+        and urlopen is urllib.request.urlopen
+        and (args.compiled_dir is not None or not args.fail_on_stale)
+    )
+    if use_compiled_fast and (args.models or args.model):
+        if args.models:
+            queries = [q.strip() for q in args.models.split(",") if q.strip()]
+            if not queries:
+                parser.error("--models requires at least one model ID or alias")
+            compiled_hits = [
+                lookup_guide_compiled(
+                    q,
+                    compiled_dir=args.compiled_dir,
+                    privacy=args.privacy,
+                    commercial=args.commercial,
+                )
+                for q in queries
+            ]
+            if all(h is not None for h in compiled_hits):
+                results_c = []
+                worst_c = 0
+                for hit in compiled_hits:
+                    assert hit is not None
+                    res_c, rc_c = hit
+                    if rc_c == 0 and args.fail_on_stale and (res_c.get("stale") or not res_c.get("freshness_verified")):
+                        rc_c = 4
+                    res_c["exit_code"] = rc_c
+                    results_c.append(res_c)
+                    worst_c = max(worst_c, rc_c)
+                ok_c = sum(1 for r in results_c if r.get("exit_code") == 0)
+                overall_c = "ok" if ok_c == len(results_c) else ("partial" if ok_c > 0 else "failed")
+                print(
+                    json.dumps(
+                        {"status": overall_c, "count": len(results_c), "ok_count": ok_c, "results": results_c},
+                        separators=(",", ":") if args.compact else None,
+                        indent=None if args.compact else 2,
+                    )
+                )
+                return worst_c
+        elif args.model:
+            hit = lookup_guide_compiled(
+                args.model,
+                compiled_dir=args.compiled_dir,
+                privacy=args.privacy,
+                commercial=args.commercial,
+            )
+            if hit is not None:
+                res_c, rc_c = hit
+                if rc_c == 0 and args.fail_on_stale and (res_c.get("stale") or not res_c.get("freshness_verified")):
+                    rc_c = 4
+                print(
+                    json.dumps(
+                        res_c,
+                        separators=(",", ":") if args.compact else None,
+                        indent=None if args.compact else 2,
+                    )
+                )
+                return rc_c
 
     reg = load_registry(args.registry)
     inv_names = _load_inventory_filenames(args.inventory)
@@ -2218,6 +2418,13 @@ def main(argv: list[str] | None = None) -> int:
         )
         return 0
 
+    allow_disk_pin_cache = (
+        not args.offline
+        and not args.refresh
+        and not args.fail_on_stale
+        and urlopen is urllib.request.urlopen
+    )
+
     if args.models:
         queries = [q.strip() for q in args.models.split(",") if q.strip()]
         if not queries:
@@ -2233,6 +2440,7 @@ def main(argv: list[str] | None = None) -> int:
             verbose=args.verbose,
             fail_on_stale=args.fail_on_stale,
             inventory_names=inv_names,
+            use_disk_cache=allow_disk_pin_cache,
         )
         print(
             json.dumps(
@@ -2255,6 +2463,7 @@ def main(argv: list[str] | None = None) -> int:
         max_age_days=args.max_age_days,
         use_gh_cli=not args.no_gh_cli,
         verbose=args.verbose,
+        fetch_cache=_FetchCache(use_disk_cache=allow_disk_pin_cache),
         inventory_names=inv_names,
     )
     print(

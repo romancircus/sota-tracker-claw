@@ -1,15 +1,19 @@
-name: Prompt Guides Weekly Freshness Check
+name: Prompt Guides Daily Freshness Check
 
 on:
   schedule:
-    - cron: '15 6 * * 1'
+    - cron: '15 6 * * *'
   workflow_dispatch:
   pull_request:
     paths:
       - 'scripts/prompt_guides.py'
       - 'scripts/_http_transport.py'
+      - 'scripts/compile_briefs.py'
+      - 'bin/sota'
       - 'data/guides/**'
+      - 'compiled/**'
       - 'tests/test_prompt_guides.py'
+      - 'tests/test_compile_briefs.py'
 
 permissions:
   contents: read

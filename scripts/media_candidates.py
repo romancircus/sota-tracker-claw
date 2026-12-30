@@ -13,13 +13,14 @@ import os
 import re
 import sys
 import tempfile
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlparse
 from urllib.request import Request
 
 try:
@@ -454,6 +455,10 @@ def _load_json_data(filename: str) -> dict[str, Any]:
 _ALIASES_CACHE: dict[str, Any] | None = None
 _BENCHMARKS_CACHE: dict[str, Any] | None = None
 _TECHNIQUES_CACHE: dict[str, Any] | None = None
+_ALIAS_INDEX_CACHE: tuple[int, dict[str, dict[str, Any]]] | None = None
+_EXCLUSIONS_CACHE: tuple[int, list[tuple[str, re.Pattern[str], str]]] | None = None
+_USE_HTTP_CACHE: bool = True
+_COMPILED_CACHE_DIR = Path.home() / ".cache/sota-advisor/compiled"
 
 
 def load_aliases() -> dict[str, Any]:
@@ -482,10 +487,14 @@ def _norm_key(text: str) -> str:
 
 
 def _compiled_exclusions() -> list[tuple[str, re.Pattern[str], str]]:
+    global _EXCLUSIONS_CACHE
+    aliases = load_aliases()
+    cache_id = id(aliases)
+    if _EXCLUSIONS_CACHE is not None and _EXCLUSIONS_CACHE[0] == cache_id:
+        return _EXCLUSIONS_CACHE[1]
     out: list[tuple[str, re.Pattern[str], str]] = [
         ("legacy-policy", _EXCLUDED_LEGACY_RE, "Excluded legacy model family")
     ]
-    aliases = load_aliases()
     for entry in aliases.get("exclusions") or []:
         if not isinstance(entry, dict) or not entry.get("pattern"):
             continue
@@ -499,6 +508,7 @@ def _compiled_exclusions() -> list[tuple[str, re.Pattern[str], str]]:
             )
         except re.error:
             continue
+    _EXCLUSIONS_CACHE = (cache_id, out)
     return out
 
 
@@ -513,9 +523,14 @@ def is_excluded_model(ident: str, name: str = "") -> tuple[bool, str | None]:
 
 
 def _alias_index() -> dict[str, dict[str, Any]]:
-    """Build normalized lookup map from any known ID/name -> alias record."""
+    """Build normalized lookup map from any known ID/name -> alias record (memoized)."""
+    global _ALIAS_INDEX_CACHE
+    aliases = load_aliases()
+    cache_id = id(aliases)
+    if _ALIAS_INDEX_CACHE is not None and _ALIAS_INDEX_CACHE[0] == cache_id:
+        return _ALIAS_INDEX_CACHE[1]
     idx: dict[str, dict[str, Any]] = {}
-    for entry in load_aliases().get("models") or []:
+    for entry in aliases.get("models") or []:
         if not isinstance(entry, dict):
             continue
         keys: list[str] = []
@@ -528,6 +543,7 @@ def _alias_index() -> dict[str, dict[str, Any]]:
         for k in keys:
             idx[k.casefold()] = entry
             idx[_norm_key(k)] = entry
+    _ALIAS_INDEX_CACHE = (cache_id, idx)
     return idx
 
 
@@ -701,6 +717,7 @@ def fetch(k: str, urls: dict[str, str] = URLS, errors: dict[str, str] | None = N
             allowed_hosts=ALLOWED_HOSTS,
             github_token=github_token,
             urlopen_fn=urlopen if urlopen is not urllib.request.urlopen else None,
+            use_cache=(_USE_HTTP_CACHE and urlopen is urllib.request.urlopen),
         )
         payload = json.loads(raw.decode("utf-8"))
         if isinstance(payload, dict):
@@ -1564,14 +1581,17 @@ def _parse_lmarena_rows(entries: list[Any]) -> dict[str, dict[str, Any]]:
 
 
 def _parse_comfy_templates(entries: list[Any]) -> list[dict[str, Any]]:
-    """Flatten Comfy-Org/workflow_templates index.json categories into template dicts."""
+    """Flatten Comfy-Org/workflow_templates index.json categories with pre-indexed search text."""
     templates: list[dict[str, Any]] = []
     for cat in entries:
         if not isinstance(cat, dict) or not isinstance(cat.get("templates"), list):
             continue
         for tmpl in cat["templates"]:
             if isinstance(tmpl, dict) and isinstance(tmpl.get("name"), str):
-                templates.append(tmpl)
+                name = tmpl["name"]
+                models_txt = " ".join(str(m).casefold() for m in (tmpl.get("models") or []))
+                hay = f"{name.casefold()} {models_txt} {str(tmpl.get('title') or '').casefold()}"
+                templates.append({**tmpl, "_hay": hay})
     return templates
 
 
@@ -1583,7 +1603,7 @@ def _match_comfy_templates(
     keywords: list[str] = []
     if alias:
         keywords.extend(
-            str(k).casefold() for k in (alias.get("comfy_template_keywords") or [])
+            str(k).casefold() for k in (alias.get("comfy_template_keywords") or []) if k
         )
     slug = ident.split("/", 1)[-1].casefold()
     norm_slug = re.sub(r"[-.]+", "_", slug)
@@ -1597,25 +1617,29 @@ def _match_comfy_templates(
         name = str(tmpl.get("name") or "")
         if name in seen:
             continue
-        hay = (
-            name.casefold()
-            + " "
-            + " ".join(str(m).casefold() for m in (tmpl.get("models") or []))
-            + " "
-            + str(tmpl.get("title") or "").casefold()
-        )
-        if any(kw in hay for kw in keywords if kw):
-            seen.add(name)
-            hits.append(
-                {
-                    "name": name,
-                    "title": tmpl.get("title"),
-                    "usage": tmpl.get("usage") or 0,
-                    "open_source": tmpl.get("openSource"),
-                    "min_comfyui_version": tmpl.get("minComfyUIVersion"),
-                    "tutorial_url": tmpl.get("tutorialUrl"),
-                }
+        hay = tmpl.get("_hay")
+        if not isinstance(hay, str):
+            hay = (
+                name.casefold()
+                + " "
+                + " ".join(str(m).casefold() for m in (tmpl.get("models") or []))
+                + " "
+                + str(tmpl.get("title") or "").casefold()
             )
+        for kw in keywords:
+            if kw in hay:
+                seen.add(name)
+                hits.append(
+                    {
+                        "name": name,
+                        "title": tmpl.get("title"),
+                        "usage": tmpl.get("usage") or 0,
+                        "open_source": tmpl.get("openSource"),
+                        "min_comfyui_version": tmpl.get("minComfyUIVersion"),
+                        "tutorial_url": tmpl.get("tutorialUrl"),
+                    }
+                )
+                break
     hits.sort(key=lambda h: int(h.get("usage") or 0), reverse=True)
     return hits[:3]
 
@@ -1942,6 +1966,9 @@ def _select_techniques(
     task: str,
     matched_families: set[str],
     comfy_templates: list[dict[str, Any]],
+    *,
+    compact: bool = False,
+    privacy: str = "public",
 ) -> list[dict[str, Any]]:
     registry = load_techniques_registry()
     entries = registry.get("techniques")
@@ -1966,22 +1993,35 @@ def _select_techniques(
             continue
         fams = {str(f).casefold() for f in (tech.get("applicable_families") or [])}
         overlap = len(fams & matched_families)
-        tags = [str(t).casefold() for t in (tech.get("comfy_template_tags") or [])]
-        linked_wf: list[str] = []
-        if comfy_templates and tags:
-            for tmpl in comfy_templates:
-                tname = str(tmpl.get("name") or "")
-                if any(tag in tname.casefold() for tag in tags):
-                    linked_wf.append(tname)
-                if len(linked_wf) >= 4:
-                    break
-        item = dict(tech)
-        if linked_wf:
-            item["matched_comfy_templates"] = linked_wf
+        if compact:
+            summary = (
+                (tech.get("short_summary_private") if privacy == "private" else None)
+                or tech.get("short_summary")
+                or tech.get("when_to_use")
+                or ""
+            )
+            item = {
+                "id": tech.get("id"),
+                "title": tech.get("title"),
+                "summary": summary,
+            }
+        else:
+            tags = [str(t).casefold() for t in (tech.get("comfy_template_tags") or [])]
+            linked_wf: list[str] = []
+            if comfy_templates and tags:
+                for tmpl in comfy_templates:
+                    tname = str(tmpl.get("name") or "")
+                    if any(tag in tname.casefold() for tag in tags):
+                        linked_wf.append(tname)
+                    if len(linked_wf) >= 4:
+                        break
+            item = dict(tech)
+            if linked_wf:
+                item["matched_comfy_templates"] = linked_wf
         selected.append((overlap, item))
     selected.sort(key=lambda pair: pair[0], reverse=True)
     if selected:
-        return [item for _, item in selected]
+        return [item for _, item in (selected[:4] if compact else selected)]
     return [
         {
             "id": f"fallback-{task}-{idx}",
@@ -2090,8 +2130,51 @@ def _clean_candidate(
     if not explain:
         out.pop("score_breakdown", None)
     if compact:
-        for drop_key in ("code_license", "date_basis", "resources", "commercial", "canonical_slug"):
+        for drop_key in (
+            "code_license",
+            "date_basis",
+            "resources",
+            "commercial",
+            "canonical_slug",
+            "rights_review",
+            "weights_access",
+            "compatibility",
+            "card",
+            "source",
+            "observed",
+            "manifest_listed",
+            "checkpoint_listed",
+            "card_listed",
+            "license_file_listed",
+            "downloads",
+            "last_modified",
+            "evidence",
+            "privacy",
+            "tasks",
+        ):
             out.pop(drop_key, None)
+        if isinstance(out.get("comfy_templates"), list):
+            out["comfy_templates"] = [
+                t["name"] if isinstance(t, dict) and t.get("name") else t
+                for t in out["comfy_templates"][:2]
+            ]
+        vram = out.get("vram_receipt")
+        if isinstance(vram, dict) and vram.get("vram_status") == "unmeasured":
+            out["vram_receipt"] = "unmeasured"
+        bench = out.get("benchmarks")
+        if isinstance(bench, dict):
+            compact_bench: dict[str, Any] = {}
+            for bkey in ("lmarena", "artificial_analysis"):
+                bval = bench.get(bkey)
+                if isinstance(bval, dict) and bval.get("elo") is not None:
+                    compact_bench[bkey] = {
+                        "elo": round(float(bval["elo"]), 1),
+                        "rank": bval.get("rank"),
+                    }
+            if compact_bench:
+                out["benchmarks"] = compact_bench
+            else:
+                out.pop("benchmarks", None)
     return out
 
 
@@ -2182,12 +2265,14 @@ def task_research(
         urls["MiniMaxAI-video"] = base + urlencode(
             {**params, "author": "MiniMaxAI", "pipeline_tag": "image-text-to-video"}
         )
-        urls["Lightricks-t2v"] = base + urlencode(
-            {**params, "author": "Lightricks", "pipeline_tag": "text-to-video"}
-        )
-        urls["Wan-AI-t2v"] = base + urlencode(
-            {**params, "author": "Wan-AI", "pipeline_tag": "text-to-video"}
-        )
+        # SPECIALISTS["text-to-video"] already queries Lightricks & Wan-AI on t2v; avoid duplicate URLs.
+        if pipeline != "text-to-video":
+            urls["Lightricks-t2v"] = base + urlencode(
+                {**params, "author": "Lightricks", "pipeline_tag": "text-to-video"}
+            )
+            urls["Wan-AI-t2v"] = base + urlencode(
+                {**params, "author": "Wan-AI", "pipeline_tag": "text-to-video"}
+            )
     if task == "upscale":
         urls["upscale-search"] = base + urlencode(
             {"search": "SeedVR2", "sort": "downloads", "direction": -1, "limit": 10, "full": "true", "cardData": "true"}
@@ -2300,9 +2385,32 @@ def task_research(
         for fal_key, fal_url in FAL_TASK_URLS.get(task, ()):
             urls[fal_key] = fal_url
 
+    # Deduplicate identical URLs and schedule slower hosts first to minimize tail latency.
+    dedup_urls: dict[str, str] = {}
+    seen_urls: set[str] = set()
+    for name, u in urls.items():
+        if u not in seen_urls:
+            seen_urls.add(u)
+            dedup_urls[name] = u
+    urls = dedup_urls
+
+    def _host_priority(name: str) -> int:
+        h = (urlparse(urls[name]).hostname or "").casefold()
+        if "fal.ai" in h:
+            return 0
+        if "openrouter.ai" in h:
+            return 1
+        if "datasets-server" in h:
+            return 2
+        if "raw.githubusercontent.com" in h:
+            return 3
+        return 4
+
+    ordered_names = sorted(urls.keys(), key=_host_priority)
     errors: dict[str, str] = {}
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        feeds = dict(zip(urls, pool.map(lambda name: fetch(name, urls, errors), urls)))
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        fetched_list = list(pool.map(lambda name: fetch(name, urls, errors), ordered_names))
+    feeds = dict(zip(ordered_names, fetched_list))
 
     snapshot = load_benchmarks_snapshot()
     snap_status = snapshot_staleness_status(snapshot)
@@ -2520,9 +2628,15 @@ def task_research(
             r["observed"] = checked
 
     inv_status["matched_count"] = inv_matched
-    techniques = _select_techniques(task, matched_families, comfy_templates)
+    techniques = _select_techniques(
+        task, matched_families, comfy_templates, compact=compact, privacy=privacy
+    )
     direct_only = _direct_only_for_task(task, privacy, snapshot)
 
+    compact_merged = [
+        {"id": r["id"], "score": r["score"], "license_class": r["license_class"]}
+        for r in merged_open
+    ]
     report: dict[str, Any] = {
         "task": task,
         "checked_at": checked if any_live else None,
@@ -2535,9 +2649,11 @@ def task_research(
         "license_filter": license_filter,
         "sources": {} if compact else urls,
         "warnings": warnings,
-        "candidates": [
-            _clean_candidate(r, explain=explain, compact=compact) for r in merged_open
-        ],
+        "candidates": (
+            compact_merged
+            if compact
+            else [_clean_candidate(r, explain=explain, compact=False) for r in merged_open]
+        ),
         "open_commercial_candidates": [
             _clean_candidate(r, explain=explain, compact=compact) for r in open_commercial
         ],
@@ -2551,7 +2667,7 @@ def task_research(
         "techniques": techniques,
         "benchmark_snapshot_status": snap_status,
         "solapsvs_inventory_status": inv_status,
-        "coverage_note": COVERAGE_NOTE,
+        "coverage_note": "" if compact else COVERAGE_NOTE,
         "limits": "Multi-axis research ranking combining live HF/LMArena/ComfyUI/OpenRouter/fal.ai feeds with dated snapshot metadata. Does not grant legal rights clearance, spend approval, or unmeasured VRAM fit.",
     }
     if privacy == "private":
@@ -2830,14 +2946,23 @@ def _offline_task_report(
         ][:5],
         "closed_source_candidates": closed_cands[:8],
         "direct_only_candidates": _direct_only_for_task(task, privacy, snapshot),
-        "techniques": _select_techniques(task, set(), []),
+        "techniques": _select_techniques(
+            task, set(), [], compact=compact, privacy=privacy
+        ),
         "benchmark_snapshot_status": snapshot_staleness_status(snapshot),
         "warnings": warnings,
     }
     if compact:
-        report["candidates"] = [
-            _clean_candidate(c, explain=False, compact=True) for c in report["candidates"]
-        ]
+        for bucket_key in (
+            "candidates",
+            "open_commercial_candidates",
+            "open_frontier_restricted_candidates",
+            "closed_source_candidates",
+        ):
+            report[bucket_key] = [
+                _clean_candidate(c, explain=False, compact=True)
+                for c in report[bucket_key]
+            ]
     if privacy == "private":
         report["privacy_exclusion_reason"] = (
             "Private/unreleased IP restricted to local open-weight models on solapsvs."
@@ -2845,7 +2970,40 @@ def _offline_task_report(
     return report
 
 
+_ORIG_FETCH = fetch
+
+
+def _try_compiled_brief(task: str, privacy: str) -> str | None:
+    """Return fresh (<max_age_hours) compiled brief JSON if available on disk."""
+    best: tuple[int, str] | None = None
+    now_epoch = int(time.time())
+    for base in (_COMPILED_CACHE_DIR, ROOT / "compiled"):
+        card_path = base / "briefs" / f"{task}.{privacy}.json"
+        if not card_path.is_file():
+            continue
+        try:
+            raw = card_path.read_text(encoding="utf-8")
+            doc = json.loads(raw)
+        except (OSError, ValueError):
+            continue
+        if not isinstance(doc, dict):
+            continue
+        if doc.get("network_status") != "live":
+            continue
+        epoch = doc.get("compiled_epoch")
+        ttl_h = int(doc.get("max_age_hours") or 36)
+        if not isinstance(epoch, int):
+            continue
+        age_s = now_epoch - epoch
+        if age_s < -300 or age_s > ttl_h * 3600:
+            continue
+        if best is None or epoch > best[0]:
+            best = (epoch, raw)
+    return best[1] if best is not None else None
+
+
 def main() -> int:
+    global _USE_HTTP_CACHE
     p = argparse.ArgumentParser()
     p.add_argument(
         "--output", type=Path, default=Path.home() / ".cache/mmfx/candidates.json"
@@ -2895,94 +3053,135 @@ def main() -> int:
         action="store_true",
         help="report cache age without connecting; with --task serves offline_cached / offline_empty",
     )
+    p.add_argument(
+        "--live",
+        action="store_true",
+        help="bypass compiled brief fast-path and query live APIs directly",
+    )
+    p.add_argument(
+        "--refresh",
+        action="store_true",
+        help="bypass compiled brief and HTTP disk cache to force live refresh",
+    )
     args = p.parse_args()
     path = args.output
-    lookup_warnings: list[str] = []
-    if args.task and not args.offline:
-        report = task_research(
-            args.task,
-            privacy=args.privacy,
-            license_filter=args.license_filter,
-            optimize=args.optimize,
-            inventory_path=args.inventory,
-            compact=args.compact,
-            explain=args.explain,
-        )
-        lookup_warnings = report["warnings"]
-        if report["network_status"] != "offline":
-            print(json.dumps(report, indent=2))
-            return (
-                0
-                if (report["candidates"] or report["closed_source_candidates"])
-                else 1
-            )
+    prev_cache_flag = _USE_HTTP_CACHE
+    if args.refresh or args.live:
+        _USE_HTTP_CACHE = False
+    try:
+        if (
+            args.task
+            and args.compact
+            and not args.offline
+            and not args.live
+            and not args.refresh
+            and not args.explain
+            and args.optimize == "balanced"
+            and args.license_filter == "all"
+            and args.inventory is None
+            and urlopen is urllib.request.urlopen
+            and fetch is _ORIG_FETCH
+        ):
+            compiled_raw = _try_compiled_brief(args.task, args.privacy)
+            if compiled_raw is not None:
+                print(compiled_raw)
+                return 0
 
-    previous, cache_warnings = _load_cache(path)
-    if args.offline and args.task:
-        offline_report = _offline_task_report(
-            args.task,
-            previous,
-            cache_warnings,
-            path,
-            privacy=args.privacy,
-            license_filter=args.license_filter,
-            compact=args.compact,
-        )
-        print(json.dumps(offline_report, indent=2))
-        return 0
-
-    feeds: dict[str, list[Any]] = {}
-    feed_errors: dict[str, str] = {}
-    if not args.offline and not args.task:
-        with ThreadPoolExecutor(max_workers=6) as pool:
-            feeds = dict(
-                zip(URLS, pool.map(lambda k: fetch(k, URLS, feed_errors), URLS))
+        lookup_warnings: list[str] = []
+        if args.task and not args.offline:
+            report = task_research(
+                args.task,
+                privacy=args.privacy,
+                license_filter=args.license_filter,
+                optimize=args.optimize,
+                inventory_path=args.inventory,
+                compact=args.compact,
+                explain=args.explain,
             )
-    if not any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS, *HOSTED_URLS]):
-        offline_warnings = [
-            "No live model metadata. Cache unverified. Check local incumbent only.",
-            *cache_warnings,
-            *lookup_warnings,
-            *(f"{k} ({v})" for k, v in sorted(feed_errors.items())),
-        ]
-        print(
-            json.dumps(
-                dict(
-                    network_status="offline",
-                    unverified_offline=True,
-                    authority="research only",
-                    attempted_at=datetime.now(timezone.utc).isoformat(),
-                    task=args.task,
-                    checked_at=previous.get("checked_at"),
-                    cache=str(path),
-                    candidates=[],
-                    closed_source_candidates=[],
-                    warnings=offline_warnings,
+            lookup_warnings = report["warnings"]
+            if report["network_status"] != "offline":
+                if args.compact:
+                    print(json.dumps(report, separators=(",", ":")))
+                else:
+                    print(json.dumps(report, indent=2))
+                return (
+                    0
+                    if (report["candidates"] or report["closed_source_candidates"])
+                    else 1
+                )
+
+        previous, cache_warnings = _load_cache(path)
+        if args.offline and args.task:
+            offline_report = _offline_task_report(
+                args.task,
+                previous,
+                cache_warnings,
+                path,
+                privacy=args.privacy,
+                license_filter=args.license_filter,
+                compact=args.compact,
+            )
+            if args.compact:
+                print(json.dumps(offline_report, separators=(",", ":")))
+            else:
+                print(json.dumps(offline_report, indent=2))
+            return 0
+
+        feeds: dict[str, list[Any]] = {}
+        feed_errors: dict[str, str] = {}
+        if not args.offline and not args.task:
+            with ThreadPoolExecutor(max_workers=12) as pool:
+                feeds = dict(
+                    zip(URLS, pool.map(lambda k: fetch(k, URLS, feed_errors), URLS))
+                )
+        if not any(feeds.get(k) for k in [*MEDIA, *PUBLISHERS, *HOSTED_URLS]):
+            offline_warnings = [
+                "No live model metadata. Cache unverified. Check local incumbent only.",
+                *cache_warnings,
+                *lookup_warnings,
+                *(f"{k} ({v})" for k, v in sorted(feed_errors.items())),
+            ]
+            print(
+                json.dumps(
+                    dict(
+                        network_status="offline",
+                        unverified_offline=True,
+                        authority="research only",
+                        attempted_at=datetime.now(timezone.utc).isoformat(),
+                        task=args.task,
+                        checked_at=previous.get("checked_at"),
+                        cache=str(path),
+                        candidates=[],
+                        closed_source_candidates=[],
+                        warnings=offline_warnings,
+                    ),
+                    separators=(",", ":") if args.compact else None,
                 )
             )
-        )
-        return 0 if args.offline else 1
-    try:
-        raw_export = json.loads((ROOT / "data/sota_export.json").read_bytes())
-        export = (
-            raw_export
-            if isinstance(raw_export, dict)
-            else {"models": [], "exported_at": None}
-        )
-    except (OSError, ValueError):
-        export = {"models": [], "exported_at": None}
-    report = discover(export, feeds, previous, feed_errors)
-    if not export.get("exported_at"):
-        report["warnings"].append("tracker export unavailable")
-    try:
-        _atomic_write_json(path, report)
-    except (OSError, ValueError) as exc:
-        print(f"::warning::Cannot save discovery report ({exc})")
-        return 1
-    for warning in set(report["warnings"]):
-        print("::warning::" + warning)
-    print(len(report["candidates"]), "research candidates")
-    return int(any(not feed for feed in feeds.values()))
+            return 0 if args.offline else 1
+        try:
+            raw_export = json.loads((ROOT / "data/sota_export.json").read_bytes())
+            export = (
+                raw_export
+                if isinstance(raw_export, dict)
+                else {"models": [], "exported_at": None}
+            )
+        except (OSError, ValueError):
+            export = {"models": [], "exported_at": None}
+        report = discover(export, feeds, previous, feed_errors)
+        if not export.get("exported_at"):
+            report["warnings"].append("tracker export unavailable")
+        try:
+            _atomic_write_json(path, report)
+        except (OSError, ValueError) as exc:
+            print(f"::warning::Cannot save discovery report ({exc})")
+            return 1
+        for warning in set(report["warnings"]):
+            print("::warning::" + warning)
+        print(len(report["candidates"]), "research candidates")
+        return int(any(not feed for feed in feeds.values()))
+    finally:
+        _USE_HTTP_CACHE = prev_cache_flag
 
 
 if __name__ == "__main__":

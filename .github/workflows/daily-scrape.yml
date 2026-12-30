@@ -83,12 +83,17 @@ jobs:
           print(f"Verified sota_export.json: {len(models)} SOTA models, 0 Civitai SOTA rows.")
           EOF
 
+      - name: Compile pre-joined <2.5 KB decision cards and verify privacy/size gates
+        run: |
+          python scripts/compile_briefs.py --refresh --output-dir compiled
+          python scripts/compile_briefs.py --check-only --output-dir compiled
+
       - name: Commit updated data
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/sota.db data/sota_export.json data/sota_export.csv data/lmarena_latest.json
-          git diff --staged --quiet || git commit -m "chore: daily SOTA data update $(date -u +%Y-%m-%d)"
+          git add data/sota.db data/sota_export.json data/sota_export.csv data/lmarena_latest.json compiled/
+          git diff --staged --quiet || git commit -m "chore: daily SOTA data + compiled briefs update $(date -u +%Y-%m-%d)"
 
       - name: Push changes
         uses: ad-m/github-push-action@master

@@ -5,6 +5,7 @@
     {
       "id": "ref-isolation-neutral-ground",
       "title": "Reference Isolation & Neutral-Background Preprocessing",
+      "short_summary": "Isolate subjects onto flat neutral grounds via SAM3.1 masks before multi-view edits to prevent background tint bleed.",
       "tasks": ["edit", "anime", "product", "editorial"],
       "applicable_families": ["qwen-image", "flux.2", "flux.3", "minimax-h3", "nano-banana", "gpt-image", "seedream"],
       "hardware_target": "any",
@@ -21,6 +22,7 @@
     {
       "id": "structural-controlnet-iclora",
       "title": "Structural Conditioning (Canny/Depth/Pose ControlNet & IC-LoRA)",
+      "short_summary": "Add SDPose/Canny/Depth ControlNet or LTX-2.5 IC-LoRAs when text edits stay silhouette-locked (IoU > 0.92).",
       "tasks": ["edit", "anime", "editorial", "t2v", "i2v", "video_edit"],
       "applicable_families": ["qwen-image", "z-image", "ltx-2", "wan2.2", "moss-image", "sdpose"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
@@ -37,6 +39,7 @@
     {
       "id": "distilled-vs-full-step-sweep",
       "title": "Distilled 4-8 Step Lightning/Turbo vs Full-Step CFG Sweep",
+      "short_summary": "Explore seeds with 4-8 step Turbo/Lightning weights, then sweep matched seeds at full-step CFG for hero detail.",
       "tasks": ["edit", "photo", "anime", "editorial", "t2v", "i2v"],
       "applicable_families": ["qwen-image", "flux.2", "flux.3", "z-image", "mage-flow", "minimax-h3", "ltx-2", "wan2.2"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
@@ -53,6 +56,7 @@
     {
       "id": "guidance-quality-stack-nag-feta-slg",
       "title": "Guidance & Attention Quality Stack (NAG + FETA + SLG)",
+      "short_summary": "Layer FETA + SLG + NAG on Wan 2.2 hero shots for stronger prompt adherence and temporal sharpness.",
       "tasks": ["i2v", "t2v", "multishot"],
       "applicable_families": ["wan2.2", "hunyuan-video"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
@@ -69,6 +73,7 @@
     {
       "id": "blackwell-sageattention-teacache",
       "title": "Blackwell RTX 5090 Attention & Step Caching (SageAttention + TeaCache)",
+      "short_summary": "Enable Blackwell sm_120 SageAttention (~30-40% faster DiT) plus conservative TeaCache on iterative video sweeps.",
       "tasks": ["t2v", "i2v", "multishot", "video_edit", "edit", "photo"],
       "applicable_families": ["wan2.2", "ltx-2", "minimax-h3", "qwen-image", "flux.2", "flux.3", "hunyuan-video"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
@@ -85,6 +90,7 @@
     {
       "id": "blackwell-quantization-fp8-int8convrot-nvfp4",
       "title": "Blackwell Quantization Selection (FP8 e4m3fn vs INT8-ConvRot vs NVFP4)",
+      "short_summary": "Use FP8 mixed/e4m3fn, INT8-ConvRot (22B video/VSR), or NVFP4 to stay below the 29.3 GiB RTX 5090 ceiling.",
       "tasks": ["edit", "photo", "editorial", "anime", "t2v", "i2v", "upscale"],
       "applicable_families": ["qwen-image", "flux.2", "flux.3", "ltx-2", "minimax-h3", "mage-flow", "seedvr2", "magi"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
@@ -101,6 +107,8 @@
     {
       "id": "keyframe-first-last-frame-interp",
       "title": "First-Frame + Last-Frame Keyframe Interpolation & Shot Continuity",
+      "short_summary": "Chain multi-shot continuity with first+last-frame interpolation (local MiniMax-H3 fl2va; hosted Seedance/Kling/Veo).",
+      "short_summary_private": "Chain multi-shot continuity with local first+last-frame keyframe interpolation (MiniMax-H3 fl2va / LTX-2.5 I2V).",
       "tasks": ["i2v", "multishot", "video_edit"],
       "applicable_families": ["minimax-h3", "seedance", "kling", "veo", "wan3", "gemini-omni", "ltx-2", "runway"],
       "hardware_target": "any",
@@ -117,6 +125,8 @@
     {
       "id": "native-av-sync",
       "title": "Native Synchronized Audio-Video Generation vs Silent Video + Foley",
+      "short_summary": "Use native A/V sync (local LTX-2.5/MiniMax-H3; hosted Seedance/Veo/Gemini Omni) for timed dialogue/SFX; mute drafts.",
+      "short_summary_private": "Use local native A/V sync (LTX-2.5 / MiniMax-H3) for dialogue or SFX-timed shots; disable audio on motion drafts.",
       "tasks": ["t2v", "i2v", "multishot"],
       "applicable_families": ["ltx-2", "minimax-h3", "seedance", "veo", "gemini-omni", "flux.3", "wan3"],
       "hardware_target": "any",
@@ -133,6 +143,7 @@
     {
       "id": "two-stage-archival-print-and-upscale",
       "title": "Two-Stage High-Aesthetic Generation into Archival Print / Neural Upscale (SeedVR2 & RelayVSR)",
+      "short_summary": "Decouple Stage-1 composition from Stage-2 SeedVR2-7B INT8 (stills) or RelayVSR (video) after contact-sheet QA.",
       "tasks": ["editorial", "photo", "product", "anime", "upscale", "t2v", "i2v"],
       "applicable_families": ["qwen-image", "moss-image", "flux.3", "seedvr2", "relayvsr", "recraft"],
       "hardware_target": "nvidia-blackwell-sm120-32gb",
