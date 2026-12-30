@@ -8,7 +8,6 @@ Run this once to set up the database:
 
 import json
 import sqlite3
-from datetime import datetime
 from pathlib import Path
 
 PROJECT_DIR = Path(__file__).parent
@@ -1429,7 +1428,7 @@ def main():
 
     db.close()
 
-    print(f"\nDatabase initialized successfully!")
+    print("\nDatabase initialized successfully!")
     print(f"  Total models: {model_count}")
     print(f"  Open-source: {open_count}")
     print(f"  Closed-source: {closed_count}")

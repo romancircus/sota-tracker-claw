@@ -12,7 +12,6 @@ import re
 import sys
 from datetime import datetime
 from pathlib import Path
-from typing import Optional
 from playwright.sync_api import sync_playwright, Page, TimeoutError as PlaywrightTimeout
 
 # Add parent to path for imports

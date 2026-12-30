@@ -1,6 +1,5 @@
 """Tests for REST API endpoints."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 from rest_api import app

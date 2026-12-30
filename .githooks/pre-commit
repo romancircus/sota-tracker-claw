@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# WHY: Fail-closed local pre-commit hook mirroring CI (ruff Py3.10, AST check, shell syntax, pkill-f and comment-slop guards).
+set -uo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+_resolve_direct_python() {
+  local p="$1" pyenv_root ver="" direct
+  case "$p" in
+    */.pyenv/shims/*)
+      pyenv_root="${PYENV_ROOT:-$HOME/.pyenv}"
+      if [ -n "${PYENV_VERSION:-}" ]; then
+        ver="$PYENV_VERSION"
+      elif [ -f ".python-version" ]; then
+        IFS= read -r ver < ".python-version" || ver=""
+      elif [ -f "$pyenv_root/version" ]; then
+        IFS= read -r ver < "$pyenv_root/version" || ver=""
+      fi
+      ver="${ver%%:*}"
+      direct="${pyenv_root}/versions/${ver}/bin/${p##*/}"
+      if [ -n "$ver" ] && [ -x "$direct" ]; then
+        printf "%s\n" "$direct"
+        return 0
+      fi
+      ;;
+  esac
+  printf "%s\n" "$p"
+}
+
+_resolve_ruff() {
+  local candidate
+  for candidate in "$(command -v ruff 2>/dev/null || true)" "$HOME/.local/bin/ruff" "/opt/homebrew/bin/ruff" "/usr/local/bin/ruff"; do
+    if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+      printf "%s\n" "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
+PY=""
+if command -v python3 >/dev/null 2>&1; then
+  # WHY: Bypass pyenv shims to avoid ~150-220ms startup overhead per pre-commit invocation.
+  PY="$(_resolve_direct_python "$(command -v python3)")"
+fi
+
+fail=0
+staged=()
+while IFS= read -r -d "" f; do
+  [ -f "$REPO_ROOT/$f" ] && staged+=("$f")
+done < <(git diff --cached --name-only -z --no-renames --diff-filter=ACMT)
+[ "${#staged[@]}" -eq 0 ] && exit 0
+
+py_staged=()
+sh_staged=()
+bash_staged=()
+for f in "${staged[@]}"; do
+  full="$REPO_ROOT/$f"
+  if [[ "$f" == *.py ]]; then
+    py_staged+=("$f")
+  elif [[ "$f" == *.sh || "$f" == "bin/sota" ]]; then
+    IFS= read -r first_line < "$full" 2>/dev/null || first_line=""
+    if [[ "$first_line" == *bash* ]]; then
+      bash_staged+=("$f")
+    else
+      sh_staged+=("$f")
+    fi
+  elif [[ "${f##*/}" != *.* ]]; then
+    IFS= read -r first_line < "$full" 2>/dev/null || first_line=""
+    if [[ "$first_line" == "#!"*python* ]]; then
+      py_staged+=("$f")
+    elif [[ "$first_line" == "#!"*bash* ]]; then
+      bash_staged+=("$f")
+    elif [[ "$first_line" == "#!"*sh* ]]; then
+      sh_staged+=("$f")
+    fi
+  fi
+done
+
+if [ "${#py_staged[@]}" -gt 0 ]; then
+  if RUFF_BIN="$(_resolve_ruff)"; then
+    (cd "$REPO_ROOT" && "$RUFF_BIN" check --no-fix --select E4,E7,E9,F --target-version py310 -- "${py_staged[@]}") || fail=1
+  else
+    # WHY: Fail closed when ruff is missing so broken Python changes cannot bypass lint silently.
+    echo "pre-commit: FAILED — ruff not found on PATH; install ruff==0.17.8." >&2
+    fail=1
+  fi
+fi
+
+for f in "${sh_staged[@]}"; do
+  sh -n "$REPO_ROOT/$f" || fail=1
+done
+for f in "${bash_staged[@]}"; do
+  bash -n "$REPO_ROOT/$f" || fail=1
+done
+
+if [ -n "$PY" ]; then
+  if [ "${#py_staged[@]}" -gt 0 ]; then
+    (cd "$REPO_ROOT" && "$PY" "$REPO_ROOT/scripts/check_hygiene.py" --check-py310 -- "${py_staged[@]}") || fail=1
+  fi
+  "$PY" "$REPO_ROOT/scripts/check_hygiene.py" --staged --repo "$REPO_ROOT" || fail=1
+else
+  # WHY: Fail closed when python3 is unavailable instead of skipping AST and security guards.
+  echo "pre-commit: FAILED — python3 not found on PATH; cannot run hygiene hooks." >&2
+  fail=1
+fi
+
+[ "$fail" = 0 ] || echo "pre-commit: FAILED — fix the errors above before committing." >&2
+exit "$fail"

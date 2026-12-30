@@ -25,13 +25,13 @@ from urllib.parse import urlencode
 # Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-PROJECT_DIR = Path(__file__).parent.parent
-DB_PATH = PROJECT_DIR / "data" / "sota.db"
-DATA_DIR = PROJECT_DIR / "data"
-
 from scripts._http_transport import MAX_JSON_BYTES, http_get_json
 from utils.db import get_db_context
 from utils.models import normalize_model_id
+
+PROJECT_DIR = Path(__file__).parent.parent
+DB_PATH = PROJECT_DIR / "data" / "sota.db"
+DATA_DIR = PROJECT_DIR / "data"
 
 LMARENA_HF_ALLOWED_HOSTS = frozenset({"datasets-server.huggingface.co"})
 LMARENA_HF_CONFIGS: tuple[tuple[str, str], ...] = (
