@@ -49,13 +49,18 @@ jobs:
           bash -n .githooks/pre-commit
 
       - name: Enforce pkill-f and diff hygiene guards
+        env:
+          GH_EVENT_NAME: ${{ github.event_name }}
+          GH_BASE_REF: ${{ github.base_ref }}
+          GH_BEFORE_SHA: ${{ github.event.before }}
+          GH_HEAD_SHA: ${{ github.sha }}
         run: |
           python3 scripts/check_hygiene.py --scan-pkill
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            git fetch --no-tags origin "${{ github.base_ref }}"
-            python3 scripts/check_hygiene.py --revspec "origin/${{ github.base_ref }}...HEAD"
-          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
-            python3 scripts/check_hygiene.py --revspec "${{ github.event.before }}...${{ github.sha }}"
+          if [ "$GH_EVENT_NAME" = "pull_request" ]; then
+            git fetch --no-tags origin "$GH_BASE_REF"
+            python3 scripts/check_hygiene.py --revspec "origin/${GH_BASE_REF}...HEAD"
+          elif [ "$GH_EVENT_NAME" = "push" ] && [ "$GH_BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            python3 scripts/check_hygiene.py --revspec "${GH_BEFORE_SHA}...${GH_HEAD_SHA}"
           fi
 
       - name: Initialize database for tests
@@ -145,7 +150,8 @@ jobs:
 
       - name: Create release (weekly on Sundays)
         if: steps.check_sunday.outputs.is_sunday == 'true'
-        uses: softprops/action-gh-release@v1
+        # WHY: Pin action-gh-release@v1 to its immutable 40-char commit SHA under contents: write.
+        uses: softprops/action-gh-release@de2c0eb89ae2a093876385947365aca7b0e5f844
         with:
           tag_name: data-${{ github.run_number }}
           name: SOTA Data Release ${{ github.run_number }}

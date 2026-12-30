@@ -4,8 +4,10 @@ Deterministic local checks that mirror `.github/workflows/daily-scrape.yml`.
 
 ## Pre-Commit Hook Activation
 
+Install as a repo-local symlink so it chains cleanly under any host global identity guard:
+
 ```bash
-git config core.hooksPath .githooks
+ln -sf ../../.githooks/pre-commit .git/hooks/pre-commit
 ```
 
 ## Required Checks
