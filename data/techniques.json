@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-30",
+  "techniques": [
+    {
+      "id": "ref-isolation-neutral-ground",
+      "title": "Reference Isolation & Neutral-Background Preprocessing",
+      "tasks": ["edit", "anime", "product", "editorial"],
+      "applicable_families": ["qwen-image", "flux.2", "flux.3", "minimax-h3", "nano-banana", "gpt-image", "seedream"],
+      "hardware_target": "any",
+      "comfy_template_tags": ["sam3", "image_edit"],
+      "when_to_use": "Before multi-view character edits, turnaround sheets, or product compositing when reference backgrounds carry warm tint, parchment texture, or strong framing.",
+      "measured_tradeoff": "Eliminates background color bleed and layout coupling; pairs cleanly with SAM3.1 mask extraction before Stage-1 edit.",
+      "pitfalls": ["Hard alpha edges without subtle feathering can introduce cutout halos", "Do not drop lighting cues when relighting is intentionally requested"],
+      "primary_sources": [
+        {"label": "ComfyUI SAM3 Segmentation Templates", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/index.json"},
+        {"label": "Qwen-Image-Edit-2511 Model Card", "url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "structural-controlnet-iclora",
+      "title": "Structural Conditioning (Canny/Depth/Pose ControlNet & IC-LoRA)",
+      "tasks": ["edit", "anime", "editorial", "t2v", "i2v", "video_edit"],
+      "applicable_families": ["qwen-image", "z-image", "ltx-2", "wan2.2", "moss-image", "sdpose"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["controlnet", "ltx2_5", "sdpose", "z_image_turbo_fun_union_controlnet"],
+      "when_to_use": "When pure text-guided edits remain silhouette-locked (silhouette IoU > 0.92) or video camera/motion trajectories require deterministic pose/depth/layout control.",
+      "measured_tradeoff": "Breaks pose lock reliably using SDPose wholebody skeletons or Canny/Depth ControlNets, and LTX-2.5 IC-LoRAs (Layout-to-Render, Restore, Refine-Details, Camera Control).",
+      "pitfalls": ["Over-strong ControlNet weight (>0.85) freezes fine style details", "Match ControlNet/IC-LoRA version strictly to base checkpoint architecture"],
+      "primary_sources": [
+        {"label": "Lightricks LTX-2.5 IC-LoRA Suite", "url": "https://huggingface.co/Lightricks"},
+        {"label": "ComfyUI Workflow Templates Index", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/index.json"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "distilled-vs-full-step-sweep",
+      "title": "Distilled 4-8 Step Lightning/Turbo vs Full-Step CFG Sweep",
+      "tasks": ["edit", "photo", "anime", "editorial", "t2v", "i2v"],
+      "applicable_families": ["qwen-image", "flux.2", "flux.3", "z-image", "mage-flow", "minimax-h3", "ltx-2", "wan2.2"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["turbo", "distilled", "lightning"],
+      "when_to_use": "Use distilled 4-8 step checkpoints/LoRAs for rapid seed exploration and contact sheets, then sweep matched seeds against full-step CFG for hero frames or fine typography.",
+      "measured_tradeoff": "3-6x lower wall-clock latency during exploration; verify pose/border/detail adherence with objective QA (silhouette IoU, corner error, sharpness) before promoting distilled settings.",
+      "pitfalls": ["Never apply high CFG (>2.0) to step-distilled Turbo/Lightning weights unless documented", "Distilled video checkpoints can under-deliver subtle micro-motion vs full-step"],
+      "primary_sources": [
+        {"label": "Tongyi-MAI Z-Image-Turbo", "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo"},
+        {"label": "Black Forest Labs FLUX.2-klein-4B", "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "guidance-quality-stack-nag-feta-slg",
+      "title": "Guidance & Attention Quality Stack (NAG + FETA + SLG)",
+      "tasks": ["i2v", "t2v", "multishot"],
+      "applicable_families": ["wan2.2", "hunyuan-video"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["wan2.2", "wan22"],
+      "when_to_use": "Production Wan 2.2 hero shots requiring stronger prompt adherence, temporal smoothness, and semantic sharpness without switching to a larger checkpoint.",
+      "measured_tradeoff": "FETA improves cross-frame temporal consistency, SLG (Skip Layer Guidance) improves prompt adherence and speed, and NAG (Normalized Attention Guidance) sharpens semantics (+~30s runtime on RTX 5090 vs bare sampler).",
+      "pitfalls": ["Excessive NAG scale introduces over-sharpening halos", "Validate SLG skipped-layer indices per model architecture (Wan 2.2 A14B vs TI2V-5B)"],
+      "primary_sources": [
+        {"label": "Wan-AI Wan2.2 Repository", "url": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B-Diffusers"},
+        {"label": "ComfyUI Blackwell Releases", "url": "https://github.com/Comfy-Org/ComfyUI/releases"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "blackwell-sageattention-teacache",
+      "title": "Blackwell RTX 5090 Attention & Step Caching (SageAttention + TeaCache)",
+      "tasks": ["t2v", "i2v", "multishot", "video_edit", "edit", "photo"],
+      "applicable_families": ["wan2.2", "ltx-2", "minimax-h3", "qwen-image", "flux.2", "flux.3", "hunyuan-video"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["wan2.2", "ltx2_5", "minimax_h3"],
+      "when_to_use": "Iterative video generation or multi-seed high-resolution sweeps on NVIDIA Blackwell (sm_120) where DiT attention dominates latency.",
+      "measured_tradeoff": "SageAttention (INT8 Q/K + FP16 V) accelerates attention ~30-40% with minimal quality loss; TeaCache skips redundant DiT steps based on latent delta thresholds.",
+      "pitfalls": ["Requires Blackwell sm_120 PyTorch/CUDA 13.x compatible kernels", "Over-aggressive TeaCache thresholds soften fast hand/face motion — always verify on matched seeds"],
+      "primary_sources": [
+        {"label": "ComfyUI Releases (Blackwell support)", "url": "https://github.com/Comfy-Org/ComfyUI/releases"},
+        {"label": "Diffusers Releases", "url": "https://github.com/huggingface/diffusers/releases"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "blackwell-quantization-fp8-int8convrot-nvfp4",
+      "title": "Blackwell Quantization Selection (FP8 e4m3fn vs INT8-ConvRot vs NVFP4)",
+      "tasks": ["edit", "photo", "editorial", "anime", "t2v", "i2v", "upscale"],
+      "applicable_families": ["qwen-image", "flux.2", "flux.3", "ltx-2", "minimax-h3", "mage-flow", "seedvr2", "magi"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["int8", "fp8", "nvfp4"],
+      "when_to_use": "Fitting 14B-22B+ diffusion transformers plus text encoders and VAEs within the 32 GB RTX 5090 safe VRAM ceiling (<29,346 MiB peak) on solapsvs.",
+      "measured_tradeoff": "FP8 mixed/e4m3fn preserves near-BF16 fidelity (measured: Qwen-Image-Edit-2511 23.3 GiB, Qwen-Image-2512 22.0 GiB); INT8-ConvRot reduces activation outliers for 22B video/VSR models (LTX-2.5, Mage-Flow, SeedVR2-7B); native Blackwell NVFP4 unlocks maximum throughput where supported.",
+      "pitfalls": ["Never claim VRAM fit without measuring peak MiB including encoders, VAE decode, and batch size", "Check GPU mutex on solapsvs (basalt-local vs comfyui-blackwell) before running"],
+      "primary_sources": [
+        {"label": "ComfyUI Workflow Templates (INT8/FP8)", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/index.json"},
+        {"label": "BFL FLUX.2 NVFP4 Releases", "url": "https://huggingface.co/black-forest-labs"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "keyframe-first-last-frame-interp",
+      "title": "First-Frame + Last-Frame Keyframe Interpolation & Shot Continuity",
+      "tasks": ["i2v", "multishot", "video_edit"],
+      "applicable_families": ["minimax-h3", "seedance", "kling", "veo", "wan3", "gemini-omni", "ltx-2", "runway"],
+      "hardware_target": "any",
+      "comfy_template_tags": ["ltx2_5_i2v", "minimax_h3", "seedance2_6", "first_last_frame"],
+      "when_to_use": "Multi-shot sequences requiring deterministic start and end poses/compositions or seamless transitions between curated hero keyframes.",
+      "measured_tradeoff": "Prevents end-of-clip drift and enables chained shot continuity; note OpenRouter flux-3-1-video exposes first_frame only while Seedance 2.6, Kling 4.5, Veo 3.1, HappyWan, and local MiniMax-H3 fl2va support both first_frame and last_frame.",
+      "pitfalls": ["Large geometric jumps between start and end frames cause morphing artifacts — keep temporal gap <= 5s or insert an intermediate keyframe"],
+      "primary_sources": [
+        {"label": "OpenRouter Video Catalog Capabilities", "url": "https://openrouter.ai/api/v1/videos/models"},
+        {"label": "fal.ai Kling 4.5 First-Last-Frame Spec", "url": "https://fal.ai/api/models?keywords=kling"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "native-av-sync",
+      "title": "Native Synchronized Audio-Video Generation vs Silent Video + Foley",
+      "tasks": ["t2v", "i2v", "multishot"],
+      "applicable_families": ["ltx-2", "minimax-h3", "seedance", "veo", "gemini-omni", "flux.3", "wan3"],
+      "hardware_target": "any",
+      "comfy_template_tags": ["ltx2_5", "ia2v", "seedance2_6"],
+      "when_to_use": "Dialogue, SFX-timed action, or ambient-sound shots where frame-accurate audio synchronization matters more than isolated soundtrack mixing.",
+      "measured_tradeoff": "Native A/V models (local LTX-2.5 / MiniMax-H3; hosted Seedance 2.6, Veo 3.1, Gemini Omni 1.2, FLUX 3.1 Video, HappyWan) generate synchronized sound in one pass; compare token/per-second pricing with and without audio on hosted APIs.",
+      "pitfalls": ["Keep spoken dialogue short and crisp per 5-8s clip", "Disable audio generation during pure motion-blocking drafts to cut hosted API spend"],
+      "primary_sources": [
+        {"label": "Lightricks LTX-2.5 Audio-Video Architecture", "url": "https://huggingface.co/Lightricks/LTX-2.5"},
+        {"label": "OpenRouter Video Models (generate_audio)", "url": "https://openrouter.ai/api/v1/videos/models"}
+      ],
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "two-stage-archival-print-and-upscale",
+      "title": "Two-Stage High-Aesthetic Generation into Archival Print / Neural Upscale (SeedVR2 & RelayVSR)",
+      "tasks": ["editorial", "photo", "product", "anime", "upscale", "t2v", "i2v"],
+      "applicable_families": ["qwen-image", "moss-image", "flux.3", "seedvr2", "relayvsr", "recraft"],
+      "hardware_target": "nvidia-blackwell-sm120-32gb",
+      "comfy_template_tags": ["seedvr2", "relayvsr", "upscale", "vector"],
+      "when_to_use": "Print-ready editorial plates, brand-hex-pinned product renders, or turning fast 720p video/1K stills into sharp 2K/4K hero deliverables.",
+      "measured_tradeoff": "Decouples creative composition (Stage 1: open/closed generator or Recraft Vector for SVG) from deterministic archival dithering/palette QA or neural super-resolution (SeedVR2-7B INT8 for stills, RelayVSR x2/x4 or FLUX Video Upscale V2 for video).",
+      "pitfalls": ["Never upscale artifacts from a bad Stage-1 seed — gate Stage 2 behind 4-up contact sheet and objective QA sign-off", "Video super-resolution requires chunked VRAM budgeting on 32 GB GPUs"],
+      "primary_sources": [
+        {"label": "ComfyUI SeedVR2 & RelayVSR Templates", "url": "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/index.json"},
+        {"label": "ByteDance SeedVR2-7B", "url": "https://huggingface.co/ByteDance-Seed/SeedVR2-7B"}
+      ],
+      "verified_at": "2026-12-30"
+    }
+  ]
+}

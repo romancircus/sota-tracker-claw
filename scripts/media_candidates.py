@@ -1,29 +1,77 @@
-"""Metadata-only discovery. No weights, remote code, prompts or production decisions."""
+"""Metadata-only open + closed model discovery, multi-axis ranking, and techniques.
+
+No weights downloaded, no remote code executed, no prompts sent, no production approval.
+Stdlib-only, Python >= 3.9 compatible.
+"""
+
+from __future__ import annotations
 
 import argparse
-import http.client
 import json
 import math
 import os
 import re
-import socket
-import ssl
+import sys
 import tempfile
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urlencode
-from urllib.request import Request, urlopen
+from urllib.request import Request
+
+try:
+    from scripts._http_transport import (
+        DEFAULT_CONNECT_TIMEOUT,
+        DEFAULT_MAX_RETRIES,
+        DEFAULT_READ_TIMEOUT,
+        DEFAULT_TLS_HANDSHAKE_TIMEOUT,
+        MAX_JSON_BYTES,
+        get_github_token,
+        http_get,
+        redact_secrets,
+    )
+except ImportError:
+    _SCRIPT_DIR = str(Path(__file__).resolve().parent)
+    if _SCRIPT_DIR not in sys.path:
+        sys.path.insert(0, _SCRIPT_DIR)
+    from _http_transport import (  # type: ignore[no-redef]
+        DEFAULT_CONNECT_TIMEOUT,
+        DEFAULT_MAX_RETRIES,
+        DEFAULT_READ_TIMEOUT,
+        DEFAULT_TLS_HANDSHAKE_TIMEOUT,
+        MAX_JSON_BYTES,
+        get_github_token,
+        http_get,
+        redact_secrets,
+    )
+
+# Module-level urlopen reference preserved so unit tests can monkeypatch media.urlopen.
+urlopen = urllib.request.urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
+ALLOWED_HOSTS = frozenset(
+    {
+        "huggingface.co",
+        "datasets-server.huggingface.co",
+        "openrouter.ai",
+        "fal.ai",
+        "raw.githubusercontent.com",
+        "api.github.com",
+    }
+)
+
 MEDIA = {
     "image-text-to-image": ["edit", "editorial", "anime"],
     "text-to-image": ["photo", "editorial", "product", "anime"],
     "image-to-image": ["edit"],
     "text-to-video": ["t2v", "multishot"],
     "image-to-video": ["i2v", "multishot"],
+    "image-text-to-video": ["t2v", "i2v", "multishot", "video_edit"],
+    "video-to-video": ["video_edit", "upscale"],
+    "mask-generation": ["segment"],
 }
 EXPORT = {
     "image_gen": "text-to-image",
@@ -46,23 +94,44 @@ PUBLISHERS = {
     "stabilityai",
     "tencent",
     "ByteDance",
+    "ByteDance-Seed",
+    "Efficient-Large-Model",
+    "sand-ai",
+    "nvidia",
+    "FastVideo",
+    "Comfy-Org",
+    "kandinskylab",
+    "facebook",
+    "briaai",
+    "inclusionAI",
+    "StepFun",
 }
 
 RESEARCH = {
-    **{
-        task: pipeline
-        for pipeline, tasks in MEDIA.items()
-        for task in tasks
-        if task != "multishot"
-    },
+    "edit": "image-to-image",
+    "anime": "text-to-image",
+    "editorial": "text-to-image",
+    "photo": "text-to-image",
+    "product": "text-to-image",
+    "t2v": "text-to-video",
+    "i2v": "image-to-video",
+    "multishot": "image-to-video",
+    "video_edit": "video-to-video",
+    "upscale": "video-to-video",
+    "segment": "mask-generation",
+    "pose": "text-to-image",
     "llm": "text-generation",
+    "engineering": "text-generation",
+    "automation": "text-generation",
     "tts": "text-to-speech",
     "stt": "automatic-speech-recognition",
 }
 TASKS = {
     **MEDIA,
-    **{v: [k] for k, v in RESEARCH.items() if v not in MEDIA},
-    "image-text-to-text": ["llm"],
+    "text-generation": ["llm", "engineering", "automation"],
+    "image-text-to-text": ["llm", "automation"],
+    "text-to-speech": ["tts"],
+    "automatic-speech-recognition": ["stt"],
 }
 SPECIALISTS = {
     "text-to-image": (
@@ -70,22 +139,55 @@ SPECIALISTS = {
         "Tongyi-MAI",
         "OpenMOSS-Team",
         "black-forest-labs",
+        "HiDream-ai",
+        "MiniMaxAI",
+        "tencent",
+        "nvidia",
+        "briaai",
         "stabilityai",
         "meituan-longcat",
-        "MiniMaxAI",
         "ideogram-ai",
         "krea",
         "zai-org",
     ),
-    "image-to-image": ("Qwen", "black-forest-labs", "meituan-longcat"),
-    "text-to-video": ("Wan-AI", "Lightricks", "tencent"),
-    "image-to-video": ("Wan-AI", "Lightricks", "tencent"),
-    "text-generation": ("Qwen", "mistralai", "deepseek-ai", "openai", "google"),
+    "image-to-image": (
+        "Qwen",
+        "black-forest-labs",
+        "HiDream-ai",
+        "tencent",
+        "meituan-longcat",
+        "Comfy-Org",
+    ),
+    "text-to-video": (
+        "Wan-AI",
+        "Lightricks",
+        "tencent",
+        "Efficient-Large-Model",
+        "sand-ai",
+        "FastVideo",
+        "Comfy-Org",
+        "kandinskylab",
+    ),
+    "image-to-video": (
+        "Wan-AI",
+        "Lightricks",
+        "tencent",
+        "Efficient-Large-Model",
+        "sand-ai",
+        "FastVideo",
+        "Comfy-Org",
+        "kandinskylab",
+    ),
+    "image-text-to-video": ("MiniMaxAI", "Wan-AI", "Lightricks", "tencent"),
+    "video-to-video": ("ByteDance-Seed", "Comfy-Org", "Wan-AI", "Lightricks", "MiniMaxAI"),
+    "mask-generation": ("facebook", "Comfy-Org"),
+    "text-generation": ("Qwen", "mistralai", "deepseek-ai", "openai", "google", "zai-org"),
     "text-to-speech": ("Qwen", "ResembleAI", "hexgrad"),
-    "automatic-speech-recognition": ("openai", "Qwen", "nvidia"),
+    "automatic-speech-recognition": ("openai", "Qwen", "nvidia", "mistralai"),
 }
 PUBLISHER_IDS = PUBLISHERS.union(*SPECIALISTS.values())
 _PUBLISHER_IDS_CF = {p.casefold() for p in PUBLISHER_IDS}
+
 _QUANT_RE = re.compile(
     r"(?:^|[-_.])(nvfp4|fp8|fp4|int4|int8|gguf|awq|gptq|w4a4|w8a8|exl2|bnb)(?:$|[-_.])",
     re.IGNORECASE,
@@ -95,7 +197,7 @@ _DEV_VARIANT_RE = re.compile(
     re.IGNORECASE,
 )
 _UTILITY_RE = re.compile(
-    r"(?:^|[-_.])(decoder|vae|encoder|prompt[-_]?refine|controlnet|upscal\w*|imagesr|super[-_]?res\w*|face[-_]?swap|faceswap|rmbg|birefnet|layered|design[-_]?layer|inpaint\w*|outpaint\w*|embed\w*|rerank\w*)(?:$|[-_.])",
+    r"(?:^|[-_.])(decoder|vae|encoder|prompt[-_]?refine|controlnet|upscal\w*|imagesr|super[-_]?res\w*|face[-_]?swap|faceswap|rmbg|birefnet|layered|design[-_]?layer|inpaint\w*|outpaint\w*|embed\w*|rerank\w*|pe[-_]?(?:t2i|i2i)?)(?:$|[-_.])",
     re.IGNORECASE,
 )
 _LLM_TOY_OR_GUARD_RE = re.compile(
@@ -103,6 +205,49 @@ _LLM_TOY_OR_GUARD_RE = re.compile(
     re.IGNORECASE,
 )
 _BASE_ONLY_RE = re.compile(r"(?:^|[-_.])(base|pretrain)(?:$|[-_.])", re.IGNORECASE)
+_FAST_VARIANT_RE = re.compile(
+    r"(?:^|[-_./])(flash|lite|highspeed|mini|turbo|fast|schnell|lightning|distill(?:ed)?)(?:$|[-_./])",
+    re.IGNORECASE,
+)
+_EXCLUDED_LEGACY_RE = re.compile(
+    r"(?:^|[-_./])("
+    r"mistral[-_]?7b|llama[-_]?2|flux\.1[-_]?(?:dev|schnell)|"
+    r"stable[-_]?diffusion[-_]?(?:v?1\.5|v?2\.[01]|xl)|sd[-_]?(?:1\.5|2\.[01])|sdxl|"
+    r"(?:long)?animatediff|stable[-_]?video[-_]?diffusion|svd[-_]?(?:xt|img2vid)|"
+    r"ip[-_]?adapter|(?:flux\.1[-_]?)?redux(?:[-_]?dev)?|"
+    r"bagel(?:[-_][0-9a-z]+)?|omnigen[-_]?2|tortoise[-_]?tts"
+    r")(?:$|[-_./])",
+    re.IGNORECASE,
+)
+_ENGINEERING_RE = re.compile(
+    r"(?:^|[-_.])(coder|code|codestral|devstral|swe|starcoder|qwen.*coder)(?:$|[-_.])",
+    re.IGNORECASE,
+)
+_AUTOMATION_RE = re.compile(
+    r"(?:^|[-_.])(agent|tool|gui|computer[-_]?use|ui[-_]?tars|operator|function|instruct|vl)(?:$|[-_.])",
+    re.IGNORECASE,
+)
+_LICENSE_FILE_RE = re.compile(
+    r"^(?:license|licence|copying)(?:\.(?:md|txt|rst))?$",
+    re.IGNORECASE,
+)
+_HOSTED_UTILITY_RE = re.compile(
+    r"(?:^|[-_./])(remove[-_]?background|upscal\w*|panorama|video[-_]?edit|avatar|lipsync|layerize|vectorize|draft[-_]?to[-_]?video)(?:$|[-_./])",
+    re.IGNORECASE,
+)
+_HOSTED_MUSIC_RE = re.compile(
+    r"(?:^|[-_./])(lyria|music|suno|udio|riffusion|song|ace[-_]?step)(?:$|[-_./])",
+    re.IGNORECASE,
+)
+_HOSTED_ROUTER_RE = re.compile(
+    r"(?:^|[-_./])(router|auto|switch)(?:$|[-_./])",
+    re.IGNORECASE,
+)
+_HOSTED_ASR_RE = re.compile(
+    r"(?:^|[-_./])(whisper|transcribe|scribe|asr|stt|voxtral|speech[-_]?to[-_]?text)(?:$|[-_./])",
+    re.IGNORECASE,
+)
+
 PERMISSIVE_LICENSES = {
     "apache-2.0",
     "mit",
@@ -118,13 +263,15 @@ STANDARD_LICENSE_URLS = (
     "https://spdx.org/licenses/",
 )
 
-
 UPDATES = {
     "comfyui": "Comfy-Org/ComfyUI/releases",
     "diffusers": "huggingface/diffusers/releases",
     "workflows": "Comfy-Org/workflow_templates/commits",
     "community": "comfyanonymous/ComfyUI_examples/commits",
 }
+COMFY_WORKFLOW_TEMPLATES_URL = (
+    "https://raw.githubusercontent.com/Comfy-Org/workflow_templates/main/templates/index.json"
+)
 HOSTED_URLS = {
     "openrouter-images": "https://openrouter.ai/api/v1/images/models",
     "openrouter-videos": "https://openrouter.ai/api/v1/videos/models",
@@ -137,67 +284,135 @@ HOSTED_TASK_SOURCES = {
     "product": ("openrouter-images", "https://openrouter.ai/api/v1/images/models"),
     "t2v": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
     "i2v": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
+    "multishot": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
+    "video_edit": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
+    "upscale": ("openrouter-videos", "https://openrouter.ai/api/v1/videos/models"),
     "llm": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
+    "engineering": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
+    "automation": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
     "tts": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
     "stt": ("openrouter-models", "https://openrouter.ai/api/v1/models"),
 }
-TECHNIQUES_BY_TASK = {
+
+LMARENA_TASK_CONFIGS: dict[str, tuple[str, str | None]] = {
+    "edit": ("image_edit", None),
+    "anime": ("text_to_image", "cartoon"),
+    "photo": ("text_to_image", "photorealistic"),
+    "product": ("text_to_image", "commercial_design"),
+    "editorial": ("text_to_image", "text_rendering"),
+    "t2v": ("text_to_video", None),
+    "i2v": ("image_to_video", None),
+    "multishot": ("image_to_video", None),
+    "video_edit": ("video_edit", None),
+    "llm": ("text", None),
+    "engineering": ("text", None),
+    "automation": ("text", None),
+}
+
+FAL_TASK_URLS: dict[str, list[tuple[str, str]]] = {
     "edit": [
-        "Multi-reference identity conditioning (2-14 refs on hosted APIs or multi-ref local editors like Qwen-Image-Edit-2511 / FLUX.2)",
-        "Reference isolation and neutral-background preprocessing before editing (prevents warm/parchment tint bleed and layout coupling)",
-        "Structural conditioning (Canny/Depth/Pose ControlNet) when pure prompt editing stays silhouette-locked",
-        "Sweep full-step CFG vs distilled 4-8 step Lightning/Turbo LoRAs and verify pose change with silhouette IoU plus border checks",
-    ],
-    "anime": [
-        "Style-locked turnaround and expression sheets on flat neutral grounds with programmatic panel/gutter checks",
-        "Keep private/unreleased IP strictly on local open-source weights; benchmark closed-source frontier models only on non-private assets",
-        "Multi-reference character lock and explicit diversity matrix before batch generation",
-    ],
-    "editorial": [
-        "Two-stage workflow: high-aesthetic Stage-1 generator (open or closed) into a deterministic Stage-2 archival print/dither/palette engine",
-        "Native vector/SVG generation (Recraft Vector, Unlimited-SVG) for clean diagrams and icons",
-        "Multi-seed 4-up contact sheets plus automated ink/palette/sharpness QA before visual sign-off",
+        ("fal-ideogram", "https://fal.ai/api/models?limit=15&keywords=ideogram"),
+        ("fal-flux", "https://fal.ai/api/models?limit=15&keywords=flux-3.1"),
     ],
     "photo": [
-        "Prompt upsampling plus native high-resolution (2K/4K) or two-stage latent/pixel upscaling (SeedVR2 / FLUX Upscale)",
-        "Matched-seed open-vs-closed quality comparisons before adopting a new model family",
+        ("fal-ideogram", "https://fal.ai/api/models?limit=15&keywords=ideogram"),
+    ],
+    "editorial": [
+        ("fal-ideogram", "https://fal.ai/api/models?limit=15&keywords=ideogram"),
+        ("fal-recraft", "https://fal.ai/api/models?limit=15&keywords=recraft"),
     ],
     "product": [
-        "Multi-reference product preservation with native transparent-background output or SAM3 segmentation",
-        "Controlled lighting/color verification against brand hex pins before batch scaling",
+        ("fal-ideogram", "https://fal.ai/api/models?limit=15&keywords=ideogram"),
     ],
     "t2v": [
-        "Camera-control conditioning / LoRAs (dolly, jib, pan) vs native synchronized audio-video generation",
-        "Compare distilled 4-8 step workflows against full-step MoE/offloaded runs and measure peak VRAM locally",
-        "Check both local open-weight (Wan 2.2, LTX-2.5) and hosted frontier APIs (Seedance 2.6, Veo 3.1, FLUX 3.1 Video, Runway) when privacy and budget allow",
+        ("fal-kling", "https://fal.ai/api/models?limit=15&keywords=kling"),
+        ("fal-pixverse", "https://fal.ai/api/models?limit=15&keywords=pixverse"),
     ],
     "i2v": [
-        "First-frame and last-frame keyframe interpolation for shot continuity",
-        "Single-start-frame reference collage + trim for multi-character action scenes",
-        "Motion-quality and temporal-stability checks across matched seeds before scaling",
+        ("fal-kling", "https://fal.ai/api/models?limit=15&keywords=kling"),
+        ("fal-pixverse", "https://fal.ai/api/models?limit=15&keywords=pixverse"),
+    ],
+    "multishot": [
+        ("fal-kling", "https://fal.ai/api/models?limit=15&keywords=kling"),
+        ("fal-pixverse", "https://fal.ai/api/models?limit=15&keywords=pixverse"),
+    ],
+    "tts": [
+        ("fal-elevenlabs", "https://fal.ai/api/models?limit=15&keywords=elevenlabs"),
+    ],
+    "stt": [
+        ("fal-elevenlabs", "https://fal.ai/api/models?limit=15&keywords=elevenlabs"),
+    ],
+}
+
+# Fallback short list if data/techniques.json is unavailable.
+TECHNIQUES_BY_TASK: dict[str, list[str]] = {
+    "edit": [
+        "Reference isolation and neutral-background preprocessing before editing",
+        "Structural conditioning (Canny/Depth/Pose ControlNet) when silhouette IoU > 0.92",
+        "Sweep full-step CFG vs distilled 4-8 step Lightning/Turbo LoRAs",
+    ],
+    "anime": [
+        "Style-locked turnaround and expression sheets on flat neutral grounds",
+        "Keep private/unreleased IP 100% local open-source on solapsvs RTX 5090",
+    ],
+    "editorial": [
+        "Two-stage workflow: high-aesthetic Stage-1 generator into deterministic Stage-2 archival print/upscale engine",
+    ],
+    "photo": [
+        "Native high-resolution or two-stage SeedVR2 neural upscaling on matched seeds",
+    ],
+    "product": [
+        "Multi-reference product preservation with native transparent-background or SAM3.1 mask isolation",
+    ],
+    "t2v": [
+        "Combine SageAttention + TeaCache on Blackwell sm_120 with NAG/FETA/SLG guidance checks",
+        "Compare native A/V sync (LTX-2.5, MiniMax H3, Seedance 2.6, Veo 3.1) against silent video + foley",
+    ],
+    "i2v": [
+        "First-frame and last-frame keyframe interpolation (MiniMax H3 fl2va, Seedance 2.6, Kling 4.5, Veo 3.1)",
+    ],
+    "multishot": [
+        "First-frame + last-frame shot continuity chaining with matched seeds and camera-control LoRAs",
+    ],
+    "video_edit": [
+        "Structural IC-LoRA / reference-to-video conditioning (MiniMax H3, LTX-2.5 IC-LoRAs)",
+    ],
+    "upscale": [
+        "Stage-2 neural super-resolution via SeedVR2-7B INT8 (stills) or RelayVSR x2/x4 / FLUX Video Upscale V2 (video)",
+    ],
+    "segment": [
+        "Zero-shot mask isolation via SAM3.1 multiplex before edit or compositing pipelines",
+    ],
+    "pose": [
+        "Wholebody skeleton extraction via SDPose before ControlNet / character animation",
     ],
     "llm": [
         "Verify installed SDK/library versions with context7 + official docs before writing integration code",
-        "Separate cheap/fast routing models from frontier reasoning models with explicit spend caps",
+    ],
+    "engineering": [
+        "Pair coding models with deterministic tests, type checks, and linters rather than prose confidence",
+    ],
+    "automation": [
+        "Enforce explicit tool schemas, dry-run validation, and spend/action gates on agentic workflows",
     ],
     "tts": [
-        "Voice-design / zero-shot voice cloning checks with pronunciation and pacing QA on domain terms",
+        "Voice-design / zero-shot voice cloning checks with pronunciation QA on domain terms",
     ],
     "stt": [
-        "Benchmark word error rate on domain jargon and accented speech before replacing the incumbent transcriber",
+        "Benchmark word error rate on domain jargon and accented speech before replacing the incumbent",
     ],
 }
+
 COVERAGE_NOTE = (
-    "Open-source candidates come from live Hugging Face public APIs; closed-source/hosted "
-    "candidates come from OpenRouter's live public catalogs (covering Google, OpenAI, BFL, "
-    "ByteDance, Runway, MiniMax, Meta, Recraft, Sourceful, Alibaba, xAI, Krea, Microsoft). "
-    "Check official vendor docs separately for direct-only ecosystems not listed on OpenRouter "
-    "(e.g. Midjourney, Kling direct, ElevenLabs, Adobe Firefly)."
+    "Open-source candidates come from live Hugging Face public APIs enriched with live LMArena "
+    "Elo rankings (lmarena-ai/leaderboard-dataset), live ComfyUI official workflow templates "
+    "(Comfy-Org/workflow_templates), and dated Artificial Analysis / RTX 5090 snapshot metadata. "
+    "Closed-source/hosted candidates combine OpenRouter public image/video/model catalogs (with "
+    "pricing joins) and fal.ai's public catalog (covering Kling 4.5, PixVerse V7, Ideogram 4.6, "
+    "ElevenLabs v4). Direct-only ecosystems (Midjourney v7, Reve 2.1, Adobe Firefly) appear in "
+    "direct_only_candidates from the staleness-gated snapshot."
 )
-_HOSTED_UTILITY_RE = re.compile(
-    r"(?:^|[-_./])(remove[-_]?background|upscal\w*|panorama|video[-_]?edit|avatar)(?:$|[-_./])",
-    re.IGNORECASE,
-)
+
 URLS = {
     k: f"https://huggingface.co/api/models?pipeline_tag={k}&sort=trendingScore&direction=-1&limit=25&full=true&cardData=true"
     for k in MEDIA
@@ -206,7 +421,6 @@ URLS.update(
     {k: "https://api.github.com/repos/" + v + "?per_page=5" for k, v in UPDATES.items()}
 )
 URLS.update(HOSTED_URLS)
-
 URLS.update(
     {
         publisher: f"https://huggingface.co/api/models?author={publisher}&sort=createdAt&direction=-1&limit=30&full=true&cardData=true"
@@ -215,86 +429,254 @@ URLS.update(
 )
 
 
-class _IPv4HTTPSConnection(http.client.HTTPSConnection):
-    """Prefer IPv4 and fail over quickly across DNS A/AAAA addresses if one stalls."""
-
-    def connect(self):
-        last_err = None
-        read_timeout = self.timeout if isinstance(self.timeout, (int, float)) else 18.0
-        connect_timeout = min(float(read_timeout), 2.5)
-        for af in (socket.AF_INET, socket.AF_INET6):
-            try:
-                infos = socket.getaddrinfo(self.host, self.port, af, socket.SOCK_STREAM)
-            except OSError as exc:
-                last_err = exc
-                continue
-            for family, socktype, proto, _, sockaddr in infos:
-                sock = None
-                try:
-                    sock = socket.socket(family, socktype, proto)
-                    sock.settimeout(connect_timeout)
-                    sock.connect(sockaddr)
-                    wrapped = self._context.wrap_socket(
-                        sock, server_hostname=self.host
-                    )
-                    wrapped.settimeout(read_timeout)
-                    self.sock = wrapped
-                    return
-                except OSError as exc:
-                    last_err = exc
-                    if sock is not None:
-                        sock.close()
-        if last_err is not None:
-            raise last_err
-        raise OSError(f"unable to resolve {self.host}")
+def _find_data_file(filename: str) -> Path | None:
+    """Locate structured JSON registries in either sota-tracker-claw/data or skill/references."""
+    for subdir in ("data", "references"):
+        cand = ROOT / subdir / filename
+        if cand.is_file():
+            return cand
+    return None
 
 
-_SSL_CONTEXT = ssl.create_default_context()
+def _load_json_data(filename: str) -> dict[str, Any]:
+    path = _find_data_file(filename)
+    if path is None:
+        return {}
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        return loaded if isinstance(loaded, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
-class _IPv4HTTPSHandler(urllib.request.HTTPSHandler):
-    def https_open(self, req):
-        return self.do_open(_IPv4HTTPSConnection, req, context=_SSL_CONTEXT)
+_ALIASES_CACHE: dict[str, Any] | None = None
+_BENCHMARKS_CACHE: dict[str, Any] | None = None
+_TECHNIQUES_CACHE: dict[str, Any] | None = None
 
 
-def _open_url(req, timeout=18):
+def load_aliases() -> dict[str, Any]:
+    global _ALIASES_CACHE
+    if _ALIASES_CACHE is None:
+        _ALIASES_CACHE = _load_json_data("model-aliases.json")
+    return _ALIASES_CACHE
+
+
+def load_benchmarks_snapshot() -> dict[str, Any]:
+    global _BENCHMARKS_CACHE
+    if _BENCHMARKS_CACHE is None:
+        _BENCHMARKS_CACHE = _load_json_data("benchmarks-snapshot.json")
+    return _BENCHMARKS_CACHE
+
+
+def load_techniques_registry() -> dict[str, Any]:
+    global _TECHNIQUES_CACHE
+    if _TECHNIQUES_CACHE is None:
+        _TECHNIQUES_CACHE = _load_json_data("techniques.json")
+    return _TECHNIQUES_CACHE
+
+
+def _norm_key(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", "", str(text or "").casefold())
+
+
+def _compiled_exclusions() -> list[tuple[str, re.Pattern[str], str]]:
+    out: list[tuple[str, re.Pattern[str], str]] = [
+        ("legacy-policy", _EXCLUDED_LEGACY_RE, "Excluded legacy model family")
+    ]
+    aliases = load_aliases()
+    for entry in aliases.get("exclusions") or []:
+        if not isinstance(entry, dict) or not entry.get("pattern"):
+            continue
+        try:
+            out.append(
+                (
+                    str(entry.get("id") or "exclusion"),
+                    re.compile(str(entry["pattern"]), re.IGNORECASE),
+                    str(entry.get("reason") or "Excluded by policy"),
+                )
+            )
+        except re.error:
+            continue
+    return out
+
+
+def is_excluded_model(ident: str, name: str = "") -> tuple[bool, str | None]:
+    """Hard policy exclusion gate (matches SKILL.md exclusions + model-aliases.json)."""
+    haystacks = [str(ident or ""), str(name or "")]
+    for _eid, pat, reason in _compiled_exclusions():
+        for text in haystacks:
+            if text and pat.search(text):
+                return True, reason
+    return False, None
+
+
+def _alias_index() -> dict[str, dict[str, Any]]:
+    """Build normalized lookup map from any known ID/name -> alias record."""
+    idx: dict[str, dict[str, Any]] = {}
+    for entry in load_aliases().get("models") or []:
+        if not isinstance(entry, dict):
+            continue
+        keys: list[str] = []
+        if entry.get("canonical_id"):
+            keys.append(str(entry["canonical_id"]))
+        for field in ("hf_ids", "lmarena_names", "aa_names", "openrouter_ids", "fal_ids"):
+            for val in entry.get(field) or []:
+                if isinstance(val, str) and val:
+                    keys.append(val)
+        for k in keys:
+            idx[k.casefold()] = entry
+            idx[_norm_key(k)] = entry
+    return idx
+
+
+def resolve_alias(ident: str, name: str = "") -> dict[str, Any] | None:
+    idx = _alias_index()
+    for candidate in (ident, name, ident.split("/", 1)[-1] if "/" in ident else ""):
+        if not candidate:
+            continue
+        hit = idx.get(candidate.casefold()) or idx.get(_norm_key(candidate))
+        if hit is not None:
+            return hit
+    return None
+
+
+def snapshot_staleness_status(snapshot: dict[str, Any]) -> dict[str, Any]:
+    verified_at = snapshot.get("verified_at")
+    max_age = int(snapshot.get("max_age_days") or 14)
+    if not verified_at:
+        return {"verified_at": None, "age_days": None, "max_age_days": max_age, "stale": True}
+    try:
+        dt = datetime.fromisoformat(str(verified_at).replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        age_days = max(0, (datetime.now(timezone.utc) - dt).days)
+        return {
+            "verified_at": str(verified_at),
+            "age_days": age_days,
+            "max_age_days": max_age,
+            "stale": age_days > max_age,
+        }
+    except ValueError:
+        return {"verified_at": str(verified_at), "age_days": None, "max_age_days": max_age, "stale": True}
+
+
+def load_solapsvs_inventory(inventory_path: Path | None = None) -> tuple[set[str], dict[str, Any]]:
+    """Load optional read-only solapsvs-media-probe JSON inventory if available."""
+    candidates: list[Path] = []
+    if inventory_path is not None:
+        candidates.append(inventory_path)
+    else:
+        default_cache = Path.home() / ".cache/mmfx/solapsvs-inventory.json"
+        if default_cache.is_file():
+            candidates.append(default_cache)
+    tokens: set[str] = set()
+    for path in candidates:
+        if not path.is_file():
+            continue
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return set(), {"loaded": False, "source": str(path), "reason": "unreadable"}
+        if not isinstance(raw, dict):
+            continue
+        # Extract model filenames/ids from any inventory schema (solapsvs-media-probe or list)
+        def _collect(obj: Any) -> None:
+            if isinstance(obj, str):
+                tokens.add(obj.casefold())
+            elif isinstance(obj, list):
+                for item in obj:
+                    _collect(item)
+            elif isinstance(obj, dict):
+                for k in ("id", "name", "filename", "path", "canonical_id", "models", "artifacts", "checkpoints", "diffusion_models", "unet"):
+                    if k in obj:
+                        _collect(obj[k])
+
+        _collect(raw)
+        return tokens, {"loaded": True, "source": str(path), "artifact_tokens": len(tokens)}
+    return set(), {"loaded": False, "source": None, "artifact_tokens": 0}
+
+
+def is_installed_on_solapsvs(
+    ident: str, alias: dict[str, Any] | None, inv_tokens: set[str]
+) -> bool:
+    if not inv_tokens:
+        return False
+    patterns: list[str] = []
+    if alias:
+        patterns.extend(str(p).casefold() for p in (alias.get("solapsvs_patterns") or []))
+    repo_slug = ident.split("/", 1)[-1].casefold()
+    if repo_slug:
+        patterns.append(repo_slug)
+        patterns.append(repo_slug.replace("-", "_"))
+    for pat in patterns:
+        if not pat or len(pat) < 4:
+            continue
+        if any(pat in tok for tok in inv_tokens):
+            return True
+    return False
+
+
+def _open_url(req: Request, timeout: float = DEFAULT_READ_TIMEOUT) -> Any:
+    """Backwards-compatible helper respecting monkeypatched media.urlopen."""
     if urlopen is not urllib.request.urlopen:
         return urlopen(req, timeout=timeout)
-    return urllib.request.build_opener(_IPv4HTTPSHandler()).open(req, timeout=timeout)
+    from scripts._http_transport import build_safe_opener
+
+    return build_safe_opener(allowed_hosts=ALLOWED_HOSTS).open(req, timeout=timeout)
 
 
-def fetch(k, urls=URLS, errors=None):
-    attempts = 2 if urlopen is urllib.request.urlopen else 1
+def fetch(k: str, urls: dict[str, str] = URLS, errors: dict[str, str] | None = None) -> list[Any]:
+    url = urls[k]
+    github_token: str | None = None
+    if url.startswith("https://api.github.com/"):
+        github_token, _ = get_github_token(use_gh_cli=False)
     reason = "network error"
-    for attempt in range(attempts):
-        try:
-            with _open_url(
-                Request(urls[k], headers={"User-Agent": "media-discovery/1"}),
-                timeout=18,
-            ) as r:
-                payload = json.loads(r.read(12000000))
-            items = payload.get("data") if isinstance(payload, dict) else payload
-            if isinstance(items, list) and items:
-                return items
-            reason = "no matches" if items == [] else "invalid payload"
-            break
-        except HTTPError as exc:
-            reason = f"HTTP {exc.code}"
-            break
-        except OSError:
-            reason = "network error"
-            if attempt + 1 < attempts:
-                continue
-        except ValueError:
-            reason = "invalid payload"
-            break
+    try:
+        _, _, _, raw = http_get(
+            url,
+            accept="application/json",
+            user_agent="media-discovery/2 (read-only metadata)",
+            max_bytes=MAX_JSON_BYTES,
+            timeout=DEFAULT_READ_TIMEOUT,
+            connect_timeout=DEFAULT_CONNECT_TIMEOUT,
+            tls_handshake_timeout=DEFAULT_TLS_HANDSHAKE_TIMEOUT,
+            max_retries=DEFAULT_MAX_RETRIES,
+            allowed_hosts=ALLOWED_HOSTS,
+            github_token=github_token,
+            urlopen_fn=urlopen if urlopen is not urllib.request.urlopen else None,
+        )
+        payload = json.loads(raw.decode("utf-8"))
+        if isinstance(payload, dict):
+            if isinstance(payload.get("data"), list):
+                items = payload["data"]
+            elif isinstance(payload.get("rows"), list):
+                items = [
+                    r.get("row", r) if isinstance(r, dict) else r
+                    for r in payload["rows"]
+                ]
+            elif isinstance(payload.get("items"), list):
+                items = payload["items"]
+            else:
+                items = None
+        else:
+            items = payload
+        if isinstance(items, list) and items:
+            return items
+        reason = "no matches" if items == [] else "invalid payload"
+    except HTTPError as exc:
+        reason = f"HTTP {exc.code}"
+    except OSError:
+        reason = "network error"
+    except ValueError as exc:
+        msg = redact_secrets(str(exc), github_token)
+        reason = "response too large" if "byte cap" in msg else "invalid payload"
     if errors is not None:
         errors[k] = reason
     return []
 
 
-def _load_cache(path):
-    warnings = []
+def _load_cache(path: Path) -> tuple[dict[str, Any], list[str]]:
+    warnings: list[str] = []
     if not path.exists() or not path.is_file():
         return {}, warnings
     try:
@@ -319,7 +701,7 @@ def _load_cache(path):
     return data, warnings
 
 
-def _atomic_write_json(path, payload):
+def _atomic_write_json(path: Path, payload: dict[str, Any]) -> None:
     if path == Path(os.devnull):
         return
     text = json.dumps(payload, indent=2)
@@ -335,7 +717,7 @@ def _atomic_write_json(path, payload):
             Path(tmp.name).unlink(missing_ok=True)
 
 
-def is_gated(value):
+def is_gated(value: Any) -> bool:
     if isinstance(value, bool):
         return value
     if isinstance(value, str):
@@ -343,7 +725,7 @@ def is_gated(value):
     return bool(value)
 
 
-def normalize_licenses(value):
+def normalize_licenses(value: Any) -> set[str]:
     terms = value if isinstance(value, list) else [value]
     return {
         str(t).strip().casefold()
@@ -352,7 +734,7 @@ def normalize_licenses(value):
     }
 
 
-def restriction_signal(terms):
+def restriction_signal(terms: set[str]) -> bool:
     return "other" in terms or any(
         token in term
         for term in terms
@@ -370,19 +752,19 @@ def restriction_signal(terms):
     )
 
 
-def _list_tags(item):
+def _list_tags(item: dict[str, Any]) -> list[str]:
     raw = item.get("tags")
     if not isinstance(raw, list):
         return []
     return [t for t in raw if isinstance(t, str)]
 
 
-def downloads(value):
+def downloads(value: Any) -> int:
     # Public statistics are optional and do not prove model quality.
     return value if type(value) is int and value > 0 else 0
 
 
-def base_models_for(item, card, tags):
+def base_models_for(item: dict[str, Any], card: dict[str, Any], tags: list[str]) -> list[str]:
     raw = card.get("base_model")
     found = (
         list(raw) if isinstance(raw, list) else ([raw] if isinstance(raw, str) else [])
@@ -393,7 +775,7 @@ def base_models_for(item, card, tags):
     return [b.strip() for b in found if isinstance(b, str) and b.strip()]
 
 
-def is_quantized_repo(ident, card, tags, lib):
+def is_quantized_repo(ident: str, card: dict[str, Any], tags: list[str], lib: str) -> bool:
     repo_name = ident.split("/", 1)[-1]
     relation = str(card.get("base_model_relation") or "").strip().casefold()
     lower_tags = {t.casefold() for t in tags}
@@ -406,9 +788,10 @@ def is_quantized_repo(ident, card, tags, lib):
     )
 
 
-def tasks_for(item, pipeline):
+def tasks_for(item: dict[str, Any], pipeline: str) -> list[str]:
     tasks = set(TASKS.get(pipeline, ()))
     lower_tags = {t.casefold() for t in _list_tags(item)}
+    repo_name = str(item.get("id") or "").split("/", 1)[-1].casefold()
     if pipeline in {
         "text-to-image",
         "image-text-to-image",
@@ -416,15 +799,26 @@ def tasks_for(item, pipeline):
         "any-to-any",
     } and ("image-editing" in lower_tags or "image-to-image" in lower_tags):
         tasks.add("edit")
-    if pipeline in {"text-to-video", "image-to-video"}:
-        if "image-to-video" in lower_tags:
+    if pipeline in {"text-to-video", "image-to-video", "image-text-to-video"}:
+        if "image-to-video" in lower_tags or "ti2v" in repo_name or "i2v" in repo_name:
             tasks.update({"i2v", "multishot"})
-        if "text-to-video" in lower_tags:
+        if "text-to-video" in lower_tags or "ti2v" in repo_name or "t2v" in repo_name:
             tasks.update({"t2v", "multishot"})
+        if "video-to-video" in lower_tags:
+            tasks.add("video_edit")
+    if pipeline == "video-to-video":
+        if any(k in repo_name for k in ("vsr", "seedvr", "upscal", "super-res")):
+            tasks.add("upscale")
+        if "animate" in repo_name:
+            tasks.update({"i2v", "video_edit"})
+    if "sdpose" in repo_name or "pose" in lower_tags:
+        tasks.add("pose")
+    if "sam3" in repo_name or "mask-generation" in lower_tags:
+        tasks.add("segment")
     return sorted(tasks)
 
 
-def task_fit_score(item, row, task):
+def task_fit_score(item: dict[str, Any], row: dict[str, Any], task: str) -> tuple[bool, int]:
     """Return (is_mismatch, fit_score) separating hard mismatches from soft variant preferences."""
     repo_name = row["id"].split("/", 1)[-1].casefold()
     tags = _list_tags(item)
@@ -432,14 +826,16 @@ def task_fit_score(item, row, task):
     card = item.get("cardData") if isinstance(item.get("cardData"), dict) else {}
     lib = str(item.get("library_name") or "").strip().casefold()
     pt = str(item.get("pipeline_tag") or "").strip().casefold()
-    mismatch = bool(_UTILITY_RE.search(repo_name))
-    score = 0
+    is_utility_task = task in {"upscale", "segment", "pose"}
+    excluded, _ = is_excluded_model(row["id"])
+    mismatch = excluded or (bool(_UTILITY_RE.search(repo_name)) and not is_utility_task)
+    score = -5 if excluded else 0
     if is_quantized_repo(row["id"], card, tags, lib):
         score -= 2
         if row["evidence"] != "publisher":
             mismatch = True
     if _DEV_VARIANT_RE.search(repo_name):
-        score -= 1
+        score -= 2
     if task == "edit":
         if (
             pt == "image-to-image"
@@ -449,15 +845,25 @@ def task_fit_score(item, row, task):
             score += 2
         elif pt == "image-text-to-image":
             score += 1
+        if _BASE_ONLY_RE.search(repo_name):
+            score -= 2
+        if any(k in repo_name for k in ("turbo", "lightning", "schnell")):
+            score -= 1
     elif task == "anime":
         if any(k in repo_name for k in ("anime", "manga", "illustrat")) or bool(
             lower_tags & {"anime", "manga", "illustration"}
         ):
             score += 2
         elif "photorealistic" in lower_tags or "photo" in repo_name:
-            score -= 1
+            score -= 2
     elif task in {"photo", "product"}:
         if "photorealistic" in lower_tags or "photo" in repo_name:
+            score += 1
+        if task == "product" and (
+            pt == "image-text-to-image"
+            or "image-editing" in lower_tags
+            or any(k in repo_name for k in ("edit", "kontext", "product"))
+        ):
             score += 1
         if any(k in repo_name for k in ("anime", "manga")) or bool(
             lower_tags & {"anime", "manga"}
@@ -470,7 +876,38 @@ def task_fit_score(item, row, task):
         ):
             score += 1
         if any(k in repo_name for k in ("turbo", "lightning", "schnell")):
-            score -= 1
+            score -= 2
+    elif task in {"t2v", "i2v", "multishot"}:
+        if pt == "image-text-to-video" or "ti2v" in repo_name:
+            score += 2
+        elif task == "i2v" and (pt == "image-to-video" or "i2v" in repo_name):
+            score += 1
+        elif task == "t2v" and (pt == "text-to-video" or "t2v" in repo_name):
+            score += 1
+        if task == "multishot" and any(
+            k in repo_name for k in ("i2v", "multishot", "multi-shot", "omni", "h3", "ltx-2.5")
+        ):
+            score += 1
+        if any(k in lower_tags for k in ("text-to-audio-video", "image-to-audio-video")):
+            score += 1
+    elif task == "upscale":
+        if any(k in repo_name for k in ("seedvr", "relayvsr", "upscal", "vsr", "super-res")):
+            score += 3
+        else:
+            mismatch = True
+            score -= 2
+    elif task == "segment":
+        if pt == "mask-generation" or "sam3" in repo_name or "segment" in repo_name:
+            score += 3
+        else:
+            mismatch = True
+            score -= 2
+    elif task == "pose":
+        if "sdpose" in repo_name or "pose" in repo_name:
+            score += 3
+        else:
+            mismatch = True
+            score -= 2
     elif task == "llm":
         is_base_only = bool(_BASE_ONLY_RE.search(repo_name)) and not any(
             k in repo_name for k in ("instruct", "chat", "coder")
@@ -478,6 +915,28 @@ def task_fit_score(item, row, task):
         if _LLM_TOY_OR_GUARD_RE.search(repo_name) or is_base_only:
             mismatch = True
             score -= 3
+        else:
+            score += 1
+    elif task == "engineering":
+        is_base_only = bool(_BASE_ONLY_RE.search(repo_name)) and not any(
+            k in repo_name for k in ("instruct", "chat", "coder")
+        )
+        if _LLM_TOY_OR_GUARD_RE.search(repo_name) or is_base_only:
+            mismatch = True
+            score -= 3
+        elif _ENGINEERING_RE.search(repo_name):
+            score += 3
+        else:
+            score += 1
+    elif task == "automation":
+        is_base_only = bool(_BASE_ONLY_RE.search(repo_name)) and not any(
+            k in repo_name for k in ("instruct", "chat", "agent", "vl")
+        )
+        if _LLM_TOY_OR_GUARD_RE.search(repo_name) or is_base_only:
+            mismatch = True
+            score -= 3
+        elif _AUTOMATION_RE.search(repo_name) or pt == "image-text-to-text":
+            score += 2
         else:
             score += 1
     elif task == "tts":
@@ -491,7 +950,7 @@ def task_fit_score(item, row, task):
     return (mismatch, score)
 
 
-def release_month(timestamp):
+def release_month(timestamp: Any) -> tuple[int, int]:
     text = str(timestamp or "")
     if len(text) >= 7:
         try:
@@ -501,7 +960,21 @@ def release_month(timestamp):
     return (0, 0)
 
 
-def classify(item, pipeline):
+def _age_days(timestamp: Any) -> float:
+    text = str(timestamp or "")
+    if not text:
+        return 365.0
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        delta = (datetime.now(timezone.utc) - dt).total_seconds() / 86400.0
+        return max(0.0, delta)
+    except ValueError:
+        return 365.0
+
+
+def classify(item: dict[str, Any], pipeline: str) -> dict[str, Any]:
     card = item.get("cardData") if isinstance(item.get("cardData"), dict) else {}
     tags = _list_tags(item)
     tag_licenses = [
@@ -509,7 +982,7 @@ def classify(item, pipeline):
     ]
     raw_license = card.get("license")
     if raw_license is None or raw_license == "" or raw_license == []:
-        license = (
+        license_val: Any = (
             tag_licenses[0]
             if len(tag_licenses) == 1
             else tag_licenses
@@ -517,9 +990,10 @@ def classify(item, pipeline):
             else "unknown"
         )
     else:
-        license = raw_license
+        license_val = raw_license
     ident = item["id"]
     org = ident.split("/")[0]
+    repo_name = ident.split("/", 1)[-1].casefold()
     lib = str(item.get("library_name") or "").strip().casefold()
     base_models = base_models_for(item, card, tags)
     cross_org_base = any(
@@ -542,8 +1016,9 @@ def classify(item, pipeline):
     display_id = re.sub(r"\s+", "-", re.sub(r"\blicense\b", "", license_name)).strip(
         "-"
     )
+    # Require a single unambiguous permissive license; conflicting permissive IDs stay unknown.
     known = (
-        bool(normalized)
+        len(normalized) == 1
         and normalized <= PERMISSIVE_LICENSES
         and (not license_name or display_id in normalized)
         and (
@@ -560,6 +1035,9 @@ def classify(item, pipeline):
     files = {
         f.get("rfilename") for f in siblings if isinstance(f.get("rfilename"), str)
     }
+    license_file_listed = any(
+        _LICENSE_FILE_RE.match(Path(f).name) for f in files if "/" not in f
+    )
     weight_files = [f for f in files if f.endswith((".safetensors", ".gguf"))]
     weights = bool(weight_files)
     relation = str(card.get("base_model_relation") or "").strip().casefold()
@@ -567,6 +1045,7 @@ def classify(item, pipeline):
         "adapter_config.json" in files
         or lib == "peft"
         or relation == "adapter"
+        or bool(re.search(r"(?:^|[-_])(?:ic[-_]?lora|lora)(?:$|[-_])", repo_name))
         or (
             bool(weight_files)
             and "model_index.json" not in files
@@ -576,31 +1055,71 @@ def classify(item, pipeline):
             )
         )
     )
-    # Require evidence of a packaged pipeline. A decoder or adapter can carry the
-    # same task tag as a full model. Single-file weights require separate review.
+    card_listed = "README.md" in files
+    alias = resolve_alias(ident)
+    is_utility_name = bool(_UTILITY_RE.search(repo_name))
+    # Accept packaged pipelines: model_index.json, official config.json repos (incl.
+    # flux-3-image-klein / HunyuanImage-3.0-Instruct), and official single-file ComfyUI
+    # distributions (LTX-2.5, LTX-2.3, FastH3, Bernini-R, Mage-Flow, SeedVR2, RelayVSR).
     if pipeline in MEDIA and pipeline != "image-text-to-image":
-        has_manifest = "model_index.json" in files or (
-            "config.json" in files
-            and lib not in {"", "unknown", "diffusers", "peft", "model optimizer"}
+        has_manifest = (
+            "model_index.json" in files
+            or (
+                "config.json" in files
+                and lib not in {"peft", "model optimizer"}
+                and (
+                    lib not in {"", "unknown", "diffusers"}
+                    or (official and weights and card_listed and not is_utility_name)
+                )
+            )
+            or (
+                official
+                and weights
+                and card_listed
+                and not is_utility_name
+                and (
+                    lib == "diffusion-single-file"
+                    or (alias is not None and ident.casefold() in {h.casefold() for h in (alias.get("hf_ids") or [])})
+                )
+            )
         )
     else:
         has_manifest = "config.json" in files or "model_index.json" in files
+
+    license_class = (
+        "restricted"
+        if gated or restricted
+        else "open-weight"
+        if known and weights
+        else "unknown"
+    )
+    if license_class == "restricted":
+        rights_review = "restricted — manual legal/commercial review required"
+    elif license_class == "open-weight":
+        rights_review = (
+            "permissive weight metadata listed — verify LICENSE file & commercial rights"
+            if license_file_listed
+            else "permissive weight metadata listed — no standalone LICENSE file at this revision; review required"
+        )
+    else:
+        rights_review = "unknown — missing, conflicting, or unreviewed license terms"
+
     return dict(
         manifest_listed=has_manifest and not is_adapter,
-        card_listed="README.md" in files,
+        card_listed=card_listed,
+        license_file_listed=license_file_listed,
         id=ident,
         tasks=tasks_for(item, pipeline),
         released=item.get("createdAt"),
         last_modified=item.get("lastModified"),
         date_basis="repository creation",
-        license=license,
+        license=license_val,
         license_name=license_name,
         gated=gated,
-        license_class="restricted"
-        if gated or restricted
-        else "open-weight"
-        if known and weights
-        else "unknown",
+        license_class=license_class,
+        code_license="unverified (inspect upstream code repo)",
+        weights_access="gated" if gated else ("downloadable" if weights else "unlisted"),
+        rights_review=rights_review,
         commercial="review required",
         resources=card.get("hardware", "unknown"),
         compatibility=item.get("library_name", "unknown"),
@@ -612,25 +1131,40 @@ def classify(item, pipeline):
     )
 
 
-def pipeline_for(item):
+def pipeline_for(item: dict[str, Any]) -> str | None:
     pt = item.get("pipeline_tag")
     tags = [t.casefold() for t in _list_tags(item)]
+    repo_name = str(item.get("id") or "").split("/", 1)[-1].casefold()
     if not isinstance(pt, (str, type(None))):
         return None
     if pt in TASKS:
         return pt
     if pt == "any-to-any" and ("image-editing" in tags or "image-to-image" in tags):
         return "image-to-image"
+    if pt == "unconditional-image-generation" and "relayvsr" in repo_name:
+        return "video-to-video"
     if pt:
         return pt
-    return next(
-        (tag for tag in MEDIA if tag in tags),
-        "image-to-image" if "image-editing" in tags else None,
-    )
+    inferred = next((tag for tag in MEDIA if tag in tags), None)
+    if inferred:
+        return inferred
+    if "image-editing" in tags:
+        return "image-to-image"
+    if any(k in repo_name for k in ("fasth3", "wan2.2-animate", "bernini")):
+        return "image-to-video"
+    if "mage-flow" in repo_name:
+        return "image-to-image"
+    if "seedvr" in repo_name or "relayvsr" in repo_name:
+        return "video-to-video"
+    if "sam3" in repo_name:
+        return "mask-generation"
+    if "sdpose" in repo_name:
+        return "text-to-image"
+    return None
 
 
-def _hosted_modality_names(raw):
-    names = []
+def _hosted_modality_names(raw: Any) -> list[str]:
+    names: list[str] = []
     if isinstance(raw, list):
         for entry in raw:
             if isinstance(entry, str):
@@ -640,7 +1174,7 @@ def _hosted_modality_names(raw):
     return names
 
 
-def _hosted_max_refs(item):
+def _hosted_max_refs(item: dict[str, Any]) -> int:
     raw = item.get("input_modalities")
     if not isinstance(raw, list):
         return 0
@@ -653,23 +1187,30 @@ def _hosted_max_refs(item):
     return 0
 
 
-def _iso_from_unix(value):
+def _iso_from_unix(value: Any) -> str | None:
     if isinstance(value, (int, float)) and value > 0:
         return datetime.fromtimestamp(value, tz=timezone.utc).isoformat()
     return None
 
 
-def classify_hosted(item, task, source_key):
+def classify_hosted(
+    item: dict[str, Any],
+    task: str,
+    source_key: str,
+    pricing_join: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any] | None:
     """Classify one OpenRouter public catalog entry for a task, or return None if inapplicable."""
     if not isinstance(item, dict):
         return None
-    # Ignore Hugging Face repo fixtures if tests monkeypatch media.fetch uniformly.
     if "siblings" in item or ("sha" in item and "created" not in item):
         return None
     ident = item.get("id")
     if not isinstance(ident, str) or "/" not in ident:
         return None
-    if ident.startswith("openrouter/") or ":" in ident:
+    if ident.startswith(("openrouter/", "~")) or ":" in ident:
+        return None
+    excluded, _ = is_excluded_model(ident, str(item.get("name") or ""))
+    if excluded:
         return None
     has_or_shape = any(
         k in item
@@ -687,6 +1228,8 @@ def classify_hosted(item, task, source_key):
 
     provider, slug = ident.split("/", 1)
     slug_cf = slug.casefold()
+    if _HOSTED_ROUTER_RE.search(slug_cf):
+        return None
     arch = item.get("architecture") if isinstance(item.get("architecture"), dict) else {}
     in_mods = set(_hosted_modality_names(item.get("input_modalities"))) | set(
         _hosted_modality_names(arch.get("input_modalities"))
@@ -701,6 +1244,13 @@ def classify_hosted(item, task, source_key):
         if isinstance(item.get("supported_frame_images"), list)
         else []
     )
+    if not frame_images and isinstance(item.get("input_modalities"), list):
+        for entry in item["input_modalities"]:
+            if isinstance(entry, dict) and entry.get("type") == "image":
+                role_vals = ((entry.get("supported_inputs") or {}).get("role") or {}).get("values")
+                if isinstance(role_vals, list):
+                    frame_images = [str(v) for v in role_vals]
+
     params = item.get("supported_parameters")
     resolutions = item.get("supported_resolutions")
     transparent_bg = False
@@ -728,27 +1278,46 @@ def classify_hosted(item, task, source_key):
         if task in {"photo", "anime"} and is_vector:
             return None
     elif source_key == "openrouter-videos":
-        if is_utility:
-            return None
-        if task == "t2v" and not supports_t2v:
-            return None
-        if task == "i2v" and not supports_i2v:
-            return None
+        if task == "upscale":
+            if "upscal" not in slug_cf:
+                return None
+        elif task == "video_edit":
+            if "video-edit" not in slug_cf and "video" not in in_mods:
+                return None
+        else:
+            if is_utility:
+                return None
+            if task == "t2v" and not supports_t2v:
+                return None
+            if task in {"i2v", "multishot"} and not supports_i2v:
+                return None
     elif source_key == "openrouter-models":
-        if task == "llm":
+        if task in {"llm", "engineering", "automation"}:
             if "text" not in out_mods or "image" in out_mods or "video" in out_mods:
                 return None
         elif task == "tts":
-            if "audio" not in out_mods:
+            if "audio" not in out_mods or _HOSTED_MUSIC_RE.search(slug_cf):
                 return None
         elif task == "stt":
-            if "audio" not in in_mods:
+            if "audio" not in in_mods or _HOSTED_MUSIC_RE.search(slug_cf):
                 return None
 
-    is_open = item.get("is_open_weight") is True
+    alias = resolve_alias(ident, str(item.get("name") or ""))
+    is_open = item.get("is_open_weight") is True or bool(
+        alias and alias.get("open_weight") is True
+    )
     created_raw = item.get("created")
     released = _iso_from_unix(created_raw)
-    caps = {}
+
+    pricing: dict[str, Any] = {}
+    if isinstance(item.get("pricing"), dict) and item["pricing"]:
+        pricing = dict(item["pricing"])
+    elif isinstance(item.get("pricing_skus"), dict) and item["pricing_skus"]:
+        pricing = dict(item["pricing_skus"])
+    elif pricing_join and ident in pricing_join:
+        pricing = dict(pricing_join[ident])
+
+    caps: dict[str, Any]
     if source_key == "openrouter-images":
         caps = {
             "supports_edit": supports_edit,
@@ -774,26 +1343,28 @@ def classify_hosted(item, task, source_key):
 
     fit = 0
     if task == "edit":
-        if "edit" in slug_cf:
-            fit += 2
         if max_refs >= 8:
             fit += 2
         elif max_refs >= 1:
+            fit += 1
+        if "edit" in slug_cf:
             fit += 1
     elif task == "editorial":
         if is_vector or max_refs >= 4:
             fit += 1
     elif task == "product" and transparent_bg:
         fit += 2
-    elif task in {"t2v", "i2v"}:
+    elif task in {"t2v", "i2v", "multishot"}:
         if item.get("generate_audio"):
             fit += 1
-        if task == "i2v" and len(frame_images) >= 2:
+        if task in {"i2v", "multishot"} and len(frame_images) >= 2:
             fit += 2
+    elif task == "stt" and _HOSTED_ASR_RE.search(slug_cf):
+        fit += 3
     if item.get("benchmarks"):
         fit += 1
 
-    row = {
+    row: dict[str, Any] = {
         "id": ident,
         "name": item.get("name") or ident,
         "provider": provider,
@@ -806,23 +1377,694 @@ def classify_hosted(item, task, source_key):
         "commercial": "review provider ToS & spend budget",
         "privacy": "external API — never upload private/restricted IP",
         "capabilities": caps,
-        "pricing": item.get("pricing") or item.get("pricing_skus") or {},
+        "pricing": pricing,
         "evidence": "openrouter-catalog",
         "source": "https://openrouter.ai/" + ident,
-        "_rank": (
-            not is_open,
-            fit,
-            release_month(released),
-            int(created_raw) if isinstance(created_raw, (int, float)) else 0,
-        ),
+        "_fit": fit,
+        "_is_open": is_open,
+        "_created_raw": int(created_raw) if isinstance(created_raw, (int, float)) else 0,
+        "_has_or_bench": bool(item.get("benchmarks")),
     }
     if isinstance(item.get("benchmarks"), dict) and item["benchmarks"]:
         row["benchmarks"] = item["benchmarks"]
     return row
 
 
-def task_research(task):
-    """Query public metadata only (open-source HF + hosted OpenRouter). Never send prompts."""
+def classify_fal(item: dict[str, Any], task: str) -> dict[str, Any] | None:
+    """Classify one fal.ai public catalog item for frontier ecosystems absent from OpenRouter."""
+    if not isinstance(item, dict):
+        return None
+    if "siblings" in item or "sha" in item:
+        return None
+    if not (item.get("modelId") or item.get("shortDescription")):
+        return None
+    if item.get("deprecated") or item.get("removed"):
+        return None
+    ident = item.get("id")
+    if not isinstance(ident, str) or "/" not in ident:
+        return None
+    title = str(item.get("title") or ident)
+    excluded, _ = is_excluded_model(ident, title)
+    if excluded:
+        return None
+    cat = str(item.get("category") or "").casefold()
+    slug_cf = ident.casefold()
+    if task != "upscale" and _HOSTED_UTILITY_RE.search(slug_cf):
+        return None
+    if task in {"t2v"} and cat != "text-to-video":
+        return None
+    if task in {"i2v", "multishot"} and cat not in {"image-to-video", "reference-to-video"}:
+        return None
+    if task == "edit" and cat not in {"image-to-image"} and "/edit" not in slug_cf:
+        return None
+    if task in {"photo", "editorial", "product"} and cat not in {"text-to-image"}:
+        return None
+    if task == "tts" and cat not in {"text-to-audio", "text-to-speech"}:
+        return None
+    if task == "stt" and cat not in {"speech-to-text"}:
+        return None
+
+    discovery = item.get("discovery") if isinstance(item.get("discovery"), dict) else {}
+    provider = str(discovery.get("lab") or ident.split("/", 1)[0]).strip().casefold()
+    # Normalize fal-ai wrapper prefix to actual lab
+    if provider in {"fal-ai", "fal"}:
+        parts = ident.split("/")
+        provider = parts[1].casefold() if len(parts) > 1 else "fal"
+    tags = [str(t).casefold() for t in (item.get("tags") or [])]
+    dtags = [str(t).casefold() for t in (discovery.get("tags") or [])]
+    all_tags = set(tags) | set(dtags)
+    frame_images: list[str] = []
+    if "first-last-frame" in all_tags or "capability:first-last-frame" in all_tags:
+        frame_images = ["first_frame", "last_frame"]
+    elif cat == "image-to-video":
+        frame_images = ["first_frame"]
+
+    alias = resolve_alias(ident, title)
+    is_open = bool(alias and alias.get("open_weight") is True)
+    pricing_text = str(item.get("pricingInfoOverride") or "").strip()
+    pricing: dict[str, Any] = {"summary": pricing_text} if pricing_text else {}
+
+    caps: dict[str, Any] = {
+        "category": cat,
+        "tags": sorted(t for t in tags if t)[:8],
+    }
+    if task in {"t2v", "i2v", "multishot"}:
+        caps["frame_images"] = frame_images
+        caps["supports_t2v"] = cat == "text-to-video"
+        caps["supports_i2v"] = cat in {"image-to-video", "reference-to-video"}
+    elif task in {"edit", "photo", "editorial", "product"}:
+        caps["supports_edit"] = cat == "image-to-image" or "/edit" in slug_cf
+        caps["vector"] = "vector" in slug_cf
+
+    return {
+        "id": "fal:" + ident,
+        "name": title,
+        "provider": provider,
+        "canonical_slug": ident,
+        "tasks": [task],
+        "released": item.get("date") or item.get("publishedAt"),
+        "date_basis": "fal.ai catalog date",
+        "deployment": "hosted-api",
+        "license_class": "open-weight-hosted" if is_open else "proprietary",
+        "commercial": f"fal.ai licenseType={item.get('licenseType', 'review required')}; verify ToS & budget",
+        "privacy": "external API — never upload private/restricted IP",
+        "capabilities": caps,
+        "pricing": pricing,
+        "evidence": "fal-catalog",
+        "source": "https://fal.ai/models/" + ident,
+        "_fit": 2 if len(frame_images) >= 2 else 1,
+        "_is_open": is_open,
+        "_created_raw": 0,
+        "_has_or_bench": False,
+    }
+
+
+def _parse_lmarena_rows(entries: list[Any]) -> dict[str, dict[str, Any]]:
+    """Index LMArena HF dataset rows by normalized model_name -> best rating record."""
+    out: dict[str, dict[str, Any]] = {}
+    for row in entries:
+        if not isinstance(row, dict) or "siblings" in row:
+            continue
+        name = row.get("model_name")
+        rating = row.get("rating")
+        if not isinstance(name, str) or not isinstance(rating, (int, float)):
+            continue
+        rec = {
+            "model_name": name,
+            "elo": float(rating),
+            "rank": row.get("rank"),
+            "ci_low": row.get("rating_lower"),
+            "ci_high": row.get("rating_upper"),
+            "category": row.get("category"),
+            "license": row.get("license"),
+            "published": row.get("leaderboard_publish_date"),
+        }
+        for key in (name.casefold(), _norm_key(name)):
+            prev = out.get(key)
+            if prev is None or rec["elo"] > prev["elo"]:
+                out[key] = rec
+    return out
+
+
+def _parse_comfy_templates(entries: list[Any]) -> list[dict[str, Any]]:
+    """Flatten Comfy-Org/workflow_templates index.json categories into template dicts."""
+    templates: list[dict[str, Any]] = []
+    for cat in entries:
+        if not isinstance(cat, dict) or not isinstance(cat.get("templates"), list):
+            continue
+        for tmpl in cat["templates"]:
+            if isinstance(tmpl, dict) and isinstance(tmpl.get("name"), str):
+                templates.append(tmpl)
+    return templates
+
+
+def _match_comfy_templates(
+    ident: str, alias: dict[str, Any] | None, templates: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    if not templates:
+        return []
+    keywords: list[str] = []
+    if alias:
+        keywords.extend(
+            str(k).casefold() for k in (alias.get("comfy_template_keywords") or [])
+        )
+    slug = ident.split("/", 1)[-1].casefold()
+    norm_slug = re.sub(r"[-.]+", "_", slug)
+    if len(norm_slug) >= 5:
+        keywords.append(norm_slug)
+    if not keywords:
+        return []
+    hits: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for tmpl in templates:
+        name = str(tmpl.get("name") or "")
+        if name in seen:
+            continue
+        hay = (
+            name.casefold()
+            + " "
+            + " ".join(str(m).casefold() for m in (tmpl.get("models") or []))
+            + " "
+            + str(tmpl.get("title") or "").casefold()
+        )
+        if any(kw in hay for kw in keywords if kw):
+            seen.add(name)
+            hits.append(
+                {
+                    "name": name,
+                    "title": tmpl.get("title"),
+                    "usage": tmpl.get("usage") or 0,
+                    "open_source": tmpl.get("openSource"),
+                    "min_comfyui_version": tmpl.get("minComfyUIVersion"),
+                    "tutorial_url": tmpl.get("tutorialUrl"),
+                }
+            )
+    hits.sort(key=lambda h: int(h.get("usage") or 0), reverse=True)
+    return hits[:3]
+
+
+def _lookup_benchmark_scores(
+    ident: str,
+    name: str,
+    task: str,
+    alias: dict[str, Any] | None,
+    lmarena_map: dict[str, dict[str, Any]],
+    snapshot: dict[str, Any],
+) -> dict[str, Any]:
+    """Resolve live LMArena Elo + dated AA snapshot Elo + AA pricing for a candidate."""
+    lm_hit: dict[str, Any] | None = None
+    candidates_to_try: list[str] = [ident, name]
+    if "/" in ident:
+        candidates_to_try.append(ident.split("/", 1)[-1])
+    if alias:
+        candidates_to_try.extend(str(x) for x in (alias.get("lmarena_names") or []))
+        candidates_to_try.extend(str(x) for x in (alias.get("aa_names") or []))
+
+    for key in candidates_to_try:
+        if not key:
+            continue
+        hit = lmarena_map.get(key.casefold()) or lmarena_map.get(_norm_key(key))
+        if hit is not None:
+            lm_hit = hit
+            break
+
+    aa_section_key = (
+        "edit"
+        if task == "edit"
+        else "t2v"
+        if task == "t2v"
+        else "i2v"
+        if task in {"i2v", "multishot"}
+        else "t2i"
+        if task in {"anime", "editorial", "photo", "product"}
+        else None
+    )
+    aa_hit: dict[str, Any] | None = None
+    if aa_section_key:
+        aa_table = (snapshot.get("aa_elo") or {}).get(aa_section_key) or {}
+        aa_norm = {_norm_key(k): (k, v) for k, v in aa_table.items() if isinstance(v, dict)}
+        for key in candidates_to_try:
+            if not key:
+                continue
+            found = aa_norm.get(_norm_key(key))
+            if found is not None:
+                aa_hit = {"name": found[0], **found[1]}
+                break
+
+    out: dict[str, Any] = {}
+    if lm_hit:
+        out["lmarena"] = lm_hit
+    if aa_hit:
+        out["artificial_analysis"] = aa_hit
+    return out
+
+
+def _vram_receipt_for(
+    ident: str, alias: dict[str, Any] | None, snapshot: dict[str, Any]
+) -> dict[str, Any]:
+    vram_cfg = snapshot.get("rtx5090_vram_receipts") or {}
+    measured = vram_cfg.get("measured") or {}
+    keys_to_try = [ident]
+    if alias and alias.get("canonical_id"):
+        keys_to_try.append(str(alias["canonical_id"]))
+    for key in keys_to_try:
+        if key in measured and isinstance(measured[key], dict):
+            return dict(measured[key])
+    return {
+        "vram_status": str(vram_cfg.get("default_unmeasured_status") or "unmeasured"),
+        "peak_vram_gib": None,
+    }
+
+
+def _normalize_elo(elo: float, low: float, high: float) -> float:
+    if high <= low:
+        return 50.0
+    pct = (elo - low) / (high - low)
+    return round(max(10.0, min(100.0, 15.0 + pct * 85.0)), 2)
+
+
+def _weights_for(deployment: str, optimize: str) -> dict[str, float]:
+    if deployment == "open":
+        if optimize == "quality":
+            return {
+                "quality_benchmark": 0.52,
+                "task_fitness": 0.20,
+                "local_readiness_rtx5090": 0.10,
+                "recency": 0.06,
+                "license_commercial": 0.08,
+                "speed_cost_efficiency": 0.02,
+                "documentation_reproducibility": 0.02,
+            }
+        if optimize in {"speed", "cost"}:
+            return {
+                "quality_benchmark": 0.26,
+                "task_fitness": 0.20,
+                "local_readiness_rtx5090": 0.16,
+                "recency": 0.06,
+                "license_commercial": 0.08,
+                "speed_cost_efficiency": 0.22,
+                "documentation_reproducibility": 0.02,
+            }
+        return {
+            "quality_benchmark": 0.38,
+            "task_fitness": 0.22,
+            "local_readiness_rtx5090": 0.14,
+            "recency": 0.10,
+            "license_commercial": 0.10,
+            "speed_cost_efficiency": 0.04,
+            "documentation_reproducibility": 0.02,
+        }
+    # Hosted / closed-source weights
+    if optimize == "quality":
+        return {
+            "quality_benchmark": 0.60,
+            "task_fitness": 0.20,
+            "recency": 0.08,
+            "license_commercial": 0.04,
+            "speed_cost_efficiency": 0.04,
+            "documentation_reproducibility": 0.04,
+        }
+    if optimize in {"speed", "cost"}:
+        return {
+            "quality_benchmark": 0.30,
+            "task_fitness": 0.22,
+            "recency": 0.08,
+            "license_commercial": 0.04,
+            "speed_cost_efficiency": 0.32,
+            "documentation_reproducibility": 0.04,
+        }
+    return {
+        "quality_benchmark": 0.44,
+        "task_fitness": 0.24,
+        "recency": 0.12,
+        "license_commercial": 0.04,
+        "speed_cost_efficiency": 0.12,
+        "documentation_reproducibility": 0.04,
+    }
+
+
+def _score_open_candidate(
+    row: dict[str, Any],
+    mismatch: bool,
+    raw_fit: int,
+    benchmarks: dict[str, Any],
+    installed: bool,
+    comfy_templates: list[dict[str, Any]],
+    vram_receipt: dict[str, Any],
+    prompt_guide_id: str | None,
+    optimize: str,
+) -> tuple[float, dict[str, float]]:
+    # 1. Quality / benchmark axis (capped <=45 when unbenchmarked)
+    lm = benchmarks.get("lmarena")
+    aa = benchmarks.get("artificial_analysis")
+    if lm and aa:
+        lm_n = _normalize_elo(lm["elo"], 950.0, 1550.0)
+        aa_n = _normalize_elo(aa["elo"], 800.0, 1270.0)
+        q_score = min(100.0, 0.65 * max(lm_n, aa_n) + 0.35 * min(lm_n, aa_n) + 1.5)
+    elif lm:
+        q_score = _normalize_elo(lm["elo"], 950.0, 1550.0)
+    elif aa:
+        q_score = _normalize_elo(aa["elo"], 800.0, 1270.0)
+    else:
+        dl = downloads(row.get("downloads"))
+        dl_bonus = min(8.0, math.log10(dl + 1.0) * 1.1)
+        pub_bonus = 5.0 if row.get("evidence") == "publisher" else 0.0
+        q_score = min(45.0, 26.0 + dl_bonus + pub_bonus)
+
+    # 2. Task fitness axis
+    fit_score = max(0.0, min(100.0, 50.0 + raw_fit * 12.0))
+    if mismatch:
+        fit_score = max(0.0, fit_score - 45.0)
+    repo_name = row["id"].split("/", 1)[-1].casefold()
+    if optimize in {"speed", "cost"} and _FAST_VARIANT_RE.search(repo_name):
+        fit_score = min(100.0, fit_score + 12.0)
+
+    # 3. Local readiness on solapsvs RTX 5090
+    local_score = 0.0
+    if installed:
+        local_score += 40.0
+    if comfy_templates:
+        local_score += 30.0
+    vram_status = vram_receipt.get("vram_status")
+    if vram_status == "measured_fits":
+        local_score += 30.0
+    elif vram_status == "unmeasured":
+        local_score += 10.0
+
+    # 4. Recency axis (smooth exponential decay)
+    recency_score = round(100.0 * math.exp(-_age_days(row.get("released")) / 270.0), 2)
+
+    # 5. License / commercial axis
+    lic_class = row.get("license_class")
+    if lic_class == "open-weight":
+        lic_score = 100.0
+    elif lic_class == "restricted":
+        lic_score = 40.0 if row.get("gated") else 60.0
+    else:
+        lic_score = 25.0
+
+    # 6. Speed / cost efficiency (local open weights = $0 marginal API cost)
+    speed_score = 72.0
+    if _FAST_VARIANT_RE.search(repo_name) or any(
+        k in repo_name for k in ("4b", "5b", "small", "klein")
+    ):
+        speed_score = 92.0
+
+    # 7. Documentation / reproducibility
+    doc_score = 40.0
+    if row.get("card_listed"):
+        doc_score += 25.0
+    if row.get("license_file_listed"):
+        doc_score += 15.0
+    if prompt_guide_id:
+        doc_score += 20.0
+
+    breakdown = {
+        "quality_benchmark": round(q_score, 2),
+        "task_fitness": round(fit_score, 2),
+        "local_readiness_rtx5090": round(local_score, 2),
+        "recency": round(recency_score, 2),
+        "license_commercial": round(lic_score, 2),
+        "speed_cost_efficiency": round(speed_score, 2),
+        "documentation_reproducibility": round(doc_score, 2),
+    }
+    weights = _weights_for("open", optimize)
+    total = sum(breakdown[k] * w for k, w in weights.items())
+    if mismatch:
+        total -= 25.0
+    if row.get("evidence") != "publisher":
+        total -= 6.0
+    return round(total, 2), breakdown
+
+
+def _estimate_hosted_cost_score(
+    hrow: dict[str, Any], benchmarks: dict[str, Any]
+) -> float:
+    aa = benchmarks.get("artificial_analysis") or {}
+    if isinstance(aa.get("price_per_1k_images_usd"), (int, float)):
+        p1k = float(aa["price_per_1k_images_usd"])
+        if p1k >= 150.0:
+            return 20.0
+        if p1k >= 75.0:
+            return 45.0
+        if p1k >= 30.0:
+            return 70.0
+        return 90.0
+    if isinstance(aa.get("price_per_min_usd"), (int, float)):
+        pmin = float(aa["price_per_min_usd"])
+        if pmin >= 30.0:
+            return 25.0
+        if pmin >= 14.0:
+            return 55.0
+        if pmin >= 7.0:
+            return 75.0
+        return 92.0
+    pricing = hrow.get("pricing") or {}
+    if isinstance(pricing, dict) and pricing:
+        if "image_output" in pricing:
+            return 65.0
+        return 60.0
+    return 48.0
+
+
+def _score_hosted_candidate(
+    hrow: dict[str, Any],
+    benchmarks: dict[str, Any],
+    prompt_guide_id: str | None,
+    optimize: str,
+) -> tuple[float, dict[str, float]]:
+    lm = benchmarks.get("lmarena")
+    aa = benchmarks.get("artificial_analysis")
+    if lm and aa:
+        lm_n = _normalize_elo(lm["elo"], 1000.0, 1620.0)
+        aa_n = _normalize_elo(aa["elo"], 850.0, 1280.0)
+        q_score = min(100.0, 0.65 * max(lm_n, aa_n) + 0.35 * min(lm_n, aa_n) + 1.5)
+    elif lm:
+        q_score = _normalize_elo(lm["elo"], 1000.0, 1620.0)
+    elif aa:
+        q_score = _normalize_elo(aa["elo"], 850.0, 1280.0)
+    else:
+        q_score = 52.0 if hrow.get("_has_or_bench") else 42.0
+
+    slug_cf = hrow["id"].split("/", 1)[-1].casefold()
+    is_fast = bool(_FAST_VARIANT_RE.search(slug_cf))
+    raw_fit = int(hrow.get("_fit") or 0)
+    fit_score = max(0.0, min(100.0, 52.0 + raw_fit * 12.0))
+    if is_fast:
+        if optimize in {"speed", "cost"}:
+            fit_score = min(100.0, fit_score + 14.0)
+        else:
+            fit_score = max(0.0, fit_score - 14.0)
+
+    recency_score = round(100.0 * math.exp(-_age_days(hrow.get("released")) / 240.0), 2)
+    lic_score = 75.0 if hrow.get("license_class") == "open-weight-hosted" else 60.0
+    cost_score = _estimate_hosted_cost_score(hrow, benchmarks)
+    if is_fast:
+        cost_score = min(100.0, cost_score + 18.0)
+
+    doc_score = 50.0
+    if hrow.get("pricing"):
+        doc_score += 25.0
+    if prompt_guide_id:
+        doc_score += 25.0
+
+    breakdown = {
+        "quality_benchmark": round(q_score, 2),
+        "task_fitness": round(fit_score, 2),
+        "recency": round(recency_score, 2),
+        "license_commercial": round(lic_score, 2),
+        "speed_cost_efficiency": round(cost_score, 2),
+        "documentation_reproducibility": round(doc_score, 2),
+    }
+    weights = _weights_for("hosted", optimize)
+    total = sum(breakdown[k] * w for k, w in weights.items())
+    return round(total, 2), breakdown
+
+
+def _select_techniques(
+    task: str,
+    matched_families: set[str],
+    comfy_templates: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    registry = load_techniques_registry()
+    entries = registry.get("techniques")
+    if not isinstance(entries, list) or not entries:
+        return [
+            {
+                "id": f"fallback-{task}-{idx}",
+                "title": text,
+                "tasks": [task],
+                "applicable_families": [],
+                "primary_sources": [],
+                "verified_at": None,
+            }
+            for idx, text in enumerate(TECHNIQUES_BY_TASK.get(task, ()), 1)
+        ]
+
+    selected: list[tuple[int, dict[str, Any]]] = []
+    for tech in entries:
+        if not isinstance(tech, dict):
+            continue
+        if task not in (tech.get("tasks") or []):
+            continue
+        fams = {str(f).casefold() for f in (tech.get("applicable_families") or [])}
+        overlap = len(fams & matched_families)
+        tags = [str(t).casefold() for t in (tech.get("comfy_template_tags") or [])]
+        linked_wf: list[str] = []
+        if comfy_templates and tags:
+            for tmpl in comfy_templates:
+                tname = str(tmpl.get("name") or "")
+                if any(tag in tname.casefold() for tag in tags):
+                    linked_wf.append(tname)
+                if len(linked_wf) >= 4:
+                    break
+        item = dict(tech)
+        if linked_wf:
+            item["matched_comfy_templates"] = linked_wf
+        selected.append((overlap, item))
+    selected.sort(key=lambda pair: pair[0], reverse=True)
+    if selected:
+        return [item for _, item in selected]
+    return [
+        {
+            "id": f"fallback-{task}-{idx}",
+            "title": text,
+            "tasks": [task],
+            "applicable_families": [],
+            "primary_sources": [],
+            "verified_at": registry.get("verified_at"),
+        }
+        for idx, text in enumerate(TECHNIQUES_BY_TASK.get(task, ()), 1)
+    ]
+
+
+def _select_with_org_diversity(
+    rows: list[dict[str, Any]],
+    scores_meta: dict[str, tuple[bool, int]],
+    *,
+    max_per_org: int = 2,
+    limit: int = 5,
+) -> list[dict[str, Any]]:
+    """Allow up to 2 per org ONLY when distinct positive-fit tier; dedupe mirror slugs."""
+    picked: list[dict[str, Any]] = []
+    org_items: dict[str, list[dict[str, Any]]] = {}
+    seen_slugs: set[str] = set()
+    for row in rows:
+        org = row["id"].split("/")[0].casefold()
+        slug = _norm_key(row["id"].split("/", 1)[-1])
+        # Deduplicate mirror repos (e.g., Comfy-Org/Bernini-R vs ByteDance/Bernini-R)
+        if slug and slug in seen_slugs:
+            continue
+        prior = org_items.get(org, [])
+        if not prior:
+            picked.append(row)
+            org_items[org] = [row]
+            if slug:
+                seen_slugs.add(slug)
+        elif len(prior) < max_per_org:
+            mismatch, raw_fit = scores_meta.get(row["id"], (False, 0))
+            repo_name = row["id"].split("/", 1)[-1].casefold()
+            if (
+                not mismatch
+                and raw_fit >= 0
+                and not _DEV_VARIANT_RE.search(repo_name)
+                and not _BASE_ONLY_RE.search(repo_name)
+            ):
+                first = prior[0]
+                distinct_license = row.get("license_class") != first.get("license_class")
+                distinct_speed = bool(_FAST_VARIANT_RE.search(repo_name)) != bool(
+                    _FAST_VARIANT_RE.search(first["id"].split("/", 1)[-1].casefold())
+                )
+                distinct_size = ("5b" in repo_name) != ("5b" in first["id"].casefold()) or (
+                    "4b" in repo_name and "9b" in first["id"].casefold()
+                )
+                if distinct_license or distinct_speed or distinct_size:
+                    picked.append(row)
+                    prior.append(row)
+                    if slug:
+                        seen_slugs.add(slug)
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def _select_hosted_with_provider_diversity(
+    rows: list[dict[str, Any]], *, max_per_provider: int = 2, limit: int = 8
+) -> list[dict[str, Any]]:
+    """Deduplicate canonical models across OpenRouter/fal and normalize provider names."""
+    picked: list[dict[str, Any]] = []
+    prov_items: dict[str, list[dict[str, Any]]] = {}
+    canonical_picked: dict[str, dict[str, Any]] = {}
+    for row in rows:
+        prov = _norm_key(str(row.get("provider") or ""))
+        canon = row.get("_canonical_id")
+        slug_new = row["id"].split("/", 1)[-1].casefold()
+        is_fast_new = bool(_FAST_VARIANT_RE.search(slug_new))
+        # Deduplicate same canonical model + speed tier across OpenRouter & fal.ai,
+        # merging pricing onto the primary entry if it lacked pricing.
+        canon_key = f"{canon}:{'fast' if is_fast_new else 'flagship'}" if canon else None
+        if canon_key and canon_key in canonical_picked:
+            existing = canonical_picked[canon_key]
+            if not existing.get("pricing") and row.get("pricing"):
+                existing["pricing"] = dict(row["pricing"])
+            continue
+        prior = prov_items.get(prov, [])
+        if not prior:
+            picked.append(row)
+            prov_items[prov] = [row]
+            if canon_key:
+                canonical_picked[canon_key] = row
+        elif len(prior) < max_per_provider:
+            slug_old = prior[0]["id"].split("/", 1)[-1].casefold()
+            if is_fast_new != bool(_FAST_VARIANT_RE.search(slug_old)):
+                picked.append(row)
+                prior.append(row)
+                if canon_key:
+                    canonical_picked[canon_key] = row
+        if len(picked) >= limit:
+            break
+    return picked
+
+
+def _clean_candidate(
+    row: dict[str, Any], *, explain: bool, compact: bool
+) -> dict[str, Any]:
+    out = {k: v for k, v in row.items() if not k.startswith("_")}
+    if not explain:
+        out.pop("score_breakdown", None)
+    if compact:
+        for drop_key in ("code_license", "date_basis", "resources", "commercial", "canonical_slug"):
+            out.pop(drop_key, None)
+    return out
+
+
+def _direct_only_for_task(
+    task: str, privacy: str, snapshot: dict[str, Any]
+) -> list[dict[str, Any]]:
+    if privacy == "private":
+        return []
+    out: list[dict[str, Any]] = []
+    for entry in snapshot.get("direct_only_models") or []:
+        if not isinstance(entry, dict):
+            continue
+        if task in (entry.get("tasks") or []):
+            out.append(dict(entry))
+    return out
+
+
+def task_research(
+    task: str,
+    *,
+    privacy: str = "public",
+    license_filter: str = "all",
+    optimize: str = "balanced",
+    inventory_path: Path | None = None,
+    top_open: int = 5,
+    top_closed: int = 8,
+    compact: bool = False,
+    explain: bool = False,
+) -> dict[str, Any]:
+    """Query public metadata only (HF + LMArena + ComfyUI + OpenRouter + fal.ai). Never send prompts."""
     pipeline = RESEARCH[task]
     params = {
         "pipeline_tag": pipeline,
@@ -833,7 +2075,7 @@ def task_research(task):
         "cardData": "true",
     }
     base = "https://huggingface.co/api/models?"
-    urls = {
+    urls: dict[str, str] = {
         tag: base + urlencode({**params, "pipeline_tag": tag, "sort": "trendingScore"})
         for tag, tasks in TASKS.items()
         if task in tasks
@@ -854,6 +2096,22 @@ def task_research(task):
                 if k != "pipeline_tag"
             }
         )
+        urls["Qwen-t2i-edit"] = base + urlencode(
+            {
+                **params,
+                "author": "Qwen",
+                "pipeline_tag": "text-to-image",
+                "filter": "image-editing",
+            }
+        )
+        urls["MiniMaxAI-edit"] = base + urlencode(
+            {
+                **params,
+                "author": "MiniMaxAI",
+                "pipeline_tag": "text-to-image",
+                "filter": "image-editing",
+            }
+        )
     if task == "anime":
         urls["anime"] = base + urlencode(
             {
@@ -863,18 +2121,142 @@ def task_research(task):
                 "sort": "trendingScore",
             }
         )
-    for name in SPECIALISTS[pipeline]:
+    if task in {"t2v", "i2v", "multishot"}:
+        urls["MiniMaxAI-video"] = base + urlencode(
+            {**params, "author": "MiniMaxAI", "pipeline_tag": "image-text-to-video"}
+        )
+        urls["Lightricks-t2v"] = base + urlencode(
+            {**params, "author": "Lightricks", "pipeline_tag": "text-to-video"}
+        )
+        urls["Wan-AI-t2v"] = base + urlencode(
+            {**params, "author": "Wan-AI", "pipeline_tag": "text-to-video"}
+        )
+    if task == "upscale":
+        urls["upscale-search"] = base + urlencode(
+            {"search": "SeedVR2", "sort": "downloads", "direction": -1, "limit": 10, "full": "true", "cardData": "true"}
+        )
+        urls["relayvsr-search"] = base + urlencode(
+            {"search": "RelayVSR", "sort": "downloads", "direction": -1, "limit": 10, "full": "true", "cardData": "true"}
+        )
+    if task == "pose":
+        urls["pose-search"] = base + urlencode(
+            {"search": "SDPose", "sort": "downloads", "direction": -1, "limit": 10, "full": "true", "cardData": "true"}
+        )
+    if task == "engineering":
+        urls["coding-trending"] = base + urlencode(
+            {
+                **params,
+                "pipeline_tag": "text-generation",
+                "search": "coder",
+                "sort": "trendingScore",
+            }
+        )
+        for author, kw in (
+            ("Qwen", "Coder"),
+            ("mistralai", "Devstral"),
+            ("deepseek-ai", "Coder"),
+        ):
+            urls[f"{author}-{kw.lower()}"] = base + urlencode(
+                {**params, "author": author, "search": kw}
+            )
+    if task == "automation":
+        urls["agent-trending"] = base + urlencode(
+            {
+                **params,
+                "pipeline_tag": "text-generation",
+                "search": "agent",
+                "sort": "trendingScore",
+            }
+        )
+        urls["gui-vlm-trending"] = base + urlencode(
+            {
+                **params,
+                "pipeline_tag": "image-text-to-text",
+                "sort": "trendingScore",
+            }
+        )
+        for author in ("Qwen", "zai-org", "ByteDance"):
+            urls[f"{author}-vlm"] = base + urlencode(
+                {**params, "author": author, "pipeline_tag": "image-text-to-text"}
+            )
+
+    for name in SPECIALISTS.get(pipeline, ()):
         urls[name] = base + urlencode({**params, "author": name})
-    hosted_source = HOSTED_TASK_SOURCES.get(task)
-    if hosted_source is not None:
-        urls[hosted_source[0]] = hosted_source[1]
-    errors = {}
-    with ThreadPoolExecutor(max_workers=4) as pool:
+
+    # Live LMArena zero-auth HF Datasets Server
+    lm_spec = LMARENA_TASK_CONFIGS.get(task)
+    if lm_spec is not None:
+        cfg, cat = lm_spec
+        if cat:
+            q = urlencode(
+                {
+                    "dataset": "lmarena-ai/leaderboard-dataset",
+                    "config": cfg,
+                    "split": "latest",
+                    "where": f"\"category\"='{cat}'",
+                    "offset": 0,
+                    "length": 100,
+                }
+            )
+            urls[f"lmarena-{cfg}-{cat}"] = (
+                "https://datasets-server.huggingface.co/filter?" + q
+            )
+        else:
+            q = urlencode(
+                {
+                    "dataset": "lmarena-ai/leaderboard-dataset",
+                    "config": cfg,
+                    "split": "latest",
+                    "offset": 0,
+                    "length": 100,
+                }
+            )
+            urls[f"lmarena-{cfg}"] = (
+                "https://datasets-server.huggingface.co/rows?" + q
+            )
+
+    # Live ComfyUI official workflow templates (media tasks)
+    if task in {
+        "edit",
+        "anime",
+        "editorial",
+        "photo",
+        "product",
+        "t2v",
+        "i2v",
+        "multishot",
+        "video_edit",
+        "upscale",
+        "segment",
+        "pose",
+    }:
+        urls["comfy-workflows"] = COMFY_WORKFLOW_TEMPLATES_URL
+
+    # Hosted catalogs (skipped entirely when privacy == "private")
+    if privacy != "private":
+        hosted_source = HOSTED_TASK_SOURCES.get(task)
+        if hosted_source is not None:
+            urls[hosted_source[0]] = hosted_source[1]
+            # Join OpenRouter /api/v1/models pricing onto image models
+            if hosted_source[0] == "openrouter-images":
+                urls["openrouter-models-pricing"] = "https://openrouter.ai/api/v1/models"
+        for fal_key, fal_url in FAL_TASK_URLS.get(task, ()):
+            urls[fal_key] = fal_url
+
+    errors: dict[str, str] = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
         feeds = dict(zip(urls, pool.map(lambda name: fetch(name, urls, errors), urls)))
-    leads = {}
-    scores = {}
-    hosted_leads = {}
-    warnings = []
+
+    snapshot = load_benchmarks_snapshot()
+    snap_status = snapshot_staleness_status(snapshot)
+    inv_tokens, inv_status = load_solapsvs_inventory(inventory_path)
+
+    lmarena_entries: list[Any] = []
+    comfy_templates: list[dict[str, Any]] = []
+    or_pricing_join: dict[str, dict[str, Any]] = {}
+    warnings: list[str] = []
+
+    # First pass: collect enrichment feeds (LMArena, ComfyUI templates, OpenRouter pricing)
     for source, entries in feeds.items():
         if not entries:
             reason = errors.get(source)
@@ -885,17 +2267,62 @@ def task_research(task):
             else:
                 warnings.append(f"{source} unavailable or no matches")
             continue
+        if source.startswith("lmarena-"):
+            lmarena_entries.extend(entries)
+        elif source == "comfy-workflows":
+            comfy_templates = _parse_comfy_templates(entries)
+        elif source == "openrouter-models-pricing":
+            for m in entries:
+                if (
+                    isinstance(m, dict)
+                    and isinstance(m.get("id"), str)
+                    and isinstance(m.get("pricing"), dict)
+                    and m["pricing"]
+                ):
+                    or_pricing_join[m["id"]] = m["pricing"]
+
+    lmarena_map = _parse_lmarena_rows(lmarena_entries)
+
+    leads: dict[str, dict[str, Any]] = {}
+    scores_meta: dict[str, tuple[bool, int]] = {}
+    hosted_leads: dict[str, dict[str, Any]] = {}
+    excluded_hits: list[str] = []
+
+    for source, entries in feeds.items():
+        if not entries:
+            continue
+        if source.startswith("lmarena-") or source in {
+            "comfy-workflows",
+            "openrouter-models-pricing",
+        }:
+            continue
         if source.startswith("openrouter-"):
             for item in entries:
                 try:
-                    hrow = classify_hosted(item, task, source)
+                    hrow = classify_hosted(item, task, source, pricing_join=or_pricing_join)
                     if hrow is not None:
                         hosted_leads[hrow["id"]] = hrow
                 except (AttributeError, KeyError, TypeError, ValueError):
                     warnings.append(f"{source} invalid entry")
             continue
+        if source.startswith("fal-"):
+            for item in entries:
+                try:
+                    frow = classify_fal(item, task)
+                    if frow is not None:
+                        hosted_leads[frow["id"]] = frow
+                except (AttributeError, KeyError, TypeError, ValueError):
+                    warnings.append(f"{source} invalid entry")
+            continue
         for item in entries:
             try:
+                if not isinstance(item, dict) or not isinstance(item.get("id"), str):
+                    continue
+                ident_raw = item["id"]
+                excluded, _ = is_excluded_model(ident_raw)
+                if excluded:
+                    excluded_hits.append(ident_raw)
+                    continue
                 tag = pipeline_for(item)
                 if tag not in TASKS:
                     continue
@@ -918,60 +2345,178 @@ def task_research(task):
                     else None
                 )
                 leads[ident] = row
-                scores[ident] = task_fit_score(item, row, task)
+                scores_meta[ident] = task_fit_score(item, row, task)
             except (AttributeError, KeyError, TypeError):
                 warnings.append(f"{source} invalid entry")
 
-    def rank_lead(row):
-        mismatch, fit = scores[row["id"]]
-        dl = row["downloads"]
-        return (
+    # Score & enrich open candidates
+    matched_families: set[str] = set()
+    inv_matched = 0
+    for ident, row in leads.items():
+        alias = resolve_alias(ident)
+        if alias and alias.get("family"):
+            matched_families.add(str(alias["family"]).casefold())
+        installed = is_installed_on_solapsvs(ident, alias, inv_tokens)
+        if installed:
+            inv_matched += 1
+        c_tmpls = _match_comfy_templates(ident, alias, comfy_templates)
+        vram = _vram_receipt_for(ident, alias, snapshot)
+        bench = _lookup_benchmark_scores(ident, ident, task, alias, lmarena_map, snapshot)
+        pguide = alias.get("prompt_guide_id") if alias else None
+        mismatch, raw_fit = scores_meta[ident]
+        total, breakdown = _score_open_candidate(
+            row,
+            mismatch,
+            raw_fit,
+            bench,
+            installed,
+            c_tmpls,
+            vram,
+            pguide,
+            optimize,
+        )
+        row["installed_on_solapsvs"] = installed
+        row["vram_receipt"] = vram
+        if c_tmpls:
+            row["comfy_templates"] = c_tmpls
+        if bench:
+            row["benchmarks"] = bench
+        if pguide:
+            row["prompt_guide_id"] = pguide
+        row["score"] = total
+        row["score_breakdown"] = breakdown
+        row["_sort_key"] = (
+            total,
             not mismatch,
             row["evidence"] == "publisher",
-            row["license_class"] == "open-weight",
-            fit,
-            bool(row.get("card_listed")),
-            release_month(row.get("released")),
-            int(math.log10(dl + 1)),
+            downloads(row.get("downloads")),
             str(row.get("last_modified") or row.get("released") or ""),
         )
 
-    ranked = sorted(leads.values(), key=rank_lead, reverse=True)
-    selected = {}
-    for row in ranked:
-        selected.setdefault(row["id"].split("/")[0].casefold(), row)
+    open_sorted = sorted(leads.values(), key=lambda r: r["_sort_key"], reverse=True)
+    if license_filter == "permissive":
+        open_commercial_pool = [r for r in open_sorted if r["license_class"] == "open-weight"]
+        open_restricted_pool: list[dict[str, Any]] = []
+        merged_pool = open_commercial_pool
+    else:
+        open_commercial_pool = [r for r in open_sorted if r["license_class"] == "open-weight"]
+        open_restricted_pool = [r for r in open_sorted if r["license_class"] != "open-weight"]
+        merged_pool = open_sorted
 
-    hosted_ranked = sorted(
-        hosted_leads.values(), key=lambda r: r["_rank"], reverse=True
+    open_commercial = _select_with_org_diversity(
+        open_commercial_pool, scores_meta, max_per_org=2, limit=top_open
     )
-    hosted_selected = {}
-    for hrow in hosted_ranked:
-        clean = {k: v for k, v in hrow.items() if k != "_rank"}
-        hosted_selected.setdefault(clean["provider"].casefold(), clean)
+    open_restricted = _select_with_org_diversity(
+        open_restricted_pool, scores_meta, max_per_org=2, limit=top_open
+    )
+    merged_open = _select_with_org_diversity(
+        merged_pool, scores_meta, max_per_org=2, limit=top_open
+    )
+
+    # Score & enrich hosted candidates (empty when privacy == "private")
+    if privacy == "private":
+        hosted_selected: list[dict[str, Any]] = []
+    else:
+        for hid, hrow in hosted_leads.items():
+            alias = resolve_alias(hid.removeprefix("fal:"), str(hrow.get("name") or ""))
+            if alias and alias.get("family"):
+                matched_families.add(str(alias["family"]).casefold())
+            bench = _lookup_benchmark_scores(
+                hid.removeprefix("fal:"),
+                str(hrow.get("name") or ""),
+                task,
+                alias,
+                lmarena_map,
+                snapshot,
+            )
+            pguide = alias.get("prompt_guide_id") if alias else None
+            total, breakdown = _score_hosted_candidate(hrow, bench, pguide, optimize)
+            if alias and alias.get("canonical_id"):
+                hrow["_canonical_id"] = str(alias["canonical_id"])
+            if bench:
+                existing_bench = hrow.get("benchmarks")
+                if isinstance(existing_bench, dict):
+                    hrow["benchmarks"] = {**existing_bench, **bench}
+                else:
+                    hrow["benchmarks"] = bench
+            if pguide:
+                hrow["prompt_guide_id"] = pguide
+            hrow["score"] = total
+            hrow["score_breakdown"] = breakdown
+            hrow["_sort_key"] = (
+                total,
+                not bool(_FAST_VARIANT_RE.search(hid.split("/", 1)[-1].casefold())),
+                release_month(hrow.get("released")),
+                int(hrow.get("_created_raw") or 0),
+            )
+        hosted_sorted = sorted(
+            hosted_leads.values(), key=lambda r: r["_sort_key"], reverse=True
+        )
+        hosted_selected = _select_hosted_with_provider_diversity(
+            hosted_sorted, max_per_provider=2, limit=top_closed
+        )
 
     checked = datetime.now(timezone.utc).isoformat()
-    for row in selected.values():
-        row["observed"] = checked
-    for hrow in hosted_selected.values():
-        hrow["observed"] = checked
-    return {
+    any_live = any(feeds.values())
+    for bucket in (merged_open, open_commercial, open_restricted, hosted_selected):
+        for r in bucket:
+            r["observed"] = checked
+
+    inv_status["matched_count"] = inv_matched
+    techniques = _select_techniques(task, matched_families, comfy_templates)
+    direct_only = _direct_only_for_task(task, privacy, snapshot)
+
+    report: dict[str, Any] = {
         "task": task,
-        "checked_at": checked if any(feeds.values()) else None,
+        "checked_at": checked if any_live else None,
         "network_status": (
-            "offline" if not any(feeds.values()) else "partial" if warnings else "live"
+            "offline" if not any_live else "partial" if warnings else "live"
         ),
         "authority": "research only",
-        "sources": urls,
+        "privacy": privacy,
+        "optimize": optimize,
+        "license_filter": license_filter,
+        "sources": {} if compact else urls,
         "warnings": warnings,
-        "candidates": list(selected.values())[:5],
-        "closed_source_candidates": list(hosted_selected.values())[:8],
-        "techniques": list(TECHNIQUES_BY_TASK.get(task, ())),
+        "candidates": [
+            _clean_candidate(r, explain=explain, compact=compact) for r in merged_open
+        ],
+        "open_commercial_candidates": [
+            _clean_candidate(r, explain=explain, compact=compact) for r in open_commercial
+        ],
+        "open_frontier_restricted_candidates": [
+            _clean_candidate(r, explain=explain, compact=compact) for r in open_restricted
+        ],
+        "closed_source_candidates": [
+            _clean_candidate(r, explain=explain, compact=compact) for r in hosted_selected
+        ],
+        "direct_only_candidates": direct_only,
+        "techniques": techniques,
+        "benchmark_snapshot_status": snap_status,
+        "solapsvs_inventory_status": inv_status,
         "coverage_note": COVERAGE_NOTE,
-        "limits": "Sample of recent open-weight repositories and hosted API catalog entries. No ranking of quality, rights clearance, spend approval, or local runtime proof.",
+        "limits": "Multi-axis research ranking combining live HF/LMArena/ComfyUI/OpenRouter/fal.ai feeds with dated snapshot metadata. Does not grant legal rights clearance, spend approval, or unmeasured VRAM fit.",
     }
+    if privacy == "private":
+        report["privacy_exclusion_reason"] = (
+            "Private/unreleased IP restricted to local open-weight models on solapsvs; "
+            "closed-source and direct-only hosted APIs excluded."
+        )
+    if explain:
+        report["excluded_matches"] = sorted(set(excluded_hits))
+    if snap_status.get("stale") and any_live:
+        report["warnings"].append(
+            f"benchmarks-snapshot.json stale (age_days={snap_status.get('age_days')} > {snap_status.get('max_age_days')})"
+        )
+    return report
 
 
-def discover(export, feeds, previous, errors=None):
+def discover(
+    export: dict[str, Any],
+    feeds: dict[str, list[Any]],
+    previous: dict[str, Any],
+    errors: dict[str, str] | None = None,
+) -> dict[str, Any]:
     checked = datetime.now(timezone.utc).isoformat()
     previous = previous if isinstance(previous, dict) else {}
     export = export if isinstance(export, dict) else {}
@@ -992,12 +2537,13 @@ def discover(export, feeds, previous, errors=None):
         for k in UPDATES
     }
     raw_prev = previous.get("candidates")
-    rows = {
+    rows: dict[str, dict[str, Any]] = {
         r["id"]: r
         for r in (raw_prev if isinstance(raw_prev, list) else [])
         if isinstance(r, dict)
         and isinstance(r.get("id"), str)
         and r["id"]
+        and not is_excluded_model(r["id"])[0]
         and all(isinstance(r.get(k), str) for k in ("evidence", "license_class"))
         and "source" in r
         and isinstance(r.get("tasks"), list)
@@ -1016,6 +2562,8 @@ def discover(export, feeds, previous, errors=None):
         ):
             warnings.append("invalid tracker export entry")
             continue
+        if is_excluded_model(m["id"], str(m.get("name") or ""))[0]:
+            continue
         if not isinstance(m.get("category"), str) or m["category"] not in EXPORT:
             continue
         try:
@@ -1027,7 +2575,6 @@ def discover(export, feeds, previous, errors=None):
                 metrics = {}
         except ValueError:
             metrics = {}
-        # A tracker export must never replace a more specific publisher revision.
         if rows.get(m["id"], {}).get("revision"):
             continue
         tracker_license = metrics.get("license", "unknown")
@@ -1056,6 +2603,8 @@ def discover(export, feeds, previous, errors=None):
             ):
                 warnings.append(f"invalid {source} entry")
                 continue
+            if is_excluded_model(item["id"])[0]:
+                continue
             try:
                 pipeline = source if source in MEDIA else pipeline_for(item)
                 if pipeline not in MEDIA:
@@ -1075,7 +2624,7 @@ def discover(export, feeds, previous, errors=None):
             except (KeyError, TypeError, AttributeError):
                 warnings.append(f"invalid {source} entry")
 
-    def rank(c):
+    def rank(c: dict[str, Any]) -> tuple[Any, ...]:
         return (
             c["evidence"] == "publisher",
             bool(c.get("manifest_listed")),
@@ -1091,11 +2640,15 @@ def discover(export, feeds, previous, errors=None):
         c for c in ranked if c["evidence"] in {"publisher", "tracker", "unsourced"}
     ] + [c for c in ranked if c["evidence"] == "community"][:500]
     ranked.sort(key=rank, reverse=True)
+
     hosted_prev = previous.get("closed_source_candidates")
-    hosted_rows = {
+    hosted_rows: dict[str, dict[str, Any]] = {
         r["id"]: r
         for r in (hosted_prev if isinstance(hosted_prev, list) else [])
-        if isinstance(r, dict) and isinstance(r.get("id"), str) and r["id"]
+        if isinstance(r, dict)
+        and isinstance(r.get("id"), str)
+        and r["id"]
+        and not is_excluded_model(r["id"])[0]
     }
     for source, default_task in (
         ("openrouter-images", "edit"),
@@ -1106,7 +2659,7 @@ def discover(export, feeds, previous, errors=None):
                 hrow = classify_hosted(item, default_task, source)
                 if hrow is None:
                     continue
-                clean = {k: v for k, v in hrow.items() if k != "_rank"}
+                clean = {k: v for k, v in hrow.items() if not k.startswith("_")}
                 clean["observed"] = checked
                 if source == "openrouter-images":
                     tasks = ["editorial", "photo", "product", "anime"]
@@ -1128,6 +2681,7 @@ def discover(export, feeds, previous, errors=None):
         hosted_rows.values(),
         key=lambda r: (
             r.get("license_class") == "proprietary",
+            not bool(_FAST_VARIANT_RE.search(r["id"].split("/", 1)[-1].casefold())),
             str(r.get("released") or ""),
             r.get("id", ""),
         ),
@@ -1155,7 +2709,86 @@ def discover(export, feeds, previous, errors=None):
     )
 
 
-def main():
+def _offline_task_report(
+    task: str,
+    previous: dict[str, Any],
+    cache_warnings: list[str],
+    path: Path,
+    *,
+    privacy: str = "public",
+    license_filter: str = "all",
+    compact: bool = False,
+) -> dict[str, Any]:
+    """Serve cached candidates for --task <t> --offline with explicit unverified_offline flag."""
+    raw_open = previous.get("candidates")
+    raw_closed = previous.get("closed_source_candidates")
+    open_cands: list[dict[str, Any]] = []
+    if isinstance(raw_open, list):
+        for c in raw_open:
+            if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+                continue
+            if is_excluded_model(c["id"])[0]:
+                continue
+            tasks = c.get("tasks")
+            if isinstance(tasks, list) and tasks and task not in tasks:
+                continue
+            if license_filter == "permissive" and c.get("license_class") != "open-weight":
+                continue
+            open_cands.append(c)
+
+    closed_cands: list[dict[str, Any]] = []
+    if privacy != "private" and isinstance(raw_closed, list):
+        for c in raw_closed:
+            if not isinstance(c, dict) or not isinstance(c.get("id"), str):
+                continue
+            if is_excluded_model(c["id"])[0]:
+                continue
+            tasks = c.get("tasks")
+            if isinstance(tasks, list) and tasks and task not in tasks:
+                continue
+            closed_cands.append(c)
+
+    has_cached = bool(open_cands or closed_cands)
+    snapshot = load_benchmarks_snapshot()
+    warnings = [
+        "Offline mode: cached candidates are unverified against live APIs. Keep verified local incumbent unless re-checked online.",
+        *cache_warnings,
+    ]
+    report: dict[str, Any] = {
+        "network_status": "offline_cached" if has_cached else "offline_empty",
+        "unverified_offline": True,
+        "authority": "research only",
+        "attempted_at": datetime.now(timezone.utc).isoformat(),
+        "task": task,
+        "privacy": privacy,
+        "license_filter": license_filter,
+        "checked_at": previous.get("checked_at"),
+        "cache": str(path),
+        "candidates": open_cands[:10],
+        "open_commercial_candidates": [
+            c for c in open_cands if c.get("license_class") == "open-weight"
+        ][:5],
+        "open_frontier_restricted_candidates": [
+            c for c in open_cands if c.get("license_class") != "open-weight"
+        ][:5],
+        "closed_source_candidates": closed_cands[:8],
+        "direct_only_candidates": _direct_only_for_task(task, privacy, snapshot),
+        "techniques": _select_techniques(task, set(), []),
+        "benchmark_snapshot_status": snapshot_staleness_status(snapshot),
+        "warnings": warnings,
+    }
+    if compact:
+        report["candidates"] = [
+            _clean_candidate(c, explain=False, compact=True) for c in report["candidates"]
+        ]
+    if privacy == "private":
+        report["privacy_exclusion_reason"] = (
+            "Private/unreleased IP restricted to local open-weight models on solapsvs."
+        )
+    return report
+
+
+def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument(
         "--output", type=Path, default=Path.home() / ".cache/mmfx/candidates.json"
@@ -1166,15 +2799,58 @@ def main():
         help="live research to stdout without changing the daily feed",
     )
     p.add_argument(
+        "--privacy",
+        choices=("public", "private"),
+        default="public",
+        help="private restricts output to local open-weight models only",
+    )
+    p.add_argument(
+        "--license",
+        dest="license_filter",
+        choices=("all", "permissive"),
+        default="all",
+        help="filter open-weight candidates to permissive licenses only",
+    )
+    p.add_argument(
+        "--optimize",
+        choices=("quality", "balanced", "speed", "cost"),
+        default="balanced",
+        help="ranking weight profile across quality, speed, and cost axes",
+    )
+    p.add_argument(
+        "--inventory",
+        type=Path,
+        default=None,
+        help="optional path to read-only solapsvs-media-probe inventory JSON",
+    )
+    p.add_argument(
+        "--compact",
+        action="store_true",
+        help="omit bulky source URL maps and secondary metadata fields",
+    )
+    p.add_argument(
+        "--explain",
+        action="store_true",
+        help="include per-axis score_breakdown and excluded_matches audit trail",
+    )
+    p.add_argument(
         "--offline",
         action="store_true",
-        help="report cache age without connecting or updating",
+        help="report cache age without connecting; with --task serves offline_cached / offline_empty",
     )
     args = p.parse_args()
     path = args.output
-    lookup_warnings = []
+    lookup_warnings: list[str] = []
     if args.task and not args.offline:
-        report = task_research(args.task)
+        report = task_research(
+            args.task,
+            privacy=args.privacy,
+            license_filter=args.license_filter,
+            optimize=args.optimize,
+            inventory_path=args.inventory,
+            compact=args.compact,
+            explain=args.explain,
+        )
         lookup_warnings = report["warnings"]
         if report["network_status"] != "offline":
             print(json.dumps(report, indent=2))
@@ -1183,11 +2859,25 @@ def main():
                 if (report["candidates"] or report["closed_source_candidates"])
                 else 1
             )
+
     previous, cache_warnings = _load_cache(path)
-    feeds = {}
-    feed_errors = {}
+    if args.offline and args.task:
+        offline_report = _offline_task_report(
+            args.task,
+            previous,
+            cache_warnings,
+            path,
+            privacy=args.privacy,
+            license_filter=args.license_filter,
+            compact=args.compact,
+        )
+        print(json.dumps(offline_report, indent=2))
+        return 0
+
+    feeds: dict[str, list[Any]] = {}
+    feed_errors: dict[str, str] = {}
     if not args.offline and not args.task:
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=6) as pool:
             feeds = dict(
                 zip(URLS, pool.map(lambda k: fetch(k, URLS, feed_errors), URLS))
             )
@@ -1202,6 +2892,7 @@ def main():
             json.dumps(
                 dict(
                     network_status="offline",
+                    unverified_offline=True,
                     authority="research only",
                     attempted_at=datetime.now(timezone.utc).isoformat(),
                     task=args.task,

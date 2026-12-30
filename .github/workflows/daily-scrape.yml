@@ -56,8 +56,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install playwright
-          playwright install chromium
 
       - name: Initialize database (if needed)
         run: |
@@ -68,16 +66,28 @@ jobs:
       - name: Run migrations
         run: python migrations/migrate.py
 
-      - name: Run scrapers
-        continue-on-error: true  # Don't fail if some scrapers timeout
+      - name: Run scrapers (fail loudly on empty core leaderboards)
         run: |
           python scrapers/run_all.py --export
+
+      - name: Validate non-empty export and Civitai retirement
+        run: |
+          python - <<'EOF'
+          import json
+          from pathlib import Path
+          export = json.loads(Path("data/sota_export.json").read_text(encoding="utf-8"))
+          models = export.get("models") or []
+          assert len(models) > 0, "sota_export.json has 0 models"
+          civitai_sota = [m for m in models if (m.get("source") or "").lower() == "civitai"]
+          assert not civitai_sota, f"Retired Civitai rows leaked into SOTA export: {len(civitai_sota)}"
+          print(f"Verified sota_export.json: {len(models)} SOTA models, 0 Civitai SOTA rows.")
+          EOF
 
       - name: Commit updated data
         run: |
           git config --local user.email "github-actions[bot]@users.noreply.github.com"
           git config --local user.name "github-actions[bot]"
-          git add data/sota.db data/sota_export.json data/sota_export.csv data/*.json
+          git add data/sota.db data/sota_export.json data/sota_export.csv data/lmarena_latest.json
           git diff --staged --quiet || git commit -m "chore: daily SOTA data update $(date -u +%Y-%m-%d)"
 
       - name: Push changes
@@ -107,10 +117,8 @@ jobs:
             Weekly SOTA data release.
 
             Updated data from:
-            - LMArena (Chatbot Arena Elo rankings)
-            - Artificial Analysis (LLM benchmarks)
-            - HuggingFace (Open LLM Leaderboard)
-            - Civitai (Image generation models)
+            - LMArena HF Leaderboard Dataset (text, text-to-image, image-edit, text-to-video, image-to-video)
+            - HuggingFace (Open LLM Leaderboard & trending models)
 
             Files:
             - `sota_export.json` - Full data export

@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "verified_at": "2026-12-30",
+  "max_age_days": 14,
+  "sources": {
+    "artificial_analysis_t2i": "https://artificialanalysis.ai/image/leaderboard/text-to-image",
+    "artificial_analysis_edit": "https://artificialanalysis.ai/image/leaderboard/editing",
+    "artificial_analysis_t2v": "https://artificialanalysis.ai/video/leaderboard/text-to-video",
+    "artificial_analysis_i2v": "https://artificialanalysis.ai/video/leaderboard/image-to-video",
+    "lmarena_hf_dataset": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
+  },
+  "aa_elo": {
+    "t2i": {
+      "GPT Image 2.6 Sunburst (max)": {"elo": 1265.42, "rank": 1, "ci_low": 1252, "ci_high": 1278, "price_per_1k_images_usd": 210.72},
+      "GPT Image 2.6 Flare (max)": {"elo": 1228.86, "rank": 2, "ci_low": 1218, "ci_high": 1240, "price_per_1k_images_usd": 210.72},
+      "Nano Banana 3": {"elo": 1213.55, "rank": 5, "ci_low": 1201, "ci_high": 1227},
+      "MAI-Image-2.7": {"elo": 1205.95, "rank": 6, "ci_low": 1194, "ci_high": 1218},
+      "Muse Image 2": {"elo": 1185.73, "rank": 8, "ci_low": 1171, "ci_high": 1201},
+      "FLUX 3.1 Image (Fast)": {"elo": 1185.44, "rank": 9, "ci_low": 1173, "ci_high": 1197},
+      "FLUX 3.1 Image (Quality)": {"elo": 1182.96, "rank": 10, "ci_low": 1171, "ci_high": 1195},
+      "Kling Image 4.0": {"elo": 1178.36, "rank": 11, "ci_low": 1167, "ci_high": 1189},
+      "Grok Imagine Image 2.0": {"elo": 1166.0, "rank": 14, "ci_low": 1155, "ci_high": 1177},
+      "Seedream 5.5": {"elo": 1134.1, "rank": 18, "ci_low": 1123, "ci_high": 1145},
+      "H3-Image": {"elo": 1064.25, "rank": 31, "ci_low": 1051, "ci_high": 1077, "open_weights": true},
+      "Qwen-Image-2.1": {"elo": 1045.75, "rank": 33, "ci_low": 1035, "ci_high": 1057, "open_weights": true},
+      "FLUX 3 Image Klein": {"elo": 1037.42, "rank": 35, "ci_low": 1026, "ci_high": 1048, "open_weights": true},
+      "Recraft V4.1 Utility": {"elo": 1025.2, "rank": 43, "ci_low": 1015, "ci_high": 1035},
+      "Ideogram 4.0 (Quality)": {"elo": 1023.86, "rank": 45, "ci_low": 1015, "ci_high": 1033, "open_weights": true},
+      "FLUX.2 [dev]": {"elo": 1000.0, "rank": 58, "ci_low": 1000, "ci_high": 1000, "open_weights": true},
+      "Cosmos3-Super-Text2Image (agentic)": {"elo": 996.91, "rank": 61, "ci_low": 988, "ci_high": 1006, "open_weights": true},
+      "Ideogram 4.6 (High)": {"elo": 984.66, "rank": 68, "ci_low": 973, "ci_high": 997},
+      "HiDream-O1-Image": {"elo": 979.49, "rank": 73, "ci_low": 970, "ci_high": 988, "open_weights": true},
+      "Z-Image Turbo": {"elo": 934.54, "rank": 80, "ci_low": 925, "ci_high": 945, "open_weights": true},
+      "FLUX.2 [klein] 9B": {"elo": 928.52, "rank": 81, "ci_low": 919, "ci_high": 939, "open_weights": true},
+      "FLUX.2 [klein] 4B": {"elo": 835.46, "rank": 85, "ci_low": 823, "ci_high": 847, "open_weights": true}
+    },
+    "edit": {
+      "MAI-Image-2.7": {"elo": 1219.88, "rank": 1, "ci_low": 1207, "ci_high": 1233, "price_per_1k_images_usd": 34.82},
+      "GPT Image 2.6 Sunburst (max)": {"elo": 1213.6, "rank": 2, "ci_low": 1202, "ci_high": 1226, "price_per_1k_images_usd": 210.72},
+      "GPT Image 2.6 Flare (max)": {"elo": 1207.31, "rank": 3, "ci_low": 1195, "ci_high": 1219, "price_per_1k_images_usd": 210.72},
+      "Nano Banana 3": {"elo": 1189.32, "rank": 6, "ci_low": 1176, "ci_high": 1202},
+      "Kling Image 4.0": {"elo": 1181.04, "rank": 7, "ci_low": 1169, "ci_high": 1193},
+      "FLUX 3.1 Image (Quality)": {"elo": 1167.19, "rank": 9, "ci_low": 1155, "ci_high": 1179},
+      "Muse Image 2": {"elo": 1162.27, "rank": 11, "ci_low": 1147, "ci_high": 1177},
+      "Krea 3 (Ultra)": {"elo": 1157.93, "rank": 12, "ci_low": 1146, "ci_high": 1170},
+      "Seedream 5.5": {"elo": 1154.3, "rank": 14, "ci_low": 1142, "ci_high": 1166},
+      "H3-Image": {"elo": 1130.97, "rank": 21, "ci_low": 1118, "ci_high": 1144, "open_weights": true},
+      "Ideogram 4.6 (High)": {"elo": 1088.75, "rank": 33, "ci_low": 1076, "ci_high": 1102},
+      "Qwen-Image-2.1": {"elo": 1082.39, "rank": 35, "ci_low": 1071, "ci_high": 1093, "open_weights": true},
+      "FLUX 3 Image Klein": {"elo": 1063.57, "rank": 40, "ci_low": 1052, "ci_high": 1076, "open_weights": true},
+      "FLUX.2 [klein] 9B": {"elo": 1008.85, "rank": 53, "ci_low": 998, "ci_high": 1020, "open_weights": true},
+      "FLUX.2 [dev]": {"elo": 1000.0, "rank": 57, "ci_low": 1000, "ci_high": 1000, "open_weights": true},
+      "FLUX.2 [klein] 4B": {"elo": 934.9, "rank": 62, "ci_low": 921, "ci_high": 949, "open_weights": true}
+    },
+    "t2v": {
+      "Kling 4.5 Preview": {"elo": 1270.34, "rank": 1, "ci_low": 1256, "ci_high": 1284, "price_per_min_usd": 14.76},
+      "Muse Video 2 (720p)": {"elo": 1261.53, "rank": 2, "ci_low": 1249, "ci_high": 1275, "price_per_min_usd": 4.8},
+      "Dreamina Seedance 2.6": {"elo": 1236.36, "rank": 3, "ci_low": 1222, "ci_high": 1250, "price_per_min_usd": 37.32},
+      "PixVerse V7": {"elo": 1207.34, "rank": 4, "ci_low": 1194, "ci_high": 1220, "price_per_min_usd": 8.45},
+      "HappyWan": {"elo": 1195.37, "rank": 5, "ci_low": 1181, "ci_high": 1209, "price_per_min_usd": 12.0},
+      "Wan 3.0": {"elo": 1169.46, "rank": 8, "ci_low": 1158, "ci_high": 1180},
+      "MiniMax H3 (768p)": {"elo": 1160.99, "rank": 9, "ci_low": 1150, "ci_high": 1172, "open_weights": true},
+      "MAGI-2": {"elo": 1148.68, "rank": 14, "ci_low": 1137, "ci_high": 1161, "open_weights": true},
+      "Gemini Omni Flash 1.2": {"elo": 1148.12, "rank": 15, "ci_low": 1137, "ci_high": 1159},
+      "FLUX 3.1 (Quality)": {"elo": 1097.08, "rank": 26, "ci_low": 1083, "ci_high": 1111},
+      "Grok Imagine Video 1.5": {"elo": 1048.67, "rank": 28, "ci_low": 1038, "ci_high": 1060},
+      "Veo 3.1": {"elo": 960.01, "rank": 37, "ci_low": 948, "ci_high": 972},
+      "LTX-2.5 Fast": {"elo": 933.9, "rank": 40, "ci_low": 922, "ci_high": 946, "open_weights": true},
+      "LTX-2.5 Pro": {"elo": 931.45, "rank": 41, "ci_low": 919, "ci_high": 943, "open_weights": true},
+      "LTX-2.3 Pro": {"elo": 876.77, "rank": 44, "ci_low": 865, "ci_high": 889, "open_weights": true}
+    },
+    "i2v": {
+      "Kling 4.5 Preview": {"elo": 1245.9, "rank": 1, "ci_low": 1231, "ci_high": 1261, "price_per_min_usd": 14.76},
+      "Dreamina Seedance 2.6": {"elo": 1216.72, "rank": 2, "ci_low": 1202, "ci_high": 1232, "price_per_min_usd": 37.32},
+      "PixVerse V7": {"elo": 1186.38, "rank": 3, "ci_low": 1173, "ci_high": 1199, "price_per_min_usd": 8.45},
+      "Muse Video 2 (720p)": {"elo": 1184.71, "rank": 4, "ci_low": 1172, "ci_high": 1198, "price_per_min_usd": 4.8},
+      "HappyWan": {"elo": 1183.75, "rank": 5, "ci_low": 1169, "ci_high": 1199, "price_per_min_usd": 12.0},
+      "MAGI-2": {"elo": 1155.93, "rank": 7, "ci_low": 1144, "ci_high": 1168, "open_weights": true},
+      "MiniMax H3 (768p)": {"elo": 1131.2, "rank": 13, "ci_low": 1119, "ci_high": 1143, "open_weights": true},
+      "MiniMax H3 Max": {"elo": 1113.75, "rank": 20, "ci_low": 1102, "ci_high": 1126},
+      "Wan 3.0": {"elo": 1106.56, "rank": 22, "ci_low": 1095, "ci_high": 1119},
+      "FLUX 3.1 (Quality)": {"elo": 1062.29, "rank": 28, "ci_low": 1047, "ci_high": 1077},
+      "Grok Imagine Video 1.5": {"elo": 1041.13, "rank": 31, "ci_low": 1029, "ci_high": 1053},
+      "Veo 3.1": {"elo": 947.95, "rank": 38, "ci_low": 936, "ci_high": 960},
+      "LTX-2.5 Pro": {"elo": 913.97, "rank": 43, "ci_low": 901, "ci_high": 927, "open_weights": true},
+      "LTX-2.3 Pro": {"elo": 836.44, "rank": 46, "ci_low": 822, "ci_high": 850, "open_weights": true}
+    }
+  },
+  "direct_only_models": [
+    {
+      "id": "midjourney/v7",
+      "name": "Midjourney v7",
+      "provider": "midjourney",
+      "tasks": ["editorial", "photo", "anime", "product"],
+      "deployment": "direct-only",
+      "license_class": "proprietary",
+      "commercial": "requires paid Midjourney plan; check revenue tier ToS",
+      "privacy": "external service — never upload private/restricted IP",
+      "source": "https://docs.midjourney.com/",
+      "notes": "Not available via OpenRouter or fal.ai; direct web/Discord workflow only.",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "reve/reve-2.1",
+      "name": "Reve 2.1",
+      "provider": "reve",
+      "tasks": ["photo", "editorial", "product", "edit"],
+      "deployment": "direct-only",
+      "license_class": "proprietary",
+      "lmarena_t2i_elo": 1301.5,
+      "commercial": "review Reve ToS & spend budget",
+      "privacy": "external API — never upload private/restricted IP",
+      "source": "https://reve.art/",
+      "notes": "Ranked #12 overall on LMArena text-to-image (Elo 1301.5); not listed on OpenRouter.",
+      "verified_at": "2026-12-30"
+    },
+    {
+      "id": "adobe/firefly-image-4",
+      "name": "Adobe Firefly (Direct Enterprise)",
+      "provider": "adobe",
+      "tasks": ["photo", "product", "editorial", "edit"],
+      "deployment": "direct-only",
+      "license_class": "proprietary",
+      "commercial": "commercially indemnified licensed-training tier; review Adobe Firefly Services ToS",
+      "privacy": "external API — never upload private/restricted IP unless enterprise NDA cleared",
+      "source": "https://developer.adobe.com/firefly-services/",
+      "notes": "Direct Adobe Firefly Services API; relevant when licensed-dataset IP indemnification is required.",
+      "verified_at": "2026-12-30"
+    }
+  ],
+  "rtx5090_vram_receipts": {
+    "host": "solapsvs",
+    "gpu": "NVIDIA GeForce RTX 5090 (32 GB, safe cap 29,346 MiB)",
+    "measured": {
+      "Qwen/Qwen-Image-Edit-2511": {
+        "peak_vram_gib": 23.3,
+        "vram_status": "measured_fits",
+        "quantization": "fp8mixed",
+        "verified_at": "2026-12-23",
+        "notes": "Measured on solapsvs ComfyUI Blackwell v0.47.5"
+      },
+      "Qwen/Qwen-Image-2512": {
+        "peak_vram_gib": 22.0,
+        "vram_status": "measured_fits",
+        "quantization": "fp8_e4m3fn",
+        "verified_at": "2026-12-23",
+        "notes": "Measured on solapsvs ComfyUI Blackwell v0.47.5"
+      }
+    },
+    "default_unmeasured_status": "unmeasured"
+  }
+}
