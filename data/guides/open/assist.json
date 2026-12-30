@@ -1,0 +1,321 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "facebook/sam3.1",
+      "display_name": "SAM 3.1 (Multiplex Segmentation)",
+      "family": "sam",
+      "version": "3.1",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Gated upstream repo (facebook/sam3.1, gated=manual) and Comfy-Org/sam3.1 carry Meta SAM License (pinned LICENSE); verify commercial scope before external shipping.",
+      "tasks": [
+        "segment",
+        "edit",
+        "product"
+      ],
+      "vendor_ids": {
+        "huggingface": "facebook/sam3.1",
+        "huggingface_native": "Comfy-Org/sam3.1",
+        "github": "facebookresearch/sam3"
+      },
+      "aliases": [
+        "facebook/sam3.1",
+        "Comfy-Org/sam3.1",
+        "sam3.1",
+        "sam 3.1",
+        "sam3.1_multiplex_fp16",
+        "sam3.1_multiplex_fp16.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "checkpoints/sam3.1_multiplex_fp16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Comfy-Org/sam3.1 repack metadata and LICENSE",
+          "repo": "Comfy-Org/sam3.1",
+          "pinned_sha": "7bb8374780a725b4353ed31f3a9395c9742b5621",
+          "pinned_last_modified": "2026-09-23T08:00:52.000Z",
+          "url": "https://huggingface.co/Comfy-Org/sam3.1/blob/7bb8374780a725b4353ed31f3a9395c9742b5621/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "facebookresearch/sam3 upstream README (SAM 3.1 release)",
+          "repo": "facebookresearch/sam3",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "9f22cb976fb6e38dad5bb34940fad852dd897d0e",
+          "pinned_date": "2026-03-27T17:18:58Z",
+          "historical_pin": false,
+          "url": "https://github.com/facebookresearch/sam3/blob/9f22cb976fb6e38dad5bb34940fad852dd897d0e/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "short noun-phrase concept prompts (e.g. 'character', 'red jacket', 'shoe') plus optional point/box prompts",
+        "negative_prompt": "use negative point clicks or mask exclusion rather than long text negatives",
+        "reference_syntax": "image or video frames + concept text / box / point coordinates",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "precision": "fp16 multiplex",
+          "usage": "mask isolation prior to multi-view editing or alpha compositing"
+        }
+      },
+      "runtime_pitfalls": [
+        "Non-generative segmentation/masking assist tool \u2014 use to isolate subjects onto #FFFFFF/#D4D4D4 before Qwen-Image-Edit-2511 or FLUX edits.",
+        "Keep text prompts concise (1-4 word object/concept nouns), not full scene sentences."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Pass concise object/concept noun phrases (e.g., 'standing warrior', 'ceramic mug') and optional positive/negative point or box coordinates.",
+        "Use SAM 3.1 on solapsvs (sam3.1_multiplex_fp16.safetensors) to cleanly isolate characters/products onto neutral backgrounds before image editing or relighting.",
+        "Never treat SAM 3.1 as a generative image model; pair its masks with an editor or print pipeline."
+      ],
+      "do_not_confuse_with": [
+        "SAM 2 / SAM 1: older segmentation models lacking SAM 3/3.1 open-vocabulary multiplex concept prompting."
+      ],
+      "unknowns": [
+        "Peak RTX 5090 VRAM on solapsvs for video multiplex tracking is unmeasured."
+      ]
+    },
+    {
+      "canonical_id": "teemosliang/SDPose-Wholebody",
+      "display_name": "SDPose Wholebody (133-Keypoint Pose Estimator)",
+      "family": "sdpose",
+      "version": "wholebody",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "permissive_mit",
+      "license_note": "MIT license verified in teemosliang/SDPose-Wholebody card metadata, Comfy-Org/SDPose, and upstream t-s-liang/SDPose-OOD.",
+      "tasks": [
+        "pose",
+        "edit",
+        "anime"
+      ],
+      "vendor_ids": {
+        "huggingface": "teemosliang/SDPose-Wholebody",
+        "huggingface_native": "Comfy-Org/SDPose",
+        "github": "t-s-liang/SDPose-OOD"
+      },
+      "aliases": [
+        "teemosliang/SDPose-Wholebody",
+        "Comfy-Org/SDPose",
+        "sdpose-wholebody",
+        "sdpose",
+        "sdpose_wholebody_fp16",
+        "sdpose_wholebody_fp16.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "checkpoints/sdpose_wholebody_fp16.safetensors",
+        "diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face teemosliang/SDPose-Wholebody model card",
+          "repo": "teemosliang/SDPose-Wholebody",
+          "pinned_sha": "0c8153e39458bc8ae87fb68790c141bf0f03c11b",
+          "pinned_last_modified": "2025-10-13T17:13:41.000Z",
+          "url": "https://huggingface.co/teemosliang/SDPose-Wholebody/blob/0c8153e39458bc8ae87fb68790c141bf0f03c11b/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "t-s-liang/SDPose-OOD upstream README",
+          "repo": "t-s-liang/SDPose-OOD",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "aa88333e704a29176cc83318286096bb1e007fda",
+          "pinned_date": "2026-12-24T11:15:02Z",
+          "historical_pin": false,
+          "url": "https://github.com/t-s-liang/SDPose-OOD/blob/aa88333e704a29176cc83318286096bb1e007fda/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "no text prompt \u2014 image/video input only (outputs wholebody pose skeleton for ControlNet / Wan-Animate / HiDream)",
+        "negative_prompt": null,
+        "reference_syntax": "subject crop resized to 1024x768 (H x W) via person detector (rt_detr_v4-x-hgnet_fp16 on solapsvs)",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "input_resolution_hxw": "1024x768",
+          "detector": "rt_detr_v4-x-hgnet_fp16"
+        }
+      },
+      "runtime_pitfalls": [
+        "Non-generative pose extractor specialized for out-of-distribution / anime / stylized characters (1024x768 HxW crop).",
+        "Pair with diffusion_models/rt_detr_v4-x-hgnet_fp16.safetensors detector on solapsvs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "SDPose-Wholebody takes NO text prompt; feed reference images/frames through person detection (rt_detr_v4-x-hgnet_fp16) cropped to 1024x768 (HxW).",
+        "Use extracted wholebody skeletons as structural conditioning for pose-locked anime/game character sheets or Wan-Animate-2."
+      ],
+      "do_not_confuse_with": [
+        "DWPose / OpenPose legacy detectors: weaker on stylized/anime out-of-distribution character art."
+      ],
+      "unknowns": [
+        "Standalone LICENSE file absent in HF revision 0c8153e3 (MIT stated in README & GitHub repo)."
+      ]
+    },
+    {
+      "canonical_id": "ByteDance-Seed/SeedVR2-7B",
+      "display_name": "SeedVR2 7B (One-Step Restoration/Upscaler)",
+      "family": "seedvr2",
+      "version": "2-7b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata and upstream ByteDance-Seed/SeedVR state Apache-2.0 (gated=false), but standalone LICENSE file is absent in pinned HF revision eb0c4281; verify before commercial release.",
+      "tasks": [
+        "upscale"
+      ],
+      "vendor_ids": {
+        "huggingface": "ByteDance-Seed/SeedVR2-7B",
+        "huggingface_native": "Comfy-Org/SeedVR2",
+        "github": "ByteDance-Seed/SeedVR"
+      },
+      "aliases": [
+        "ByteDance-Seed/SeedVR2-7B",
+        "Comfy-Org/SeedVR2",
+        "seedvr2-7b",
+        "seedvr2",
+        "seedvr2_7b_int8_convrot",
+        "seedvr2_7b_int8_convrot.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/seedvr2_7b_int8_convrot.safetensors",
+        "vae/seedvr2_ema_vae_fp16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face ByteDance-Seed/SeedVR2-7B model card",
+          "repo": "ByteDance-Seed/SeedVR2-7B",
+          "pinned_sha": "eb0c4281d41ba3767d4f14370f0e37e9e9180c16",
+          "pinned_last_modified": "2025-07-14T17:27:06.000Z",
+          "url": "https://huggingface.co/ByteDance-Seed/SeedVR2-7B/blob/eb0c4281d41ba3767d4f14370f0e37e9e9180c16/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "no text prompt \u2014 one-step diffusion adversarial image/video restoration & upscaling",
+        "negative_prompt": null,
+        "reference_syntax": "low-res image or video frames only",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 1,
+          "cfg": 1.0,
+          "vae": "seedvr2_ema_vae_fp16"
+        }
+      },
+      "runtime_pitfalls": [
+        "One-step restoration model \u2014 do NOT run multi-step CFG denoising schedules.",
+        "Must pair seedvr2_7b_int8_convrot with vae/seedvr2_ema_vae_fp16.safetensors on solapsvs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "SeedVR2-7B is a prompt-free one-step diffusion restorer/upscaler for still keyframes and video frames.",
+        "Pair diffusion_models/seedvr2_7b_int8_convrot.safetensors with vae/seedvr2_ema_vae_fp16.safetensors; use tiled VAE/chunking on high-res video to stay under 32 GB RTX 5090 limits."
+      ],
+      "do_not_confuse_with": [
+        "kopper/RelayVSR: dedicated x2/x4 video super-resolution sibling."
+      ],
+      "unknowns": [
+        "Peak RTX 5090 VRAM on solapsvs for 4K still vs multi-frame video restoration is unmeasured."
+      ]
+    },
+    {
+      "canonical_id": "kopper/RelayVSR",
+      "display_name": "RelayVSR (x2 / x4 Video Super-Resolution)",
+      "family": "relayvsr",
+      "version": "1",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "permissive_apache_2_0",
+      "license_note": "Apache-2.0 with verified standalone LICENSE file in pinned HF revision 751954dc (gated=false).",
+      "tasks": [
+        "upscale"
+      ],
+      "vendor_ids": {
+        "huggingface": "kopper/RelayVSR",
+        "huggingface_native": "Comfy-Org/RelayVSR"
+      },
+      "aliases": [
+        "kopper/RelayVSR",
+        "Comfy-Org/RelayVSR",
+        "relayvsr",
+        "relayvsr_x2",
+        "relayvsr_x4",
+        "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "relayvsr_x4_int8_convrot.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "diffusion_models/relayvsr_x4_int8_convrot.safetensors",
+        "vae/relayvsr_flash_vae_x2_fp32.safetensors",
+        "vae/relayvsr_flash_vae_x4_fp32.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face kopper/RelayVSR model card and LICENSE",
+          "repo": "kopper/RelayVSR",
+          "pinned_sha": "751954dc8adf34aa1d636a39fc548b9089703c85",
+          "pinned_last_modified": "2026-11-13T05:04:59.000Z",
+          "url": "https://huggingface.co/kopper/RelayVSR/blob/751954dc8adf34aa1d636a39fc548b9089703c85/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "no text prompt \u2014 dedicated x2 or x4 video super-resolution upscaler",
+        "negative_prompt": null,
+        "reference_syntax": "low-res video frames input only",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "x2": {
+          "model": "relayvsr_x2_lightx2v_int8_convrot",
+          "vae": "relayvsr_flash_vae_x2_fp32"
+        },
+        "x4": {
+          "model": "relayvsr_x4_int8_convrot",
+          "vae": "relayvsr_flash_vae_x4_fp32"
+        }
+      },
+      "runtime_pitfalls": [
+        "Strictly match x2 model with relayvsr_flash_vae_x2_fp32 and x4 model with relayvsr_flash_vae_x4_fp32 \u2014 mismatched VAEs fail."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "RelayVSR requires NO text prompt; feed generated low-res video clips into the x2 or x4 pipeline.",
+        "Always pair x2 transformer with relayvsr_flash_vae_x2_fp32 and x4 transformer with relayvsr_flash_vae_x4_fp32."
+      ],
+      "do_not_confuse_with": [
+        "ByteDance-Seed/SeedVR2-7B: general one-step diffusion image/video restorer."
+      ],
+      "unknowns": [
+        "Peak RTX 5090 VRAM on solapsvs for x4 4K video super-resolution is unmeasured."
+      ]
+    }
+  ]
+}

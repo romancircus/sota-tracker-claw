@@ -1,0 +1,308 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "Qwen/Qwen-Image-Edit-2511",
+      "display_name": "Qwen-Image-Edit-2511",
+      "family": "qwen-image-edit",
+      "version": "2511",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata lists apache-2.0 (gated=false) and upstream code repo QwenLM/Qwen-Image carries Apache-2.0, but no standalone LICENSE file exists in the pinned HF revision 6f3ccc0b; manual legal verification required before external commercial release.",
+      "tasks": [
+        "edit",
+        "anime"
+      ],
+      "vendor_ids": {
+        "huggingface": "Qwen/Qwen-Image-Edit-2511"
+      },
+      "aliases": [
+        "Qwen/Qwen-Image-Edit-2511",
+        "qwen-image-edit-2511",
+        "qwen image edit 2511",
+        "qwen_image_edit_2511",
+        "qwen_image_edit_2511_fp8mixed",
+        "qwen_image_edit_2511_fp8mixed.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Qwen/Qwen-Image-Edit-2511 model card",
+          "repo": "Qwen/Qwen-Image-Edit-2511",
+          "pinned_sha": "6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9",
+          "pinned_last_modified": "2025-12-23T13:13:52.000Z",
+          "url": "https://huggingface.co/Qwen/Qwen-Image-Edit-2511/blob/6f3ccc0b56e431dc6a0c2b2039706d7d26f22cb9/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "QwenLM/Qwen-Image upstream edit reference (2509 baseline + multi-image rules)",
+          "repo": "QwenLM/Qwen-Image",
+          "path": "Qwen-Image-Edit-2509.md",
+          "branch": "main",
+          "pinned_commit": "7c85e47b7f04528bc15790330b7b86e905066341",
+          "pinned_date": "2025-09-22T17:32:46Z",
+          "historical_pin": false,
+          "url": "https://github.com/QwenLM/Qwen-Image/blob/7c85e47b7f04528bc15790330b7b86e905066341/Qwen-Image-Edit-2509.md"
+        }
+      ],
+      "prompt_rules": [
+        "Write clear natural-language edit instructions (English or Chinese) stating exact subject placement, pose/action changes, and what must remain unchanged.",
+        "For multi-image composition via QwenImageEditPlusPipeline, pass image=[image1, image2, ...] (1-3 reference images optimal per upstream 2509/2511 lineage) and isolate subjects onto clean neutral grounds (#FFFFFF / #D4D4D4) before multi-view or pose edits to prevent background tint bleed.",
+        "Official Diffusers reference defaults: true_cfg_scale=4.0, guidance_scale=1.0, num_inference_steps=40, negative_prompt=' ' (single space, not heavy keyword-stuffed negative prompts).",
+        "Quote exact target text when performing typography edits and explicitly specify font/color/material preservation.",
+        "For 32 GB RTX 5090 (solapsvs) local fp8 runs, keep CLIPLoader on CPU (measured ~22.7-23.3 GiB vs OOM >29.3 GiB on GPU CLIP) and verify pose shifts with silhouette IoU <= 0.92 plus visual inspection."
+      ],
+      "do_not_confuse_with": [
+        "Qwen/Qwen-Image-Edit-2509 (d3968ef9): older monthly iteration with higher image drift and no integrated community LoRAs.",
+        "QwenLM/Qwen-Image-2.1 (9bc59e90): separate newer repo carrying a NON-COMMERCIAL ONLY license (FOR NON-COMMERCIAL PURPOSES ONLY) \u2014 do NOT treat its prompt rewriter/weights as Apache-2.0."
+      ],
+      "unknowns": [
+        "Official blog link listed in README (https://qwenlm.github.io/blog/qwen-image-edit-2511/) returned HTTP 404 on 2026-12-24; primary written guidance currently relies on the HF README and QwenLM/Qwen-Image repo.",
+        "Standalone LICENSE file is absent in HF revision 6f3ccc0b (only YAML frontmatter license: apache-2.0 and upstream code repo Apache-2.0 LICENSE)."
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/qwen_image_edit_2511_fp8mixed.safetensors",
+        "loras/Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors",
+        "loras/Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors",
+        "model_patches/qwen_image_canny_diffsynth_controlnet.safetensors",
+        "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "vae/qwen_image_vae.safetensors"
+      ],
+      "runtime_pitfalls": [
+        "ComfyUI 32 GB RTX 5090: CLIPLoader MUST use device='cpu' (GPU CLIP OOMs >29.3 GiB vs 22.7-23.3 GiB on CPU CLIP).",
+        "Isolate reference backgrounds onto flat neutral grounds (#FFFFFF/#D4D4D4) before multi-view/pose edits to avoid tint bleed.",
+        "Verify pose shifts with silhouette IoU <= 0.92; add qwen_image_canny_diffsynth_controlnet if pose locks."
+      ],
+      "vram_receipts": [
+        {
+          "host": "solapsvs",
+          "gpu": "RTX 5090 32GB",
+          "quant": "fp8mixed + CPU CLIPLoader",
+          "peak_gib": 23.3,
+          "measured_range_gib": "22.7-23.3",
+          "measured_at": "2026-12-22",
+          "verified": true
+        }
+      ],
+      "prompt_syntax": {
+        "style": "natural-prose-edit (English or Chinese; state what changes and what stays locked)",
+        "negative_prompt": "single space ' ' (avoid keyword-stuffed negatives)",
+        "reference_syntax": "image=[image1, image2, ...] (1-3 refs optimal; isolate subjects on #FFFFFF/#D4D4D4)",
+        "text_rendering": "quote exact target text and specify font/color/material preservation",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 40,
+          "true_cfg_scale": 4.0,
+          "guidance_scale": 1.0,
+          "shift": null
+        },
+        "fast_distilled": {
+          "lora": "Qwen-Image-Edit-2511-Lightning 4/8-step",
+          "steps": "4-8",
+          "cfg": 1.0
+        },
+        "resolutions": {
+          "multiple_of": 16,
+          "recommended": [
+            "1024x1024",
+            "832x1216"
+          ]
+        },
+        "max_references": 3
+      }
+    },
+    {
+      "canonical_id": "Qwen/Qwen-Image-2512",
+      "display_name": "Qwen-Image-2512",
+      "family": "qwen-image",
+      "version": "2512",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata lists apache-2.0 (gated=false) and upstream code repo QwenLM/Qwen-Image carries Apache-2.0, but no standalone LICENSE file exists in pinned HF revision 25468b98; manual legal verification required before external commercial release.",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime"
+      ],
+      "vendor_ids": {
+        "huggingface": "Qwen/Qwen-Image-2512"
+      },
+      "upstream_repo": "QwenLM/Qwen-Image",
+      "aliases": [
+        "Qwen/Qwen-Image-2512",
+        "qwen-image-2512",
+        "qwen image 2512",
+        "qwen_image_2512",
+        "qwen_image_2512_fp8_e4m3fn",
+        "qwen_image_2512_fp8_e4m3fn.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/qwen_image_2512_fp8_e4m3fn.safetensors",
+        "loras/Qwen-Image-2512-Lightning-4steps-V1.0-bf16.safetensors",
+        "loras/Qwen-Image-2512-Lightning-8steps-V1.0-bf16.safetensors",
+        "text_encoders/qwen_2.5_vl_7b_fp8_scaled.safetensors",
+        "vae/qwen_image_vae.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Qwen/Qwen-Image-2512 model card",
+          "repo": "Qwen/Qwen-Image-2512",
+          "pinned_sha": "25468b98e3276ca6700de15c6628e51b7de54a26",
+          "pinned_last_modified": "2025-12-31T09:47:56.000Z",
+          "url": "https://huggingface.co/Qwen/Qwen-Image-2512/blob/25468b98e3276ca6700de15c6628e51b7de54a26/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "detailed natural-language T2I description (English or Chinese)",
+        "negative_prompt": "supported (official Diffusers README uses concise artifact exclusions in CN/EN)",
+        "reference_syntax": "T2I only (use Qwen/Qwen-Image-Edit-2511 for multi-reference editing)",
+        "text_rendering": "enclose exact text in quotes and describe layout, typography style, and surface",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 50,
+          "true_cfg_scale": 4.0,
+          "shift": 7.0
+        },
+        "fast_distilled": {
+          "lora": "Qwen-Image-2512-Lightning 4/8-step",
+          "steps": "4-8",
+          "cfg": 1.0
+        },
+        "resolutions": {
+          "aspect_ratios": [
+            "1:1",
+            "16:9",
+            "9:16",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3"
+          ],
+          "recommended": [
+            "1328x1328",
+            "1664x928",
+            "832x1216"
+          ]
+        }
+      },
+      "runtime_pitfalls": [
+        "ComfyUI 32 GB RTX 5090: keep CLIPLoader on CPU (qwen_2.5_vl_7b_fp8_scaled) to maintain ~22.0 GiB peak VRAM.",
+        "Do not use Qwen-Image-2512 for image editing; switch to Qwen/Qwen-Image-Edit-2511."
+      ],
+      "vram_receipts": [
+        {
+          "host": "solapsvs",
+          "gpu": "RTX 5090 32GB",
+          "quant": "fp8_e4m3fn + CPU CLIPLoader",
+          "peak_gib": 22.0,
+          "measured_at": "2026-12-22",
+          "verified": true
+        }
+      ],
+      "prompt_rules": [
+        "Write rich descriptive T2I scenes in English or Chinese specifying subject, materials, lighting, camera framing, and quoted typography.",
+        "Official Diffusers reference uses num_inference_steps=50, true_cfg_scale=4.0 (or 4/8-step Lightning LoRAs at low CFG for fast previews), and explicit aspect_ratios presets.",
+        "Use Qwen-Image-2512 strictly for text-to-image; use Qwen/Qwen-Image-Edit-2511 for reference editing.",
+        "On solapsvs (32 GB RTX 5090), load qwen_2.5_vl_7b_fp8_scaled with CLIPLoader device='cpu' (measured ~22.0 GiB peak)."
+      ],
+      "do_not_confuse_with": [
+        "Qwen/Qwen-Image-Edit-2511: multi-reference image editing sibling.",
+        "QwenLM/Qwen-Image-2.1: separate NON-COMMERCIAL local repo.",
+        "qwen/qwen-image-3-pro: external hosted OpenRouter API (not private-IP safe)."
+      ],
+      "unknowns": [
+        "Standalone LICENSE file is absent in pinned HF revision 25468b98 (YAML frontmatter states apache-2.0); verify legal parity with upstream QwenLM/Qwen-Image LICENSE before commercial shipping."
+      ]
+    },
+    {
+      "canonical_id": "QwenLM/Qwen-Image-2.1",
+      "display_name": "Qwen-Image-2.1 Prompt Rewrite (Non-Commercial)",
+      "family": "qwen-image",
+      "version": "2.1",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "non-commercial",
+      "commercial_status": "blocked_non_commercial",
+      "license_note": "Repository LICENSE explicitly grants rights FOR NON-COMMERCIAL PURPOSES ONLY (research/evaluation); commercial use requires separate license from Qwen.",
+      "tasks": [
+        "edit",
+        "editorial"
+      ],
+      "vendor_ids": {
+        "github": "QwenLM/Qwen-Image-2.1"
+      },
+      "aliases": [
+        "QwenLM/Qwen-Image-2.1",
+        "qwen-image-2.1",
+        "qwen image 2.1"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "github_file",
+          "label": "QwenLM/Qwen-Image-2.1 LICENSE (non-commercial restriction)",
+          "repo": "QwenLM/Qwen-Image-2.1",
+          "path": "LICENSE",
+          "branch": "main",
+          "pinned_commit": "96d63f2ee74e24ff2f7b6bc3373ef9fe8c6adb5e",
+          "pinned_date": "2026-09-20T01:42:56Z",
+          "historical_pin": false,
+          "url": "https://github.com/QwenLM/Qwen-Image-2.1/blob/96d63f2ee74e24ff2f7b6bc3373ef9fe8c6adb5e/LICENSE"
+        },
+        {
+          "kind": "github_file",
+          "label": "QwenLM/Qwen-Image-2.1 prompt_rewrite README",
+          "repo": "QwenLM/Qwen-Image-2.1",
+          "path": "prompt_rewrite/README.md",
+          "branch": "main",
+          "pinned_commit": "2cd55eee82bf493749f08f900c081bf7908b58ef",
+          "pinned_date": "2026-09-20T09:22:20Z",
+          "historical_pin": false,
+          "url": "https://github.com/QwenLM/Qwen-Image-2.1/blob/2cd55eee82bf493749f08f900c081bf7908b58ef/prompt_rewrite/README.md"
+        }
+      ],
+      "prompt_rules": [
+        "NON-COMMERCIAL EVALUATION ONLY; do not adopt weights or prompt rewriter checkpoints into commercial workflows without a separate Qwen commercial license.",
+        "t2i and edit prompt-rewriter checkpoints are fine-tuned Qwen3.5-VL 9B with distinct non-interchangeable system prompts (system_prompt_t2i.txt vs system_prompt_edit.txt)."
+      ],
+      "do_not_confuse_with": [
+        "Qwen/Qwen-Image-Edit-2511 (6f3ccc0b): separate Apache-2.0 card-metadata open-weight editor (requires standalone license check, not Qwen-Image-2.1)."
+      ],
+      "unknowns": [
+        "Hosted OpenRouter qwen/qwen-image-2.1-pro and turbo are subject to separate hosted provider ToS and privacy limits."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "NON-COMMERCIAL ONLY \u2014 blocked under default --commercial mode."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "prompt-rewriter LLM (Qwen3.5-VL 9B) with distinct t2i vs edit system prompts",
+        "negative_prompt": null,
+        "reference_syntax": "separate system_prompt_t2i.txt vs system_prompt_edit.txt",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "model_type": "Qwen3.5-VL-9B prompt rewriter"
+        }
+      }
+    }
+  ]
+}

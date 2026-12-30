@@ -1,0 +1,299 @@
+{
+  "schema_version": 2,
+  "verified_at": "2026-12-30T07:00:00Z",
+  "default_max_age_days": 14,
+  "default_review_cadence_days": 30,
+  "authority": "prompting guidance only; never substitutes models or grants legal/budget/privacy approval",
+  "files": [
+    "open/qwen-image.json",
+    "open/flux.json",
+    "open/wan.json",
+    "open/ltx.json",
+    "open/minimax-h3.json",
+    "open/moss.json",
+    "open/z-image.json",
+    "open/mage-flow.json",
+    "open/hidream.json",
+    "open/sana.json",
+    "open/hunyuan.json",
+    "open/longcat.json",
+    "open/assist.json",
+    "closed/google.json",
+    "closed/bfl.json",
+    "closed/openai.json",
+    "closed/bytedance.json",
+    "closed/sourceful.json",
+    "closed/meta.json",
+    "closed/recraft.json",
+    "closed/alibaba.json",
+    "closed/minimax.json",
+    "closed/runway.json",
+    "closed/direct-only.json"
+  ],
+  "ambiguous_families": {
+    "nano banana": [
+      "gemini-nano-banana-3",
+      "gemini-nano-banana-2.1",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-lite-image",
+      "gemini-3-pro-image",
+      "gemini-2.5-flash-image"
+    ],
+    "nano-banana": [
+      "gemini-nano-banana-3",
+      "gemini-nano-banana-2.1",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-lite-image",
+      "gemini-3-pro-image",
+      "gemini-2.5-flash-image"
+    ],
+    "veo": [
+      "veo-3.1-generate-001",
+      "veo-3.1-lite-generate-001",
+      "veo-3.1-generate-preview",
+      "gemini-omni-1.2-flash"
+    ],
+    "veo 3": [
+      "veo-3.1-generate-001",
+      "veo-3.1-lite-generate-001",
+      "veo-3.1-generate-preview"
+    ],
+    "veo-3": [
+      "veo-3.1-generate-001",
+      "veo-3.1-lite-generate-001",
+      "veo-3.1-generate-preview"
+    ],
+    "gemini omni": [
+      "gemini-omni-1.2-flash"
+    ],
+    "omni": [
+      "gemini-omni-1.2-flash"
+    ],
+    "qwen-image": [
+      "Qwen/Qwen-Image-Edit-2511",
+      "Qwen/Qwen-Image-2512",
+      "QwenLM/Qwen-Image-2.1",
+      "qwen/qwen-image-3-pro"
+    ],
+    "qwen-image-edit": [
+      "Qwen/Qwen-Image-Edit-2511"
+    ],
+    "qwen image edit": [
+      "Qwen/Qwen-Image-Edit-2511"
+    ],
+    "flux": [
+      "black-forest-labs/flux-3-1-image",
+      "black-forest-labs/flux-3-1-video",
+      "black-forest-labs/flux-3-image-klein",
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/FLUX.2-dev"
+    ],
+    "flux 2": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/FLUX.2-dev"
+    ],
+    "flux-2": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/FLUX.2-dev"
+    ],
+    "flux.2": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/FLUX.2-dev"
+    ],
+    "flux2": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/FLUX.2-dev"
+    ],
+    "flux.2 klein": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B"
+    ],
+    "flux 2 klein": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B"
+    ],
+    "flux klein": [
+      "black-forest-labs/FLUX.2-klein-4B",
+      "black-forest-labs/FLUX.2-klein-9B",
+      "black-forest-labs/flux-3-image-klein"
+    ],
+    "flux 3": [
+      "black-forest-labs/flux-3-1-image",
+      "black-forest-labs/flux-3-1-video",
+      "black-forest-labs/flux-3-image-klein"
+    ],
+    "flux-3": [
+      "black-forest-labs/flux-3-1-image",
+      "black-forest-labs/flux-3-1-video",
+      "black-forest-labs/flux-3-image-klein"
+    ],
+    "flux 3.1": [
+      "black-forest-labs/flux-3-1-image",
+      "black-forest-labs/flux-3-1-video"
+    ],
+    "flux-3.1": [
+      "black-forest-labs/flux-3-1-image",
+      "black-forest-labs/flux-3-1-video"
+    ],
+    "hidream": [
+      "HiDream-ai/HiDream-O1-Image"
+    ],
+    "wan": [
+      "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-Animate-2-14B",
+      "alibaba/wan-3.0-prime",
+      "alibaba/happywan-prime"
+    ],
+    "wan 2.2": [
+      "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-Animate-2-14B"
+    ],
+    "wan2.2": [
+      "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "Wan-AI/Wan2.2-Animate-2-14B"
+    ],
+    "wan 3": [
+      "alibaba/wan-3.0-prime",
+      "alibaba/happywan-prime"
+    ],
+    "wan 3.0": [
+      "alibaba/wan-3.0-prime"
+    ],
+    "happywan": [
+      "alibaba/happywan-prime"
+    ],
+    "ltx": [
+      "Lightricks/LTX-2.5-Diffusers",
+      "Lightricks/LTX-2.3"
+    ],
+    "ltx 2": [
+      "Lightricks/LTX-2.5-Diffusers",
+      "Lightricks/LTX-2.3"
+    ],
+    "ltx-2": [
+      "Lightricks/LTX-2.5-Diffusers",
+      "Lightricks/LTX-2.3"
+    ],
+    "lightricks/ltx-2": [
+      "Lightricks/LTX-2.5-Diffusers",
+      "Lightricks/LTX-2.3"
+    ],
+    "gpt image": [
+      "openai/gpt-image-2.6-sunburst",
+      "openai/gpt-image-2.6-flare"
+    ],
+    "gpt image 2.6": [
+      "openai/gpt-image-2.6-sunburst",
+      "openai/gpt-image-2.6-flare"
+    ],
+    "gpt-image-2.6": [
+      "openai/gpt-image-2.6-sunburst",
+      "openai/gpt-image-2.6-flare"
+    ],
+    "sunburst": [
+      "openai/gpt-image-2.6-sunburst"
+    ],
+    "flare": [
+      "openai/gpt-image-2.6-flare"
+    ],
+    "seedance": [
+      "bytedance/seedance-2.6",
+      "bytedance/seedance-2.6-flash"
+    ],
+    "seedream": [
+      "bytedance-seed/seedream-5-5"
+    ],
+    "riverflow": [
+      "sourceful/riverflow-v2.7-pro"
+    ],
+    "muse": [
+      "meta/muse-image-2",
+      "meta/muse-video-2"
+    ],
+    "muse 2": [
+      "meta/muse-image-2",
+      "meta/muse-video-2"
+    ],
+    "recraft": [
+      "recraft/recraft-v4-vector",
+      "recraft/recraft-v4.1-pro",
+      "recraft/recraft-v4.1-pro-vector"
+    ],
+    "recraft v4": [
+      "recraft/recraft-v4-vector",
+      "recraft/recraft-v4.1-pro",
+      "recraft/recraft-v4.1-pro-vector"
+    ],
+    "recraft v4.1": [
+      "recraft/recraft-v4.1-pro",
+      "recraft/recraft-v4.1-pro-vector"
+    ],
+    "hailuo": [
+      "minimax/hailuo-3",
+      "minimax/hailuo-3-max"
+    ],
+    "runway": [
+      "runway/gen-4.5",
+      "runway/aleph-2"
+    ],
+    "aleph": [
+      "runway/aleph-2"
+    ],
+    "midjourney": [
+      "midjourney/v7"
+    ],
+    "kling": [
+      "kling/kling-4.5"
+    ],
+    "ideogram": [
+      "ideogram/ideogram-4.6"
+    ],
+    "mage-flow": [
+      "Comfy-Org/Mage-Flow",
+      "natalie5/Mage-Flow-Edit-Turbo"
+    ],
+    "mage flow": [
+      "Comfy-Org/Mage-Flow",
+      "natalie5/Mage-Flow-Edit-Turbo"
+    ],
+    "microsoft/mage": [
+      "Comfy-Org/Mage-Flow",
+      "natalie5/Mage-Flow-Edit-Turbo"
+    ],
+    "z-image": [
+      "Tongyi-MAI/Z-Image-Turbo"
+    ],
+    "sana-video": [
+      "Efficient-Large-Model/SANA-Video_2.5"
+    ],
+    "hunyuanvideo": [
+      "tencent/HunyuanVideo-1.5"
+    ],
+    "longcat-image-edit": [
+      "meituan-longcat/LongCat-Image-Edit-Turbo"
+    ]
+  },
+  "deprecated_patterns": [
+    {
+      "pattern": "^(?:google/)?imagen(?:[-_\\s.]?\\d+(?:\\.\\d+)?(?:[-_\\s.](?:generate|fast|ultra)[-_\\s.]?\\d*)?)?$",
+      "message": "Imagen models are shut down in the Gemini API per official Google AI docs (https://aistudio.google.com/docs/image-generation). Do not draft new Imagen requests; choose a verified Nano Banana version explicitly.",
+      "related_family": "nano banana"
+    },
+    {
+      "pattern": "^(?:google/)?veo[-_\\s.]?3\\.?1(?:[-_\\s.](?:fast|lite))?[-_\\s.]generate[-_\\s.]preview$",
+      "message": "Veo 3.1 Preview in the Gemini API was shut down on October 22, 2026. Choose Veo 3.1 GA (veo-3.1-generate-001 / veo-3.1-lite-generate-001) or Gemini Omni 1.2 Flash (gemini-omni-1.2-flash) explicitly.",
+      "related_family": "veo"
+    }
+  ]
+}

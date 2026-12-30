@@ -1,0 +1,300 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "alibaba/happywan-prime",
+      "display_name": "Alibaba HappyWan Prime",
+      "family": "wan-hosted",
+      "version": "happywan-prime",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v",
+        "multishot"
+      ],
+      "vendor_ids": {
+        "openrouter": "alibaba/happywan-prime"
+      },
+      "aliases": [
+        "alibaba/happywan-prime",
+        "alibaba/happywan-prime-20261207",
+        "happywan-prime",
+        "happywan prime"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Alibaba HappyWan Prime",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "alibaba/happywan-prime",
+          "pinned_canonical_slug": "alibaba/happywan-prime-20261207",
+          "pinned_capabilities": {
+            "resolutions": [
+              "480p",
+              "720p",
+              "1080p",
+              "4K"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "layered Wan 3.x script: Overview line -> Timed shot blocks (Shot 1 [0-3s]:) -> Dialogue (speaker: \"line\") -> Sound/Music -> Style -> Exclusions",
+        "negative_prompt": "explicit exclusions at end (e.g. 'No text, no subtitles')",
+        "reference_syntax": "first_frame + last_frame interpolation; reference citations (@Image 1 / @Video 1 on direct API)",
+        "text_rendering": null,
+        "audio_cues": "native synchronized audio (Dialogue: and Sound: lines)"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "2-45"
+        },
+        "resolutions": {
+          "supported": [
+            "480p",
+            "720p",
+            "1080p",
+            "4K"
+          ],
+          "aspect_ratios": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "21:9"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      },
+      "runtime_pitfalls": [
+        "External Alibaba hosted API (NOT private-IP safe; do not confuse with local Apache-2.0 Wan2.2 open weights on solapsvs)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Structure single- or multi-shot prompts in Alibaba's layered format: Overview line -> Timed Shot Blocks ('Shot 1 [0-3s]: ...') -> Spoken Dialogue with speaker cue -> Sound/Music -> Style/Lens -> Exclusions.",
+        "Supports 2-45s clips, 480p/720p/1080p/4K output, first_frame + last_frame interpolation, and native synchronized audio on OpenRouter.",
+        "Keep private/unreleased studio IP strictly off hosted Alibaba endpoints (use local Wan2.2 on solapsvs)."
+      ],
+      "do_not_confuse_with": [
+        "alibaba/wan-3.0-prime: capped at 1080p and 2-30s (NO 4K).",
+        "Wan-AI/Wan2.2-TI2V-5B-Diffusers and Wan2.2-I2V-A14B: local open-weight models on solapsvs."
+      ],
+      "unknowns": [
+        "Verify exact OpenRouter vs direct DashScope parameter parity for multi-asset @Image/@Video references before execution."
+      ]
+    },
+    {
+      "canonical_id": "alibaba/wan-3.0-prime",
+      "display_name": "Alibaba Wan 3.0 Prime",
+      "family": "wan-hosted",
+      "version": "3.0-prime",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v",
+        "multishot"
+      ],
+      "vendor_ids": {
+        "openrouter": "alibaba/wan-3.0-prime"
+      },
+      "aliases": [
+        "alibaba/wan-3.0-prime",
+        "alibaba/wan-3.0-prime-20260827",
+        "wan-3.0-prime",
+        "wan 3.0 prime"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Alibaba Wan 3.0 Prime",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "alibaba/wan-3.0-prime",
+          "pinned_canonical_slug": "alibaba/wan-3.0-prime-20260827",
+          "pinned_capabilities": {
+            "resolutions": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "layered Wan 3.0 script (up to 20,000 chars): Overview -> Timed shot blocks -> Dialogue -> Sound/Music -> Style -> Exclusions",
+        "negative_prompt": "explicit exclusion list ('No text, no subtitles')",
+        "reference_syntax": "first_frame + last_frame interpolation on OpenRouter",
+        "text_rendering": null,
+        "audio_cues": "native synchronized audio (Dialogue + Sound cues)"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "2-30",
+          "max_prompt_chars": 20000
+        },
+        "resolutions": {
+          "supported": [
+            "480p",
+            "720p",
+            "1080p"
+          ],
+          "4k_supported": false,
+          "aspect_ratios": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16",
+            "21:9"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      },
+      "runtime_pitfalls": [
+        "Capped at 1080p and 2-30s (NO 4K; escalate to alibaba/happywan-prime for 4K or up to 45s)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Use Alibaba Wan 3.0 layered prompt blocks (Overview -> Timed Shots -> Dialogue -> Sound/Music -> Style -> Exclusions, up to 20,000 chars).",
+        "Respect verified OpenRouter bounds: 480p/720p/1080p (NO 4K), 2-30s durations, first_frame + last_frame, synchronized audio."
+      ],
+      "do_not_confuse_with": [
+        "alibaba/happywan-prime: newer 4K / 45s fast tier.",
+        "Wan-AI/Wan2.2-*: local open-weight models on solapsvs."
+      ],
+      "unknowns": [
+        "Check OpenRouter vs DashScope parity for direct @Image 1 / @Video 1 multi-ref citations."
+      ]
+    },
+    {
+      "canonical_id": "qwen/qwen-image-3-pro",
+      "display_name": "Qwen Image 3 Pro (Hosted API)",
+      "family": "qwen-image",
+      "version": "3-pro-hosted",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "openrouter": "qwen/qwen-image-3-pro"
+      },
+      "aliases": [
+        "qwen/qwen-image-3-pro",
+        "qwen-image-3-pro",
+        "qwen image 3 pro"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_image_catalog",
+          "label": "OpenRouter live image catalog metadata for Qwen Image 3 Pro",
+          "url": "https://openrouter.ai/api/v1/images/models",
+          "model_id": "qwen/qwen-image-3-pro",
+          "pinned_created": 1785894548,
+          "pinned_capabilities": {
+            "resolutions": [
+              "1K",
+              "2K"
+            ],
+            "max_references": 3,
+            "required_params": [
+              "aspect_ratio",
+              "input_references",
+              "resolution",
+              "seed"
+            ]
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "detailed bilingual (EN/CN) natural-language generation or edit instruction with strong micro-text precision (down to ~10px)",
+        "negative_prompt": "state exclusions positively in natural prose",
+        "reference_syntax": "up to 3 reference images on OpenRouter",
+        "text_rendering": "quote exact EN/CN copy; excels at small/dense 10px text and layouts",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "seed_supported": true
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K"
+          ],
+          "aspect_ratios": [
+            "1:1",
+            "1:2",
+            "1:4",
+            "2:1",
+            "2:3",
+            "3:2",
+            "3:4",
+            "4:1",
+            "4:3",
+            "4:5",
+            "5:4",
+            "9:16",
+            "16:9"
+          ]
+        },
+        "max_references": 3
+      },
+      "runtime_pitfalls": [
+        "External hosted API (max 3 references, 1K/2K only on OpenRouter) \u2014 distinct from local Qwen-Image-Edit-2511 / Qwen-Image-2512 on solapsvs."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Write clear natural-language EN/CN prompts specifying exact quoted text (supports legible micro-text down to ~10px), layout hierarchy, and lighting.",
+        "Respect verified OpenRouter limits: 1K/2K resolutions, deterministic seed parameter, and max 3 reference images.",
+        "Never upload unreleased/private IP; use local Qwen-Image-Edit-2511 or Qwen-Image-2512 on solapsvs for private work."
+      ],
+      "do_not_confuse_with": [
+        "Qwen/Qwen-Image-Edit-2511 and Qwen/Qwen-Image-2512: local open-weight models installed on solapsvs.",
+        "QwenLM/Qwen-Image-2.1: non-commercial local prompt-rewriter repo."
+      ],
+      "unknowns": [
+        "Verify provider ToS and spend limits on OpenRouter before batch runs."
+      ]
+    }
+  ]
+}

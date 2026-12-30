@@ -1,0 +1,249 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "MiniMaxAI/MiniMax-H3",
+      "display_name": "MiniMax H3 (Local Open-Weight Audio-Video)",
+      "family": "minimax-h3",
+      "version": "h3",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Ungated HF repo (gated=false) with pinned LICENSE and docs/QA-about-License.md under minimax-h3-community-license-agreement; manual legal/commercial review required before external commercial shipping.",
+      "tasks": [
+        "t2v",
+        "i2v",
+        "multishot"
+      ],
+      "vendor_ids": {
+        "huggingface": "MiniMaxAI/MiniMax-H3",
+        "github": "MiniMax-AI/MiniMax-H3"
+      },
+      "aliases": [
+        "MiniMaxAI/MiniMax-H3",
+        "Comfy-Org/MiniMax-H3",
+        "minimax-h3",
+        "minimax h3",
+        "minimax_h3_fl2va",
+        "minimax_h3_ref2va",
+        "minimax_h3_fl2va_pruned_int8_convrot",
+        "minimax_h3_ref2va_pruned_int8_convrot",
+        "fasth3_omniref",
+        "fasth3-omniref",
+        "fasth3_omniref_8step_pruned_int8_convrot",
+        "fastvideo_fasth3_8step_v2_pruned_int8_convrot"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+        "diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        "diffusion_models/fasth3_omniref_8step_pruned_int8_convrot.safetensors",
+        "diffusion_models/fastvideo_fasth3_8step_v2_pruned_int8_convrot.safetensors",
+        "loras/minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors",
+        "loras/minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+        "loras/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+        "loras/minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+        "model_patches/minimax_h3_fun_controlnet_union_2.0_pruned_int8_convrot.safetensors",
+        "text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        "vae/minimax_h3_audio_vae_fp32.safetensors",
+        "vae/minimax_h3_video_vae_int8_convrot.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face MiniMaxAI/MiniMax-H3 model card and LICENSE",
+          "repo": "MiniMaxAI/MiniMax-H3",
+          "pinned_sha": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+          "pinned_last_modified": "2026-11-24T04:56:04.000Z",
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/12253298adb81e36757eabebb81d2ba1c0cc70cc/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "MiniMax-AI/MiniMax-H3 upstream README",
+          "repo": "MiniMax-AI/MiniMax-H3",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "9a674e431fc973839eb6e9eaaba640004a948931",
+          "pinned_date": "2026-10-28T10:13:38Z",
+          "historical_pin": false,
+          "url": "https://github.com/MiniMax-AI/MiniMax-H3/blob/9a674e431fc973839eb6e9eaaba640004a948931/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "FastVideo FastH3-OmniRef local inference guide",
+          "repo": "hao-ai-lab/FastVideo",
+          "path": "docs/inference/fasth3_omniref.md",
+          "branch": "main",
+          "pinned_commit": "1b96b7ad978ad60377546a1fd3e1f069c14b0d58",
+          "pinned_date": "2026-12-23T07:43:10Z",
+          "historical_pin": false,
+          "url": "https://github.com/hao-ai-lab/FastVideo/blob/1b96b7ad978ad60377546a1fd3e1f069c14b0d58/docs/inference/fasth3_omniref.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "motion-first narrative prose with explicit camera tags ([pan], [zoom], [static]) and synchronized audio/dialogue",
+        "negative_prompt": "CFG-distilled checkpoints do not rely on heavy CFG negative prompts",
+        "reference_syntax": "fl2va: optional first/last frame; ref2va/fasth3_omniref: @Image1/@Video1/@Audio1 (mutually exclusive with start/end keyframes)",
+        "text_rendering": null,
+        "audio_cues": "describe ambient soundscape, sound effects, and spoken dialogue explicitly for joint 24 FPS A/V generation"
+      },
+      "parameters": {
+        "default": {
+          "fps": 24,
+          "short_side_px": 768,
+          "cfg_distilled": true
+        },
+        "fast_distilled": {
+          "lora": "minimax_h3_{fl2v,ref2v}_turbo 4/8-step or fasth3_omniref 8-step",
+          "steps": "4-8",
+          "cfg": 1.0
+        },
+        "resolutions": {
+          "default_short_side": 768,
+          "aspect_ratios": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ],
+          "2k_mode": "H3-Regenerate-2K in-context pass"
+        }
+      },
+      "runtime_pitfalls": [
+        "Match checkpoint variant to input mode: use minimax_h3_fl2va for T2VA/first+last-frame, and minimax_h3_ref2va or fasth3_omniref for multi-reference (@Image1/@Video1/@Audio1).",
+        "Text encoder qwen3vl_32b_minimax_h3_nvfp4_awq + int8-convrot transformer require careful CPU offload on 32 GB RTX 5090; peak VRAM not yet measured locally."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Write motion-first audio-visual prompts at 24 FPS (default 768p short side across 21:9/16:9/4:3/1:1/3:4/9:16); include explicit sound/dialogue cues and camera tags.",
+        "Choose the exact installed checkpoint for the task: minimax_h3_fl2va for T2VA & first/last-frame interpolation vs minimax_h3_ref2va or fasth3_omniref_8step for multi-asset omni-reference (@Image1/@Video1/@Audio1).",
+        "Released checkpoints are CFG-distilled; use matching 4-step or 8-step turbo LoRAs (fl2v vs ref2v) rather than mixing LoRAs across variants.",
+        "Confirm MiniMax H3 Community License terms (pinned LICENSE & docs/QA-about-License.md) before commercial release."
+      ],
+      "do_not_confuse_with": [
+        "minimax/hailuo-3 and minimax/hailuo-3-max: external hosted OpenRouter/MiniMax APIs (not private-IP safe).",
+        "MiniMaxAI/MiniMax-H3-Image: still-image 6-NFE sibling."
+      ],
+      "unknowns": [
+        "Measured RTX 5090 peak VRAM for int8-convrot + qwen3vl_32b_minimax_h3_nvfp4_awq on solapsvs is not yet recorded."
+      ]
+    },
+    {
+      "canonical_id": "MiniMaxAI/MiniMax-H3-Image",
+      "display_name": "MiniMax H3 Image (Open-Weight + Hosted)",
+      "family": "minimax-h3",
+      "version": "h3-image",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Ungated HF repo (gated=false) with pinned LICENSE under minimax-h3-image-community-license-agreement; manual legal/commercial review required before external commercial shipping.",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "huggingface": "MiniMaxAI/MiniMax-H3-Image",
+        "openrouter": "minimax/minimax-h3-image"
+      },
+      "aliases": [
+        "MiniMaxAI/MiniMax-H3-Image",
+        "Comfy-Org/MiniMax-H3-Image",
+        "minimax/minimax-h3-image",
+        "minimax-h3-image",
+        "minimax h3 image"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face MiniMaxAI/MiniMax-H3-Image model card and LICENSE",
+          "repo": "MiniMaxAI/MiniMax-H3-Image",
+          "pinned_sha": "8ced60068623def5b74b4d10558117cb61d6482d",
+          "pinned_last_modified": "2026-11-16T10:00:08.000Z",
+          "url": "https://huggingface.co/MiniMaxAI/MiniMax-H3-Image/blob/8ced60068623def5b74b4d10558117cb61d6482d/README.md"
+        },
+        {
+          "kind": "openrouter_image_catalog",
+          "label": "OpenRouter live image catalog metadata for MiniMax H3 Image",
+          "url": "https://openrouter.ai/api/v1/images/models",
+          "model_id": "minimax/minimax-h3-image",
+          "pinned_created": 1794340143,
+          "pinned_capabilities": {
+            "resolutions": [
+              "1K",
+              "2K",
+              "4K"
+            ],
+            "max_references": 16,
+            "required_params": [
+              "aspect_ratio",
+              "input_references",
+              "resolution"
+            ]
+          }
+        },
+        {
+          "kind": "official_doc",
+          "label": "MiniMax H3 Image prompt expansion (H3-Context-IR) guide",
+          "url": "https://platform.minimax.io/docs/api-reference/image-generation-h3-context-ir",
+          "human_url": "https://platform.minimax.io/docs/api-reference/image-generation-h3-context-ir",
+          "expected_tokens": [
+            "MiniMax",
+            "H3"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_syntax": {
+        "style": "detailed natural-language brief; optional H3-Context-IR / MiniMax-H3-Image-PE prompt expander for T2I",
+        "negative_prompt": "UNSUPPORTED \u2014 distilled 6-step model runs with NO classifier-free guidance (CFG=none)",
+        "reference_syntax": "1 to 16 reference images encoded via H3 text/omni encoder",
+        "text_rendering": "quote exact strings cleanly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 6,
+          "cfg": "none (CFG-free 6 NFE distilled)",
+          "max_megapixels": 16
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "max_square": "4096x4096"
+        },
+        "max_references": 16
+      },
+      "runtime_pitfalls": [
+        "Full BF16 DiT weights are 66.28 GB (plus optional 17.9 GB NVFP4 prompt expander) \u2014 NOT currently installed on solapsvs; requires quantized/offloaded build before claiming 32 GB RTX 5090 fit.",
+        "Keep private IP off OpenRouter; only non-private briefs may use minimax/minimax-h3-image hosted API."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Draft detailed natural-language scene or multi-reference composition prompts (supports 1-16 reference images and up to 4K / ~16 MP output across aspect ratios).",
+        "Local weights are distilled to 6 sampling steps (6 NFEs) with NO classifier-free guidance \u2014 omit negative prompts and CFG sliders.",
+        "Optionally expand terse T2I prompts with MiniMax-H3-Image-PE / H3-Context-IR; verify quantized local VRAM fit on solapsvs before downloading the 66.28 GB BF16 DiT."
+      ],
+      "do_not_confuse_with": [
+        "MiniMaxAI/MiniMax-H3: audio-video generation sibling (installed on solapsvs).",
+        "minimax/minimax-h3-image-highspeed: hosted speed-tier variant on OpenRouter."
+      ],
+      "unknowns": [
+        "Not currently installed locally on solapsvs; 66.28 GB BF16 transformer requires quantization/offload verification for 32 GB RTX 5090."
+      ]
+    }
+  ]
+}

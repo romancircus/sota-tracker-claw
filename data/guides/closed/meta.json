@@ -1,0 +1,185 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "meta/muse-image-2",
+      "display_name": "Meta Muse Image 2",
+      "family": "muse",
+      "version": "image-2",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "photo",
+        "editorial",
+        "product",
+        "edit"
+      ],
+      "vendor_ids": {
+        "openrouter": "meta/muse-image-2",
+        "runway_dev": "muse_image_2"
+      },
+      "aliases": [
+        "meta/muse-image-2",
+        "muse-image-2",
+        "muse image 2",
+        "meta muse image 2"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_image_catalog",
+          "label": "OpenRouter live image catalog metadata for Meta Muse Image 2",
+          "url": "https://openrouter.ai/api/v1/images/models",
+          "model_id": "meta/muse-image-2",
+          "pinned_created": 1797460676,
+          "pinned_capabilities": {
+            "resolutions": [
+              "512",
+              "768",
+              "1K",
+              "1.5K",
+              "2K",
+              "2.5K",
+              "3.5K",
+              "4K"
+            ],
+            "max_references": 10,
+            "required_params": [
+              "aspect_ratio",
+              "input_references",
+              "output_format",
+              "resolution",
+              "size"
+            ]
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "single-paragraph 5-part photographic scaffold: Shot/Genre -> Scene/Subject -> Physical Evidence (contact shadows/sheen) -> Grounded Context -> Exposure/Finish",
+        "negative_prompt": "avoid generic quality buzzwords; describe observable visual evidence",
+        "reference_syntax": "up to 10 reference images (@Image1-@Image10) for identity/object editing",
+        "text_rendering": "quote exact text or reserve explicit negative space for downstream overlays",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "resolutions": [
+            "512",
+            "768",
+            "1K",
+            "1.5K",
+            "2K",
+            "2.5K",
+            "3.5K",
+            "4K"
+          ]
+        },
+        "max_references": 10
+      },
+      "runtime_pitfalls": [
+        "OpenRouter does NOT expose a transparent 'background' param on meta/muse-image-2 (use Nano Banana 3, Seedream 5.5, or Riverflow V2.7 Pro when native RGBA is required)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Structure prompts as a single coherent paragraph following Meta's 5-part visual-evidence scaffold: Shot/Genre, Scene/Subject, Physical Evidence (contact shadows, texture sheen, haze), Grounded Context (with visual rest zones), and Exposure/Finish.",
+        "Pass up to 10 reference images for plain-language multi-ref editing; omit vague buzzwords ('masterpiece', '8k ultra hd').",
+        "Supports wide resolution ladder (512 to 4K) across 26 aspect ratios on OpenRouter."
+      ],
+      "do_not_confuse_with": [
+        "meta/muse-image: first-generation Muse Image.",
+        "meta/muse-video-2: video generation sibling (720p T2V on OpenRouter)."
+      ],
+      "unknowns": [
+        "Verify provider ToS and privacy boundaries on OpenRouter vs Runway Dev before commercial runs."
+      ]
+    },
+    {
+      "canonical_id": "meta/muse-video-2",
+      "display_name": "Meta Muse Video 2",
+      "family": "muse",
+      "version": "video-2",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "multishot"
+      ],
+      "vendor_ids": {
+        "openrouter": "meta/muse-video-2",
+        "runway_dev": "muse_video_2"
+      },
+      "aliases": [
+        "meta/muse-video-2",
+        "muse-video-2",
+        "muse video 2",
+        "meta muse video 2"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Meta Muse Video 2",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "meta/muse-video-2",
+          "pinned_canonical_slug": "meta/muse-video-2-20261216",
+          "pinned_capabilities": {
+            "resolutions": [
+              "720p"
+            ],
+            "frame_images": [],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "observable shot/action/camera narrative with synchronized audio cues for 4-30s short-form/storyboard clips",
+        "negative_prompt": "avoid buzzwords; describe concrete visual & audio events",
+        "reference_syntax": "OpenRouter lists supported_frame_images=[] (no first/last frame I2V on OpenRouter endpoint)",
+        "text_rendering": null,
+        "audio_cues": "synchronized audio supported (generate_audio=True)"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "4-30"
+        },
+        "resolutions": {
+          "supported": [
+            "720p"
+          ],
+          "aspect_ratios": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:3",
+            "3:4",
+            "21:9"
+          ]
+        },
+        "frame_images": [],
+        "generate_audio": true
+      },
+      "runtime_pitfalls": [
+        "Verified live on OpenRouter (2026-12-30): 720p ONLY and supported_frame_images=[] (no keyframe I2V on OpenRouter; use Seedance 2.6, Veo 3.1, or HappyWan Prime for I2V/4K)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Write grounded visual-evidence motion prompts with explicit camera trajectory and synchronized audio/dialogue cues for 4-30s clips.",
+        "Respect verified OpenRouter limits: 720p resolution and text-to-video only (supported_frame_images=[] on OpenRouter)."
+      ],
+      "do_not_confuse_with": [
+        "meta/muse-image-2: still image generation/editing sibling."
+      ],
+      "unknowns": [
+        "Verify whether Runway Dev muse_video_2 exposes reference-frame inputs absent from OpenRouter's current schema."
+      ]
+    }
+  ]
+}
