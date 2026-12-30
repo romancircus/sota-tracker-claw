@@ -27,7 +27,6 @@ Usage:
 """
 
 import json
-import sqlite3
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Optional
@@ -40,7 +39,6 @@ from utils.hardware import (
     configure_profile,
     vram_fits,
     parse_vram_string,
-    get_available_vram,
     get_concurrent_vram_estimate
 )
 
@@ -246,7 +244,7 @@ def _get_forbidden_impl() -> str:
     if not models:
         return "No forbidden models defined."
 
-    result = [f"## Forbidden Models (Do Not Suggest)\n"]
+    result = ["## Forbidden Models (Do Not Suggest)\n"]
     result.append(f"Last updated: {forbidden.get('last_updated', 'Unknown')}\n")
 
     by_category = {}
@@ -311,7 +309,7 @@ def _compare_models_impl(model_a: str, model_b: str) -> str:
             lines.append(f"- License: {'Open-source' if info['is_open_source'] else 'Closed-source'}")
 
         if info.get("status") == "FORBIDDEN":
-            lines.append(f"- Status: FORBIDDEN")
+            lines.append("- Status: FORBIDDEN")
             lines.append(f"- Reason: {info.get('reason', 'Unknown')}")
             lines.append(f"- Use instead: {info.get('replacement', 'Unknown')}")
         elif info.get("is_sota"):
@@ -319,7 +317,7 @@ def _compare_models_impl(model_a: str, model_b: str) -> str:
             lines.append(f"- Status: SOTA #{rank}")
             lines.append(f"- Released: {info.get('release_date', 'Unknown')}")
         else:
-            lines.append(f"- Status: Not SOTA")
+            lines.append("- Status: Not SOTA")
             lines.append(f"- Released: {info.get('release_date', 'Unknown')}")
 
         return "\n".join(lines)
@@ -641,13 +639,13 @@ def _get_model_recommendation_impl(
         result.append("\n### Quick Start")
         model_name_lower = best_model["name"].lower().replace(" ", "-")
         if "qwen" in model_name_lower:
-            result.append(f"```bash")
-            result.append(f"# Download from HuggingFace")
-            result.append(f"huggingface-cli download <model-repo> --include '*Q4_K_M*'")
-            result.append(f"")
-            result.append(f"# Run with llama.cpp")
-            result.append(f"llama-cli -m ~/models/gguf/<model>.gguf -cnv -ngl 99")
-            result.append(f"```")
+            result.append("```bash")
+            result.append("# Download from HuggingFace")
+            result.append("huggingface-cli download <model-repo> --include '*Q4_K_M*'")
+            result.append("")
+            result.append("# Run with llama.cpp")
+            result.append("llama-cli -m ~/models/gguf/<model>.gguf -cnv -ngl 99")
+            result.append("```")
 
     return "\n".join(result)
 
@@ -764,7 +762,7 @@ def refresh_data(category: str = None) -> str:
             ]
             for cat in categories:
                 result = cache_mgr.force_refresh(cat)
-                status = "OK" if result["refreshed"] else f"FAILED"
+                status = "OK" if result["refreshed"] else "FAILED"
                 results.append(f"  {cat}: {status} ({result['models_updated']} models)")
 
             return "## Refresh Results\n" + "\n".join(results)
@@ -972,7 +970,7 @@ def get_best_in_class(category: str = "llm_local") -> str:
     for row in rows:
         try:
             metrics = json.loads(row["metrics"]) if row["metrics"] else {}
-        except:
+        except (json.JSONDecodeError, TypeError, ValueError):
             metrics = {}
 
         vram = metrics.get("vram_gb", 20)
@@ -1004,7 +1002,7 @@ def get_best_in_class(category: str = "llm_local") -> str:
         if is_uncensored and is_reasoning and not best["uncensored_reasoning"]:
             best["uncensored_reasoning"] = (row["name"], vram, row["rank"])
 
-    result = [f"## Best-in-Class for LLM_LOCAL"]
+    result = ["## Best-in-Class for LLM_LOCAL"]
     result.append(f"**Your VRAM:** {total_vram}GB")
     if uncensored_pref:
         result.append("**Preference:** Uncensored models\n")

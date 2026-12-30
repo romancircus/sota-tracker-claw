@@ -1,6 +1,6 @@
 """Model utilities for SOTA Tracker."""
 
-from typing import Any, Optional
+from typing import Optional
 
 
 def normalize_model_id(name: str) -> str:

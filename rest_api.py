@@ -23,16 +23,10 @@ Rate Limits:
 
 from fastapi import FastAPI, Query, HTTPException, status, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from typing import Optional
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-
-# Rate limiter setup - uses IP address for identification
-limiter = Limiter(key_func=get_remote_address)
-
-# Import implementation functions from server
 from server import (
     _query_sota_impl,
     _check_freshness_impl,
@@ -42,6 +36,8 @@ from server import (
     _query_sota_for_hardware_impl,
     _get_model_recommendation_impl,
 )
+
+limiter = Limiter(key_func=get_remote_address)
 
 app = FastAPI(
     title="SOTA Tracker API",

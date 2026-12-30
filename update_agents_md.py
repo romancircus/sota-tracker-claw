@@ -18,18 +18,18 @@ Integration with OpenCode:
 """
 
 import argparse
-import json
 import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Optional
 
 # Add repo to path for imports
-REPO_DIR = Path(__file__).parent
-sys.path.insert(0, str(REPO_DIR))
+sys.path.insert(0, str(Path(__file__).parent))
 
 from utils.db import get_db_context
 from server import _query_sota_impl, _get_forbidden_impl, _check_freshness_impl
+
+REPO_DIR = Path(__file__).parent
 
 # Default agents.md path
 DEFAULT_AGENTS_MD = Path.home() / ".config" / "opencode" / "agents.md"
@@ -189,7 +189,8 @@ def update_agents_md(
         top_models = db.execute(query).fetchall()
         for model in top_models:
             name = model["name"]
-            lines.append(f"- **{name}**: {_check_freshness_impl(name).split('\n')[0]}")
+            freshness_line = _check_freshness_impl(name).split("\n")[0]
+            lines.append(f"- **{name}**: {freshness_line}")
 
     lines.append("")
 
@@ -199,7 +200,7 @@ def update_agents_md(
     try:
         if agents_path.exists():
             # Backup existing
-            backup = agents_path.with_suffix(f".md.backup")
+            backup = agents_path.with_suffix(".md.backup")
             agents_path.replace(backup)
 
         agents_path.write_text(content)

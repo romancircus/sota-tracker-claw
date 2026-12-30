@@ -12,13 +12,12 @@ import sys
 import urllib.request
 import urllib.error
 from pathlib import Path
-from typing import Optional
 
 # Add parent to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from constants import HTTP_TIMEOUT_SECONDS, MAX_LEADERBOARD_SIZE
 from utils.classification import is_open_source
-from utils.models import normalize_model_id, build_model_dict
+from utils.models import build_model_dict
 from utils.log import get_logger
 
 logger = get_logger("fetchers.lmarena")

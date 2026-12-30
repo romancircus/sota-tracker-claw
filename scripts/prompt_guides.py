@@ -17,12 +17,11 @@ from pathlib import Path
 import re
 import sys
 import threading
-import time
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import quote, urlparse
 import urllib.request
-from urllib.request import Request, urlopen
+from urllib.request import urlopen
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 SKILL_ROOT = SCRIPT_DIR.parent
