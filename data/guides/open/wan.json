@@ -1,0 +1,395 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+      "display_name": "Wan 2.2 TI2V 5B",
+      "family": "wan",
+      "version": "2.2-ti2v-5b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata lists apache-2.0 (gated=false) and upstream Wan-Video/Wan2.2/LICENSE.txt is Apache-2.0, but no standalone LICENSE file exists at pinned HF revision b8fff731; verify before commercial release.",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+        "huggingface_native": "Wan-AI/Wan2.2-TI2V-5B"
+      },
+      "aliases": [
+        "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+        "Wan-AI/Wan2.2-TI2V-5B",
+        "wan2.2-ti2v-5b",
+        "wan 2.2 ti2v 5b",
+        "wan2.2-5b",
+        "Wan2_2-TI2V-5B",
+        "Wan2_2-TI2V-5B_fp8_e4m3fn_scaled_KJ.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Wan-AI/Wan2.2-TI2V-5B-Diffusers model card",
+          "repo": "Wan-AI/Wan2.2-TI2V-5B-Diffusers",
+          "pinned_sha": "b8fff7315c768468a5333511427288870b2e9635",
+          "pinned_last_modified": "2025-08-09T03:35:40.000Z",
+          "url": "https://huggingface.co/Wan-AI/Wan2.2-TI2V-5B-Diffusers/blob/b8fff7315c768468a5333511427288870b2e9635/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Wan-Video/Wan2.2 official prompt-extension system rules",
+          "repo": "Wan-Video/Wan2.2",
+          "path": "wan/utils/system_prompt.py",
+          "branch": "main",
+          "pinned_commit": "fa96d0963f1aef3b0f9dd312296d54b13e2da538",
+          "pinned_date": "2025-07-28T11:51:57Z",
+          "historical_pin": false,
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/fa96d0963f1aef3b0f9dd312296d54b13e2da538/wan/utils/system_prompt.py"
+        },
+        {
+          "kind": "github_file",
+          "label": "Wan-Video/Wan2.2 upstream Apache-2.0 LICENSE.txt",
+          "repo": "Wan-Video/Wan2.2",
+          "path": "LICENSE.txt",
+          "branch": "main",
+          "pinned_commit": "fa96d0963f1aef3b0f9dd312296d54b13e2da538",
+          "pinned_date": "2025-07-28T11:51:57Z",
+          "historical_pin": false,
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/fa96d0963f1aef3b0f9dd312296d54b13e2da538/LICENSE.txt"
+        }
+      ],
+      "prompt_rules": [
+        "Keep English prompts focused at 60-200 words describing concrete subject traits, detailed motion progression (including subtle background motion), and up to 4 selected lighting/shot/composition cues; omit vague literary atmosphere filler.",
+        "Camera rule from Wan2.2 system_prompt.py: if the prompt already describes camera movement (e.g., dolly push-in or tracking shot), do NOT add conflicting static camera-angle tags.",
+        "2D / anime rule from Wan2.2 system_prompt.py: place the art-style description FIRST and omit live-action cinematography cues that contradict 2D illustration.",
+        "Technical bounds on solapsvs (Tailscale, 32 GB RTX 5090): 720p TI2V resolution is 1280x704 or 704x1280 at 24 FPS (~5s); vendor cites >=24 GB VRAM with --offload_model True --convert_model_dtype --t5_cpu (measure peak VRAM locally before locking production presets)."
+      ],
+      "do_not_confuse_with": [
+        "Wan-AI/Wan2.2-T2V-A14B-Diffusers (5be7df96): 27B MoE requiring >=80 GB VRAM unquantized (or third-party FP8 conversion + offload on 32 GB RTX 5090).",
+        "Alibaba hosted Wan 3.0 / HappyWan Prime on OpenRouter: external hosted APIs, not local private-safe weights."
+      ],
+      "unknowns": [
+        "Standalone LICENSE file is absent in pinned HF revision b8fff731 (present in upstream GitHub Wan-Video/Wan2.2/LICENSE.txt).",
+        "Peak VRAM and camera-dolly temporal coherence on solapsvs RTX 5090 at 1280x704@24fps require a measured local benchmark."
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/wan_5b_i2v/Wan2_2-TI2V-5B_fp8_e4m3fn_scaled_KJ.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan_2.1_vae.safetensors"
+      ],
+      "runtime_pitfalls": [
+        "Do not mix explicit camera motion (dolly/tracking) with conflicting static camera-angle tags.",
+        "Keep T5 encoder offloaded to CPU (--t5_cpu / fp8 encoder) on 32 GB RTX 5090; peak VRAM not yet measured locally."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "60-200 word concrete scene + motion progression + up to 4 shot/lighting cues (no vague literary filler)",
+        "negative_prompt": "supported (standard Wan negative list)",
+        "reference_syntax": "optional start frame image for I2V mode; 2D/anime style tag FIRST",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 50,
+          "cfg": 5.0,
+          "shift": 5.0,
+          "fps": 24,
+          "duration_sec": 5
+        },
+        "resolutions": {
+          "supported": [
+            "1280x704",
+            "704x1280"
+          ]
+        }
+      }
+    },
+    {
+      "canonical_id": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+      "display_name": "Wan 2.2 I2V-A14B (MoE)",
+      "family": "wan",
+      "version": "2.2-i2v-a14b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata lists apache-2.0 (gated=false) and upstream Wan-Video/Wan2.2/LICENSE.txt is Apache-2.0, but no standalone LICENSE file exists in pinned HF revision 596658fd; verify before commercial release.",
+      "tasks": [
+        "i2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+        "huggingface_native": "Wan-AI/Wan2.2-I2V-A14B"
+      },
+      "aliases": [
+        "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+        "Wan-AI/Wan2.2-I2V-A14B",
+        "wan2.2-i2v-a14b",
+        "wan 2.2 i2v a14b",
+        "wan 2.2 i2v",
+        "wan2.2_i2v_high_noise_14B_fp8_scaled",
+        "wan2.2_i2v_low_noise_14B_fp8_scaled"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Wan-AI/Wan2.2-I2V-A14B-Diffusers model card",
+          "repo": "Wan-AI/Wan2.2-I2V-A14B-Diffusers",
+          "pinned_sha": "596658fd9ca6b7b71d5057529bbf319ecbc61d74",
+          "pinned_last_modified": "2025-08-09T03:33:59.000Z",
+          "url": "https://huggingface.co/Wan-AI/Wan2.2-I2V-A14B-Diffusers/blob/596658fd9ca6b7b71d5057529bbf319ecbc61d74/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Wan-Video/Wan2.2 official prompt-extension system rules",
+          "repo": "Wan-Video/Wan2.2",
+          "path": "wan/utils/system_prompt.py",
+          "branch": "main",
+          "pinned_commit": "fa96d0963f1aef3b0f9dd312296d54b13e2da538",
+          "pinned_date": "2025-07-28T11:51:57Z",
+          "historical_pin": false,
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/fa96d0963f1aef3b0f9dd312296d54b13e2da538/wan/utils/system_prompt.py"
+        }
+      ],
+      "prompt_rules": [
+        "Focus I2V prompts on exact motion progression, subject gestures, and camera trajectory starting from the provided start frame rather than re-describing static scenery.",
+        "Keep prompts concrete (~60-200 words), avoid vague literary mood words, and keep 2D/anime prompts free of conflicting live-action camera tags.",
+        "Local execution on solapsvs (Tailscale, 32 GB RTX 5090): pair high-noise and low-noise MoE quantized/offloaded builds cleanly and verify measured peak VRAM (<29,346 MiB)."
+      ],
+      "do_not_confuse_with": [
+        "Wan-AI/Wan2.2-TI2V-5B-Diffusers (b8fff731): dense 5B TI2V checkpoint with lower memory footprint.",
+        "Alibaba hosted Wan 3.0 / HappyWan on OpenRouter: external hosted APIs, not local private-safe weights."
+      ],
+      "unknowns": [
+        "Measure exact peak VRAM for quantized/offloaded MoE I2V runs on solapsvs at 720p vs 480p before batch scaling."
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/wan22_lightning/split_files/diffusion_models/wan2.2_i2v_high_noise_14B_fp8_scaled.safetensors",
+        "diffusion_models/wan22_lightning/split_files/diffusion_models/wan2.2_i2v_low_noise_14B_fp8_scaled.safetensors",
+        "loras/wan2.2_i2v_A14b_high_noise_lora_rank64_lightx2v_4step_1022.safetensors",
+        "loras/wan2.2_i2v_A14b_low_noise_lora_rank64_lightx2v_4step_1022.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan_2.1_vae.safetensors"
+      ],
+      "runtime_pitfalls": [
+        "Pair matching high-noise and low-noise MoE experts (and matching high/low Lightx2v LoRAs when using 4-step distillation).",
+        "Unquantized 27B MoE needs >=80 GB VRAM; on solapsvs 32 GB RTX 5090 use fp8_scaled split files + CPU offload."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "60-200 word motion-only trajectory starting from input frame (avoid re-describing static background)",
+        "negative_prompt": "supported (optional NAG/FETA/SLG stack in ComfyUI)",
+        "reference_syntax": "single start-frame image input",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 30,
+          "cfg": 5.0,
+          "shift": 5.0,
+          "frames": 81
+        },
+        "fast_distilled": {
+          "lora": "lightx2v 4-step high+low noise LoRAs",
+          "steps": 4,
+          "cfg": 1.0
+        },
+        "resolutions": {
+          "recommended": [
+            "832x480",
+            "1280x720"
+          ]
+        }
+      }
+    },
+    {
+      "canonical_id": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+      "display_name": "Wan 2.2 T2V-A14B (MoE)",
+      "family": "wan",
+      "version": "2.2-t2v-a14b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF card metadata lists apache-2.0 (gated=false) and upstream Wan-Video/Wan2.2/LICENSE.txt is Apache-2.0, but no standalone LICENSE file exists in pinned HF revision 5be7df96; verify before commercial release.",
+      "tasks": [
+        "t2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+        "huggingface_native": "Wan-AI/Wan2.2-T2V-A14B"
+      },
+      "upstream_repo": "Wan-Video/Wan2.2",
+      "aliases": [
+        "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+        "Wan-AI/Wan2.2-T2V-A14B",
+        "wan2.2-t2v-a14b",
+        "wan 2.2 t2v a14b",
+        "wan 2.2 t2v"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Wan-AI/Wan2.2-T2V-A14B-Diffusers model card",
+          "repo": "Wan-AI/Wan2.2-T2V-A14B-Diffusers",
+          "pinned_sha": "5be7df9619b54f4e2667b2755bc6a756675b5cd7",
+          "pinned_last_modified": "2025-08-09T03:36:13.000Z",
+          "url": "https://huggingface.co/Wan-AI/Wan2.2-T2V-A14B-Diffusers/blob/5be7df9619b54f4e2667b2755bc6a756675b5cd7/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Wan-Video/Wan2.2 official prompt-extension system rules",
+          "repo": "Wan-Video/Wan2.2",
+          "path": "wan/utils/system_prompt.py",
+          "branch": "main",
+          "pinned_commit": "fa96d0963f1aef3b0f9dd312296d54b13e2da538",
+          "pinned_date": "2025-07-28T11:51:57Z",
+          "historical_pin": false,
+          "url": "https://github.com/Wan-Video/Wan2.2/blob/fa96d0963f1aef3b0f9dd312296d54b13e2da538/wan/utils/system_prompt.py"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "60-200 word concrete subject + motion progression + up to 4 shot/lighting cues (no vague filler)",
+        "negative_prompt": "supported (standard Wan negative list)",
+        "reference_syntax": "T2V only (use Wan2.2-I2V-A14B or Wan2.2-TI2V-5B for I2V)",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 30,
+          "cfg": 5.0,
+          "shift": 5.0,
+          "frames": 81
+        },
+        "resolutions": {
+          "supported": [
+            "832x480",
+            "1280x720"
+          ]
+        }
+      },
+      "runtime_pitfalls": [
+        "Upstream README requires >=80 GB VRAM unquantized; on 32 GB RTX 5090 requires FP8 high/low-noise split + offload (currently only I2V A14B split weights are installed on solapsvs).",
+        "Do not combine explicit camera motion with conflicting static camera-angle tags; for 2D/anime place art style first."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Write 60-200 word concrete English/Chinese T2V prompts detailing subject traits, continuous motion, subtle background motion, and up to 4 lighting/composition cues.",
+        "Do NOT pair active camera movement with conflicting static camera-angle labels; for 2D/anime place style first and drop live-action lens terms.",
+        "Supports both 480p (832x480) and 720p (1280x720); pair high-noise and low-noise MoE experts cleanly when running quantized builds."
+      ],
+      "do_not_confuse_with": [
+        "Wan-AI/Wan2.2-I2V-A14B-Diffusers: image-to-video MoE sibling (installed on solapsvs).",
+        "Wan-AI/Wan2.2-TI2V-5B-Diffusers: dense 5B TI2V sibling (installed on solapsvs)."
+      ],
+      "unknowns": [
+        "Standalone LICENSE file absent at pinned HF revision 5be7df96; T2V A14B quantized weights are not currently installed on solapsvs (only I2V A14B and TI2V-5B are installed)."
+      ]
+    },
+    {
+      "canonical_id": "Wan-AI/Wan2.2-Animate-2-14B",
+      "display_name": "Wan 2.2 Animate 2 (14B)",
+      "family": "wan",
+      "version": "2.2-animate-2-14b",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF metadata lists apache-2.0 (gated=false) without a standalone HF LICENSE file in revision 6e8f1973; verify against upstream Wan-Video/Wan-Animate-2 license terms before commercial shipping.",
+      "tasks": [
+        "i2v",
+        "video_edit"
+      ],
+      "vendor_ids": {
+        "huggingface": "Wan-AI/Wan2.2-Animate-2-14B",
+        "github": "Wan-Video/Wan-Animate-2"
+      },
+      "aliases": [
+        "Wan-AI/Wan2.2-Animate-2-14B",
+        "Wan-AI/Wan2.2-Animate-2-14B-Diffusers",
+        "wan2.2-animate-2-14b",
+        "wan-animate-2",
+        "wan animate 2",
+        "wan_animate_2",
+        "wan_animate_2_int8_convrot",
+        "wan_animate_2_int8_convrot.safetensors",
+        "Comfy-Org/Wan-Animate-2"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/wan_animate_2_int8_convrot.safetensors",
+        "text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+        "vae/wan_2.1_vae.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Wan-AI/Wan2.2-Animate-2-14B model card",
+          "repo": "Wan-AI/Wan2.2-Animate-2-14B",
+          "pinned_sha": "6e8f1973bf0abc2aafd517992e8b6d88c3c46e69",
+          "pinned_last_modified": "2026-08-09T04:09:19.000Z",
+          "url": "https://huggingface.co/Wan-AI/Wan2.2-Animate-2-14B/blob/6e8f1973bf0abc2aafd517992e8b6d88c3c46e69/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Wan-Video/Wan-Animate-2 upstream README",
+          "repo": "Wan-Video/Wan-Animate-2",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "3ad2fef7d61d6200c9c653e0fe47be7616b323f3",
+          "pinned_date": "2026-08-08T06:27:43Z",
+          "historical_pin": false,
+          "url": "https://github.com/Wan-Video/Wan-Animate-2/blob/3ad2fef7d61d6200c9c653e0fe47be7616b323f3/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "structured character appearance + background caption describing the reference character cleanly (upstream uses VLM captioning prior to inference)",
+        "negative_prompt": "supported",
+        "reference_syntax": "character reference image + driving video/pose inputs",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 10,
+          "recommended_resolution": "640x800"
+        },
+        "resolutions": {
+          "recommended": [
+            "640x800"
+          ]
+        }
+      },
+      "runtime_pitfalls": [
+        "Upstream README recommends captioning the reference character image first (appearance + background description) rather than writing bare action prompts.",
+        "Installed on solapsvs as int8-convrot (wan_animate_2_int8_convrot.safetensors); measure peak VRAM locally before batch runs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Describe the reference character's exact visual appearance (face, hair, outfit details) AND background explicitly \u2014 upstream recommends generating this caption via VLM before inference.",
+        "Use Wan-Animate-2 for character animation and character replacement driven by motion/pose reference videos (default ~10 steps at 640x800 in upstream examples).",
+        "Do NOT confuse with Wan2.2-Animate-14B v1 or standard Wan2.2-I2V-A14B."
+      ],
+      "do_not_confuse_with": [
+        "Wan-AI/Wan2.2-Animate-14B (cb93a225): older v1 character-animate release.",
+        "Wan-AI/Wan2.2-I2V-A14B-Diffusers: general image-to-video MoE without driving-video animation conditioning."
+      ],
+      "unknowns": [
+        "Peak RTX 5090 VRAM for wan_animate_2_int8_convrot.safetensors is not yet locally measured on solapsvs."
+      ]
+    }
+  ]
+}

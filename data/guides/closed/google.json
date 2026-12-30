@@ -1,0 +1,1040 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "gemini-nano-banana-3",
+      "display_name": "Nano Banana 3",
+      "family": "nano-banana",
+      "version": "3",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-nano-banana-3",
+        "openrouter": "google/gemini-nano-banana-3"
+      },
+      "aliases": [
+        "gemini-nano-banana-3",
+        "google/gemini-nano-banana-3",
+        "nano banana 3",
+        "nano-banana-3",
+        "nb3"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-nano-banana-3",
+            "Native alpha transparency",
+            "Hard mask-based editing"
+          ],
+          "unexpected_tokens": [
+            "gemini-nano-banana-3 is shut down",
+            "Nano Banana 3 has been shut down"
+          ]
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook Nano Banana 3 quickstart notebook",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_Started_Nano_Banana.ipynb",
+          "branch": "main",
+          "pinned_commit": "c094b75972b53c56e3dbe4b21b34ba612e1aa293",
+          "pinned_date": "2026-12-09T10:35:50Z",
+          "historical_pin": false,
+          "url": "https://github.com/google-gemini/cookbook/blob/c094b75972b53c56e3dbe4b21b34ba612e1aa293/quickstarts/Get_Started_Nano_Banana.ipynb"
+        },
+        {
+          "kind": "openrouter_image_catalog",
+          "label": "OpenRouter live image catalog metadata for Nano Banana 3",
+          "url": "https://openrouter.ai/api/v1/images/models",
+          "model_id": "google/gemini-nano-banana-3",
+          "pinned_created": 1796749366,
+          "pinned_capabilities": {
+            "resolutions": [
+              "1K",
+              "2K",
+              "4K",
+              "8K"
+            ],
+            "max_references": 14,
+            "required_params": [
+              "aspect_ratio",
+              "background",
+              "input_references",
+              "resolution"
+            ]
+          }
+        }
+      ],
+      "prompt_rules": [
+        "Describe scenes in full natural-language detail (subject, setting, action, lighting, camera angle/lens, intent) rather than keyword soup.",
+        "Use semantic negative descriptions (describe what should be present, e.g. 'an empty deserted street') instead of bare 'no X' clauses.",
+        "For native RGBA transparency (v1beta), request PNG ('response_format.background': 'transparent', 'mime_type': 'image/png'); avoid 'checkerboard', 'white background', or 'solid background' in prompt text, and never combine transparent background with JPEG (returns 400 INVALID_ARGUMENT).",
+        "Use Nano Banana 3-native capabilities explicitly when needed: 1K/2K/4K/8K output (by pixel area), layer decomposition (3-6 PNG layers), layered SVG, hard binary PNG mask edits, object extraction, and up to 14 reference images (4 characters / 10 objects).",
+        "Control quality and latency via thinking_level and image_size; omit max_output_tokens (unsupported) and do not rely on deprecated temperature/top_p for diffusion sampling. Allow >=300s client timeout for 4K/8K or multi-layer decomposition."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 2 (gemini-3.1-flash-image): supports 512px (0.5K)-4K only; lacks 8K, native alpha transparency, layer decomposition, layered SVG, object segmentation, and hard mask-based editing.",
+        "Nano Banana 2.1 (gemini-nano-banana-2.1): 1K-4K only; lacks 8K and Nano Banana 3 alpha/layer/SVG/hard-mask features."
+      ],
+      "unknowns": [
+        "OpenRouter wrapper support for v1beta-only features (native alpha, layer decomposition, layered SVG, hard masks) must be verified per endpoint; direct Gemini API docs document these under Interactions API v1beta.",
+        "All generated images carry SynthID watermarking; check direct API vs OpenRouter ToS and spend caps before running."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Allow >=300s timeout for 4K/8K or 3-6 layer PNG decomposition.",
+        "OpenRouter exposes background & 8K; verify v1beta-only layered SVG / hard binary masks on direct Gemini API."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "full natural-language scene description (subject, setting, action, lighting, lens, intent)",
+        "negative_prompt": "semantic positive descriptions only (e.g. 'empty street', never bare 'no X')",
+        "reference_syntax": "up to 14 reference images (4 characters / 10 objects)",
+        "text_rendering": "quote exact strings and specify placement/style",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "thinking_level": "configurable",
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K",
+            "4K",
+            "8K"
+          ],
+          "aspect_ratios": [
+            "1:1",
+            "1:4",
+            "1:8",
+            "2:3",
+            "3:2",
+            "3:4",
+            "4:1",
+            "4:3",
+            "4:5",
+            "5:4",
+            "8:1",
+            "9:16",
+            "16:9",
+            "21:9"
+          ]
+        },
+        "max_references": 14,
+        "native_alpha": "PNG only (v1beta); JPEG returns 400 INVALID_ARGUMENT"
+      }
+    },
+    {
+      "canonical_id": "gemini-3.1-flash-image",
+      "display_name": "Nano Banana 2 (Gemini 3.1 Flash Image)",
+      "family": "nano-banana",
+      "version": "2",
+      "status": "legacy",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-3.1-flash-image",
+        "openrouter": "google/gemini-3.1-flash-image",
+        "openrouter_preview": "google/gemini-3.1-flash-image-preview"
+      },
+      "aliases": [
+        "gemini-3.1-flash-image",
+        "gemini-3.1-flash-image-preview",
+        "google/gemini-3.1-flash-image",
+        "google/gemini-3.1-flash-image-preview",
+        "nano banana 2",
+        "nano-banana-2",
+        "nb2"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-3.1-flash-image",
+            "Nano Banana 2",
+            "512px"
+          ],
+          "unexpected_tokens": [
+            "gemini-3.1-flash-image is shut down"
+          ]
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook historical Nano Banana 2 notebook commit (pre-NB3 rewrite)",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_Started_Nano_Banana.ipynb",
+          "branch": "main",
+          "pinned_commit": "b5cee0fc2e14d48da0d8a822bf857dc1b77606cc",
+          "pinned_date": "2026-12-02T15:01:29Z",
+          "historical_pin": true,
+          "historical_note": "Main branch Get_Started_Nano_Banana.ipynb migrated to Nano Banana 3 in c065aec9/c094b759 (2026-12-08/09). Use this historical commit for NB2 notebook syntax and do not apply NB3-only features to NB2.",
+          "url": "https://github.com/google-gemini/cookbook/blob/b5cee0fc2e14d48da0d8a822bf857dc1b77606cc/quickstarts/Get_Started_Nano_Banana.ipynb"
+        }
+      ],
+      "prompt_rules": [
+        "Write detailed descriptive prompts with explicit subject, setting, lighting, camera framing, and context; iterate conversationally in multi-turn edits instead of rewriting from scratch.",
+        "Use semantic negative phrasing rather than bare 'no X' instructions; omit max_output_tokens.",
+        "Supported resolution tiers are 512px (0.5K), 1K, 2K, and 4K (plus extended aspect ratios 1:4, 4:1, 1:8, 8:1); supports video-to-image, Web+Image Search grounding, and up to 14 refs (4 characters / 10 objects).",
+        "Do NOT prompt for or pass Nano Banana 3-only parameters (8K output, native RGBA alpha transparency, layer decomposition, layered SVG, object segmentation, or hard mask-based editing)."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 3 (gemini-nano-banana-3): current generation on cookbook main HEAD (c094b759); adds 8K, native alpha, layers, layered SVG, and hard masks, but does NOT support 512px (0.5K).",
+        "Nano Banana 2.1 (gemini-nano-banana-2.1): 1K-4K update (no 512px).",
+        "Nano Banana 2 Lite (gemini-3.1-flash-lite-image): not optimized for multi-reference or multi-turn editing."
+      ],
+      "unknowns": [
+        "Google docs classify Nano Banana 2 (gemini-3.1-flash-image) as previous-generation and recommend Nano Banana 3 for new projects; verify active quota/retirement status before committing new pipelines."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Legacy model; does NOT support 8K, native RGBA transparency, layer decomposition, layered SVG, or hard masks."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "detailed descriptive prompt + conversational multi-turn refinement",
+        "negative_prompt": "semantic positive descriptions only",
+        "reference_syntax": "up to 14 references (4 characters / 10 objects)",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        },
+        "resolutions": {
+          "supported": [
+            "512px",
+            "1K",
+            "2K",
+            "4K"
+          ]
+        },
+        "max_references": 14
+      }
+    },
+    {
+      "canonical_id": "gemini-nano-banana-2.1",
+      "display_name": "Nano Banana 2.1",
+      "family": "nano-banana",
+      "version": "2.1",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-nano-banana-2.1",
+        "openrouter": "google/gemini-nano-banana-2.1"
+      },
+      "aliases": [
+        "gemini-nano-banana-2.1",
+        "google/gemini-nano-banana-2.1",
+        "nano banana 2.1",
+        "nano-banana-2.1",
+        "nb2.1"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-nano-banana-2.1",
+            "Nano Banana 2.1"
+          ],
+          "unexpected_tokens": [
+            "gemini-nano-banana-2.1 is shut down"
+          ]
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook Nano Banana quickstart notebook",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_Started_Nano_Banana.ipynb",
+          "branch": "main",
+          "pinned_commit": "c094b75972b53c56e3dbe4b21b34ba612e1aa293",
+          "pinned_date": "2026-12-09T10:35:50Z",
+          "historical_pin": false,
+          "url": "https://github.com/google-gemini/cookbook/blob/c094b75972b53c56e3dbe4b21b34ba612e1aa293/quickstarts/Get_Started_Nano_Banana.ipynb"
+        }
+      ],
+      "prompt_rules": [
+        "Use detailed natural-language descriptions, conversational multi-turn refinement, and semantic negative phrasing; omit max_output_tokens.",
+        "Supports 1K, 2K, and 4K resolutions (NOT 512px and NOT 8K), Web+Image Search grounding, video-to-image, and up to 14 reference images (4 characters / 10 objects).",
+        "Do NOT request Nano Banana 3-exclusive features (native RGBA transparency, layer decomposition, layered SVG, hard mask-based editing, or 8K)."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 2 (gemini-3.1-flash-image): supports 512px (0.5K) which 2.1 does not.",
+        "Nano Banana 3 (gemini-nano-banana-3): adds 8K, native alpha transparency, layers, layered SVG, and hard masks."
+      ],
+      "unknowns": [
+        "Cookbook notebook cells default to gemini-nano-banana-3; confirm each advanced notebook section is supported on 2.1 before copying parameters."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Does NOT support 512px, 8K, or Nano Banana 3 alpha/layers/SVG/hard masks."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "detailed descriptive natural-language prompt + multi-turn refinement",
+        "negative_prompt": "semantic positive descriptions only",
+        "reference_syntax": "up to 14 references (4 characters / 10 objects)",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K",
+            "4K"
+          ]
+        },
+        "max_references": 14
+      }
+    },
+    {
+      "canonical_id": "gemini-3.1-flash-lite-image",
+      "display_name": "Nano Banana 2 Lite (Gemini 3.1 Flash Lite Image)",
+      "family": "nano-banana",
+      "version": "2-lite",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-3.1-flash-lite-image",
+        "openrouter": "google/gemini-3.1-flash-lite-image"
+      },
+      "aliases": [
+        "gemini-3.1-flash-lite-image",
+        "google/gemini-3.1-flash-lite-image",
+        "nano banana 2 lite",
+        "nano-banana-2-lite",
+        "nb2 lite"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-3.1-flash-lite-image",
+            "Nano Banana 2 Lite"
+          ],
+          "unexpected_tokens": [
+            "gemini-3.1-flash-lite-image is shut down"
+          ]
+        }
+      ],
+      "prompt_rules": [
+        "Use for fast, low-cost single-shot generation and video-to-image under tight latency/budget constraints; keep prompts clear and self-contained.",
+        "Do NOT rely on Nano Banana 2 Lite for multi-reference character sheets or complex multi-turn editing (official docs explicitly state it is not optimized for multiple reference inputs or multi-turn workflows).",
+        "Omit max_output_tokens; do not request Nano Banana 3-only alpha/layer/SVG/hard-mask/8K features."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 2 (gemini-3.1-flash-image), 2.1, and 3: support multi-reference and multi-turn consistency workflows."
+      ],
+      "unknowns": [
+        "Confirm exact supported resolution tiers on the live model page before specifying >1K outputs."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Do not use for multi-reference character sheets or complex multi-turn editing."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "clear self-contained single-shot prompt",
+        "negative_prompt": "semantic positive descriptions only",
+        "reference_syntax": "NOT optimized for multi-reference or multi-turn workflows",
+        "text_rendering": "quote exact text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        }
+      }
+    },
+    {
+      "canonical_id": "gemini-3-pro-image",
+      "display_name": "Nano Banana Pro (Gemini 3 Pro Image)",
+      "family": "nano-banana",
+      "version": "pro",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "product",
+        "anime",
+        "edit"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-3-pro-image",
+        "openrouter": "google/gemini-3-pro-image",
+        "openrouter_preview": "google/gemini-3-pro-image-preview"
+      },
+      "aliases": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview",
+        "google/gemini-3-pro-image",
+        "google/gemini-3-pro-image-preview",
+        "nano banana pro",
+        "nano-banana-pro"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-3-pro-image",
+            "Nano Banana Pro"
+          ],
+          "unexpected_tokens": [
+            "gemini-3-pro-image is shut down"
+          ]
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook historical Nano Banana Pro notebook commit",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_Started_Nano_Banana.ipynb",
+          "branch": "main",
+          "pinned_commit": "b5cee0fc2e14d48da0d8a822bf857dc1b77606cc",
+          "pinned_date": "2026-12-02T15:01:29Z",
+          "historical_pin": true,
+          "historical_note": "Main branch Get_Started_Nano_Banana.ipynb moved to Nano Banana 3 in c065aec9/c094b759. Use this historical pin for Nano Banana Pro examples.",
+          "url": "https://github.com/google-gemini/cookbook/blob/b5cee0fc2e14d48da0d8a822bf857dc1b77606cc/quickstarts/Get_Started_Nano_Banana.ipynb"
+        }
+      ],
+      "prompt_rules": [
+        "Use step-by-step instructions and explicit context/intent to leverage Pro Thinking mode on complex layouts and dense typography.",
+        "Supports 1K/2K/4K output, Web Search grounding, and up to 5 high-fidelity references (14 total); omit max_output_tokens.",
+        "Does NOT support video inputs, Image Search grounding, 512px, 8K, or Nano Banana 3 native alpha/layer/SVG/hard-mask features."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 3 (gemini-nano-banana-3): supports 8K, native alpha, layers, layered SVG, hard masks, video input, and Image Search grounding.",
+        "Nano Banana 2 (gemini-3.1-flash-image): supports 512px, video input, and Image Search grounding."
+      ],
+      "unknowns": [
+        "Verify whether preview alias gemini-3-pro-image-preview remains routable vs stable gemini-3-pro-image on your target endpoint."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Does NOT support video inputs, Image Search grounding, 512px, 8K, or NB3 native alpha/layers/SVG."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "step-by-step instructions with explicit context/intent for Pro Thinking mode",
+        "negative_prompt": "semantic positive descriptions only",
+        "reference_syntax": "up to 5 high-fidelity references (14 total)",
+        "text_rendering": "strong dense typography with quoted text",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K",
+            "4K"
+          ]
+        },
+        "max_references": 14
+      }
+    },
+    {
+      "canonical_id": "gemini-2.5-flash-image",
+      "display_name": "Nano Banana (Legacy Gemini 2.5 Flash Image)",
+      "family": "nano-banana",
+      "version": "1-legacy",
+      "status": "legacy",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "photo",
+        "edit"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-2.5-flash-image",
+        "openrouter": "google/gemini-2.5-flash-image"
+      },
+      "aliases": [
+        "gemini-2.5-flash-image",
+        "google/gemini-2.5-flash-image",
+        "nano banana 1",
+        "nano-banana-1",
+        "nano banana legacy"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Nano Banana image generation guide",
+          "url": "https://aistudio.google.com/docs/image-generation.md",
+          "human_url": "https://aistudio.google.com/docs/image-generation",
+          "expected_tokens": [
+            "gemini-2.5-flash-image",
+            "legacy model"
+          ],
+          "unexpected_tokens": [
+            "gemini-2.5-flash-image is shut down"
+          ]
+        }
+      ],
+      "prompt_rules": [
+        "Keep reference inputs to 3 images or fewer (official limitation); use clear natural-language descriptions and omit max_output_tokens.",
+        "Official docs mark this as the legacy Nano Banana generation and recommend migrating to Nano Banana 2 Lite (or Nano Banana 3 for advanced workflows)."
+      ],
+      "do_not_confuse_with": [
+        "Nano Banana 2 (gemini-3.1-flash-image) and Nano Banana 3 (gemini-nano-banana-3): newer generations with 14 references, 4K/8K, grounding, and thinking controls."
+      ],
+      "unknowns": [
+        "Check live Gemini API deprecation calendar before building any new workflow on this legacy ID."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Legacy v1 generation; migrate to Nano Banana 2 Lite or Nano Banana 3."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "clear natural-language description",
+        "negative_prompt": "semantic positive descriptions only",
+        "reference_syntax": "3 images or fewer (hard official limit)",
+        "text_rendering": null,
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "omit_params": [
+            "max_output_tokens"
+          ]
+        },
+        "max_references": 3
+      }
+    },
+    {
+      "canonical_id": "veo-3.1-generate-001",
+      "display_name": "Veo 3.1 GA (Google Cloud / OpenRouter)",
+      "family": "veo",
+      "version": "3.1-ga",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "google_cloud_ga": "veo-3.1-generate-001",
+        "google_cloud_fast_ga": "veo-3.1-fast-generate-001",
+        "openrouter": "google/veo-3.1",
+        "openrouter_fast": "google/veo-3.1-fast"
+      },
+      "aliases": [
+        "veo-3.1-generate-001",
+        "veo-3.1-fast-generate-001",
+        "google/veo-3.1",
+        "google/veo-3.1-fast",
+        "veo 3.1",
+        "veo-3.1",
+        "veo 3.1 ga",
+        "veo 3.1 fast",
+        "veo-3.1-fast"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google Cloud Gemini platform video generation prompt guide",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/video/video-gen-prompt-guide.md.txt",
+          "human_url": "https://docs.cloud.google.com/gemini/platform/models/video/video-gen-prompt-guide",
+          "expected_tokens": [
+            "Anatomy of a prompt",
+            "Negative prompts",
+            "Audio"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "official_doc",
+          "label": "Google Cloud Veo 3.1 GA model specification",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate.md.txt",
+          "human_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate",
+          "expected_tokens": [
+            "veo-3.1-generate-001",
+            "veo-3.1-fast-generate-001",
+            "veo-3.1-lite-generate-001"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook historical Veo notebook (pre-Omni redirect)",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_started_Veo.ipynb",
+          "branch": "main",
+          "pinned_commit": "3a7c9b55d026a648a2c740547b0a85396e011470",
+          "pinned_date": "2026-11-25T09:15:44Z",
+          "historical_pin": true,
+          "historical_note": "Main branch Get_started_Veo.ipynb was replaced in 2ec3dae2 (2026-12-08) by a redirect to Get_started_Omni.ipynb because Veo 3.1 Preview in the Gemini API shut down 2026-10-22. Use Google Cloud GA IDs (veo-3.1-generate-001) or OpenRouter slugs.",
+          "url": "https://github.com/google-gemini/cookbook/blob/3a7c9b55d026a648a2c740547b0a85396e011470/quickstarts/Get_started_Veo.ipynb"
+        },
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Veo 3.1",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "google/veo-3.1",
+          "pinned_canonical_slug": "google/veo-3.1-20260320",
+          "pinned_capabilities": {
+            "resolutions": [
+              "720p",
+              "1080p",
+              "4K"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_rules": [
+        "Structure video prompts by Subject + Action + Scene/Context + Camera angle/movement + Lens/optical effects + Visual style/lighting + Temporal pacing.",
+        "For native sound generation, explicitly describe audio in separate sentences (distinct sound effects, ambient noise, and spoken dialogue with speaker cues).",
+        "For negative prompts, list undesired elements directly (e.g. 'wall, frame') and NEVER use instructive negatives like 'no walls' or 'don't show walls'.",
+        "Respect GA technical bounds: English prompts, 4/6/8s durations (reference-image-to-video supports 8s only), 16:9 or 9:16, 24 FPS, 720p/1080p/4K output, max 20 MB I2V input image. First+last frame interpolation and asset references are supported on GA.",
+        "Do NOT call shut-down Gemini API preview IDs (veo-3.1-*-preview shut down 2026-10-22); use Google Cloud GA (veo-3.1-generate-001) or OpenRouter (google/veo-3.1), or switch explicitly to Gemini Omni 1.2 Flash for Gemini API."
+      ],
+      "do_not_confuse_with": [
+        "veo-3.1-lite-generate-001 (google/veo-3.1-lite): lower-cost tier limited to 720p/1080p ONLY (NO 4K).",
+        "veo-3.1-generate-preview (Gemini API): SHUT DOWN on 2026-10-22.",
+        "Gemini Omni 1.2 Flash (gemini-omni-1.2-flash): Gemini API successor supporting 3-15s video and stateful editing."
+      ],
+      "unknowns": [
+        "Google Cloud GA spec lists retirement date as 'May 4, 2027 or later' and US us-central1 availability; verify regional quota and OpenRouter parameter parity (4K, first+last frame, audio) before execution."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Veo 3.1 Lite (veo-3.1-lite-generate-001 / google/veo-3.1-lite) is a SEPARATE entry limited to 720p/1080p (NO 4K).",
+        "Do NOT call shut-down Gemini API preview IDs (veo-3.1-*-preview shut down 2026-10-22)."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "Subject + Action + Scene/Context + Camera angle/movement + Lens/optical effects + Visual style/lighting + Temporal pacing",
+        "negative_prompt": "noun list ONLY (e.g. 'wall, frame'); NEVER write 'no walls' or 'don't show walls'",
+        "reference_syntax": "first_frame + last_frame interpolation and asset references (reference-image-to-video supports 8s only)",
+        "text_rendering": null,
+        "audio_cues": "describe sound effects, ambience, and spoken dialogue with speaker cues in separate sentences"
+      },
+      "parameters": {
+        "default": {
+          "fps": 24,
+          "durations_sec": [
+            4,
+            6,
+            8
+          ],
+          "max_i2v_image_mb": 20
+        },
+        "resolutions": {
+          "supported": [
+            "720p",
+            "1080p",
+            "4K"
+          ],
+          "aspect_ratios": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      }
+    },
+    {
+      "canonical_id": "veo-3.1-lite-generate-001",
+      "display_name": "Veo 3.1 Lite GA (720p/1080p Only, No 4K)",
+      "family": "veo",
+      "version": "3.1-lite-ga",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "google_cloud_lite_ga": "veo-3.1-lite-generate-001",
+        "openrouter": "google/veo-3.1-lite"
+      },
+      "aliases": [
+        "veo-3.1-lite-generate-001",
+        "google/veo-3.1-lite",
+        "veo 3.1 lite",
+        "veo-3.1-lite"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google Cloud Veo 3.1 GA model specification",
+          "url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate.md.txt",
+          "human_url": "https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/veo/3-1-generate",
+          "expected_tokens": [
+            "veo-3.1-lite-generate-001"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Veo 3.1 Lite",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "google/veo-3.1-lite",
+          "pinned_canonical_slug": "google/veo-3.1-lite-20260331",
+          "pinned_capabilities": {
+            "resolutions": [
+              "720p",
+              "1080p"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "Subject + Action + Scene + Camera + Style + Audio in separate sentences",
+        "negative_prompt": "noun list ONLY (never 'no X' / 'don't show X')",
+        "reference_syntax": "first_frame + last_frame interpolation supported",
+        "text_rendering": null,
+        "audio_cues": "explicit separate sentences for SFX, ambience, and dialogue"
+      },
+      "parameters": {
+        "default": {
+          "fps": 24,
+          "durations_sec": [
+            4,
+            6,
+            8
+          ]
+        },
+        "resolutions": {
+          "supported": [
+            "720p",
+            "1080p"
+          ],
+          "4k_supported": false,
+          "aspect_ratios": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      },
+      "runtime_pitfalls": [
+        "Do NOT request 4K output on Veo 3.1 Lite \u2014 verified live on OpenRouter as 720p and 1080p ONLY (escalate to veo-3.1-generate-001 for 4K)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Follow shared Google Veo prompt anatomy: Subject + Action + Scene + Camera angle/movement + Lighting/Style + Audio in separate sentences.",
+        "Do NOT request 4K output: Veo 3.1 Lite supports 720p and 1080p ONLY (4/6/8s, 16:9 or 9:16, first_frame + last_frame, synchronized audio).",
+        "Use bare undesired nouns for negative prompts (never instructive 'no X' clauses)."
+      ],
+      "do_not_confuse_with": [
+        "veo-3.1-generate-001 (google/veo-3.1 / google/veo-3.1-fast): full/fast GA tiers supporting 4K output.",
+        "veo-3.1-generate-preview: SHUT DOWN on 2026-10-22."
+      ],
+      "unknowns": [
+        "Verify regional quota on Google Cloud us-central1 vs OpenRouter spend caps before batch jobs."
+      ]
+    },
+    {
+      "canonical_id": "veo-3.1-generate-preview",
+      "display_name": "Veo 3.1 Preview (Gemini API - SHUT DOWN)",
+      "family": "veo",
+      "version": "3.1-preview",
+      "status": "deprecated",
+      "deprecation_note": "Veo 3.1 Preview (veo-3.1-generate-preview, veo-3.1-fast-generate-preview, veo-3.1-lite-generate-preview) in the Gemini API was shut down on October 22, 2026. Do not draft or execute new requests against these IDs; explicitly choose Veo 3.1 GA (veo-3.1-generate-001 / google/veo-3.1) or Gemini Omni 1.2 Flash (gemini-omni-1.2-flash).",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "gemini_api_shutdown": "veo-3.1-generate-preview",
+        "gemini_api_fast_shutdown": "veo-3.1-fast-generate-preview",
+        "gemini_api_lite_shutdown": "veo-3.1-lite-generate-preview"
+      },
+      "aliases": [
+        "veo-3.1-generate-preview",
+        "veo-3.1-fast-generate-preview",
+        "veo-3.1-lite-generate-preview",
+        "veo 3.1 preview",
+        "veo-3.1-preview"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Gemini API video documentation (shutdown notice)",
+          "url": "https://aistudio.google.com/docs/video.md",
+          "human_url": "https://aistudio.google.com/docs/video",
+          "expected_tokens": [
+            "veo-3.1-generate-preview",
+            "October 22, 2026"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook Veo quickstart redirect commit",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_started_Veo.ipynb",
+          "branch": "main",
+          "pinned_commit": "2ec3dae2360ab74260f1e2047195df721c801018",
+          "pinned_date": "2026-12-08T11:27:05Z",
+          "historical_pin": false,
+          "url": "https://github.com/google-gemini/cookbook/blob/2ec3dae2360ab74260f1e2047195df721c801018/quickstarts/Get_started_Veo.ipynb"
+        }
+      ],
+      "prompt_rules": [],
+      "do_not_confuse_with": [
+        "veo-3.1-generate-001 (Veo 3.1 GA on Google Cloud / google/veo-3.1 on OpenRouter)",
+        "gemini-omni-1.2-flash (Gemini Omni 1.2 Flash on Gemini API)"
+      ],
+      "unknowns": [],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Shut down in Gemini API on 2026-10-22."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "DEPRECATED \u2014 DO NOT USE"
+      },
+      "parameters": {
+        "status": "shut_down_2026_10_22"
+      }
+    },
+    {
+      "canonical_id": "gemini-omni-1.2-flash",
+      "display_name": "Gemini Omni 1.2 Flash",
+      "family": "gemini-omni",
+      "version": "1.2-flash",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "gemini_api": "gemini-omni-1.2-flash",
+        "openrouter": "google/gemini-omni-1.2-flash"
+      },
+      "aliases": [
+        "gemini-omni-1.2-flash",
+        "google/gemini-omni-1.2-flash",
+        "gemini omni 1.2 flash",
+        "omni 1.2 flash"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "official_doc",
+          "label": "Google AI Studio Gemini Omni Flash video documentation",
+          "url": "https://aistudio.google.com/docs/omni.md",
+          "human_url": "https://aistudio.google.com/docs/omni",
+          "expected_tokens": [
+            "gemini-omni-1.2-flash",
+            "First and last frame interpolation",
+            "Stateful video editing"
+          ],
+          "unexpected_tokens": [
+            "gemini-omni-1.2-flash has been shut down"
+          ]
+        },
+        {
+          "kind": "official_doc",
+          "label": "Google Cloud Gemini platform video generation prompt guide",
+          "url": "https://docs.cloud.google.com/gemini/platform/models/video/video-gen-prompt-guide.md.txt",
+          "human_url": "https://docs.cloud.google.com/gemini/platform/models/video/video-gen-prompt-guide",
+          "expected_tokens": [
+            "Gemini Omni Flash",
+            "Anatomy of a prompt"
+          ],
+          "unexpected_tokens": []
+        },
+        {
+          "kind": "github_file",
+          "label": "google-gemini/cookbook Gemini Omni 1.2 Flash quickstart notebook",
+          "repo": "google-gemini/cookbook",
+          "path": "quickstarts/Get_started_Omni.ipynb",
+          "branch": "main",
+          "pinned_commit": "f8ac96527c70d37d92db8f13b20ce84989545a4b",
+          "pinned_date": "2026-11-30T14:17:42Z",
+          "historical_pin": false,
+          "url": "https://github.com/google-gemini/cookbook/blob/f8ac96527c70d37d92db8f13b20ce84989545a4b/quickstarts/Get_started_Omni.ipynb"
+        },
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for Gemini Omni 1.2 Flash",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "google/gemini-omni-1.2-flash",
+          "pinned_canonical_slug": "google/gemini-omni-1.2-flash-20261105",
+          "pinned_capabilities": {
+            "resolutions": [
+              "360p",
+              "720p",
+              "1080p",
+              "4K"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        }
+      ],
+      "prompt_rules": [
+        "Follow the shared Gemini platform video prompt anatomy: Subject + Action + Scene/Context + Camera angle/movement + Lighting/Style + Audio in separate sentences.",
+        "Supports 3 to 15 second clip generation with native audio, first+last frame interpolation, subject reference, and stateful multi-turn video editing via Gemini Interactions API (v1beta).",
+        "Use descriptive noun lists for negative prompts (never 'no X' / 'don't show X')."
+      ],
+      "do_not_confuse_with": [
+        "Veo 3.1 GA (veo-3.1-generate-001): fixed 4/6/8s durations on Google Cloud / OpenRouter; Veo 3.1 Preview on Gemini API is shut down."
+      ],
+      "unknowns": [
+        "Verify exact OpenRouter vs direct Gemini API Interactions v1beta feature parity for stateful multi-turn video editing before execution."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Verify OpenRouter vs Gemini Interactions API v1beta parity for stateful multi-turn video editing."
+      ],
+      "vram_receipts": null,
+      "prompt_syntax": {
+        "style": "Subject + Action + Scene + Camera + Lighting/Style + Audio in separate sentences",
+        "negative_prompt": "descriptive noun lists only (never 'no X')",
+        "reference_syntax": "first_frame + last_frame interpolation, subject reference, and stateful multi-turn video editing (v1beta)",
+        "text_rendering": null,
+        "audio_cues": "explicit separate sentences for SFX, ambience, and dialogue"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "3-15"
+        },
+        "resolutions": {
+          "supported": [
+            "360p",
+            "720p",
+            "1080p",
+            "4K"
+          ],
+          "aspect_ratios": [
+            "16:9",
+            "9:16"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      }
+    }
+  ]
+}

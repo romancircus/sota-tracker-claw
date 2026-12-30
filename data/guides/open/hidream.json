@@ -1,0 +1,104 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "HiDream-ai/HiDream-O1-Image",
+      "display_name": "HiDream-O1-Image (8.8B Unified Pixel DiT)",
+      "family": "hidream",
+      "version": "o1-image",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "review_required",
+      "license_note": "HF metadata and upstream GitHub HiDream-ai/HiDream-O1-Image/LICENSE state MIT, but no standalone LICENSE file exists in pinned HF revision 0b0901d9; verify before commercial release and omit optional gated google/gemma-4-31B-it prompt agent.",
+      "tasks": [
+        "anime",
+        "edit",
+        "editorial"
+      ],
+      "vendor_ids": {
+        "huggingface": "HiDream-ai/HiDream-O1-Image",
+        "github": "HiDream-ai/HiDream-O1-Image"
+      },
+      "aliases": [
+        "HiDream-ai/HiDream-O1-Image",
+        "hidream-o1-image",
+        "hidream o1 image",
+        "hidream-o1"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face HiDream-ai/HiDream-O1-Image model card",
+          "repo": "HiDream-ai/HiDream-O1-Image",
+          "pinned_sha": "0b0901d99f200389e138c61946af1185f5f49a13",
+          "pinned_last_modified": "2026-06-22T07:53:39.000Z",
+          "url": "https://huggingface.co/HiDream-ai/HiDream-O1-Image/blob/0b0901d99f200389e138c61946af1185f5f49a13/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "HiDream-ai/HiDream-O1-Image upstream README (editing, IP skeleton & layout)",
+          "repo": "HiDream-ai/HiDream-O1-Image",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "2c2d29ff729e48f33e41f49edfdbd81d5ac103b4",
+          "pinned_date": "2026-06-22T07:50:58Z",
+          "historical_pin": false,
+          "url": "https://github.com/HiDream-ai/HiDream-O1-Image/blob/2c2d29ff729e48f33e41f49edfdbd81d5ac103b4/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "HiDream-ai/HiDream-O1-Image upstream MIT LICENSE",
+          "repo": "HiDream-ai/HiDream-O1-Image",
+          "path": "LICENSE",
+          "branch": "main",
+          "pinned_commit": "4d3da883eeb358f873d8b8ae8e52ee08d4610a5a",
+          "pinned_date": "2026-05-08T18:26:53Z",
+          "historical_pin": false,
+          "url": "https://github.com/HiDream-ai/HiDream-O1-Image/blob/4d3da883eeb358f873d8b8ae8e52ee08d4610a5a/LICENSE"
+        }
+      ],
+      "prompt_rules": [
+        "For editing tasks, use the undistilled full model (--model_type full, 50 steps, guidance_scale=5.0, shift=3.0) rather than Dev, per upstream README recommendation.",
+        "Leverage multi-reference subject personalization (up to 10 refs), OpenPose skeleton reference images (e.g. 0.openpose.jpg), and relative --layout_bboxes ([x1,x2,y1,y2]) for pose and layout control before considering LoRA training.",
+        "Do NOT enable the optional local Prompt Agent default (google/gemma-4-31B-it, separate gated Gemma license + 31B extra weights) on private/commercial-clean runs.",
+        "Runtime constraints on solapsvs (Tailscale, 32 GB RTX 5090): upstream requires torch>=2.10 (avoid PyTorch 2.9.x) and transformers==4.57.1, has no native diffusers pipeline (use upstream inference.py or ComfyUI PR #13817), and defaults to 2048x2048 pixel-space tokens\u2014measure peak VRAM before assuming fit."
+      ],
+      "do_not_confuse_with": [
+        "HiDream-ai/HiDream-O1-Image-Dev / Dev-2604: distilled 28-step T2I-focused variants (upstream explicitly recommends full model for editing).",
+        "HiDream-I1 / E1: older 17B latent DiT generation in diffusers."
+      ],
+      "unknowns": [
+        "No standalone LICENSE file exists in pinned HF revision 0b0901d9; verify legal equivalence with GitHub MIT LICENSE.",
+        "No publisher peak VRAM figure is documented; 2048x2048 pixel-space activations on solapsvs 32 GB RTX 5090 are unmeasured."
+      ],
+      "solapsvs_artifacts": [],
+      "runtime_pitfalls": [
+        "Not currently installed on solapsvs; requires torch>=2.10 (avoid 2.9.x) and transformers==4.57.1, no native diffusers pipeline.",
+        "Omit optional gated google/gemma-4-31B-it prompt agent on commercial/private-clean runs."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "detailed natural-language prose + optional OpenPose skeleton ref (0.openpose.jpg) + relative --layout_bboxes",
+        "negative_prompt": "standard optional negative prompt (full model)",
+        "reference_syntax": "up to 10 reference images + --layout_bboxes [x1,x2,y1,y2]",
+        "text_rendering": "quote target text explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "model_type": "full",
+          "steps": 50,
+          "guidance_scale": 5.0,
+          "shift": 3.0
+        },
+        "resolutions": {
+          "default": "2048x2048 (pixel-space DiT)"
+        },
+        "max_references": 10
+      }
+    }
+  ]
+}

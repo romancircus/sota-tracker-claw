@@ -1,0 +1,194 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "Comfy-Org/Mage-Flow",
+      "display_name": "Mage-Flow Turbo (4B NR-MMDiT T2I)",
+      "family": "mage-flow",
+      "version": "4b-turbo",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "permissive_mit",
+      "license_note": "MIT license verified in upstream microsoft/Mage LICENSE (9c39a833) and Comfy-Org/Mage-Flow HF card metadata (gated=false).",
+      "tasks": [
+        "photo",
+        "editorial",
+        "product",
+        "anime"
+      ],
+      "vendor_ids": {
+        "huggingface": "Comfy-Org/Mage-Flow"
+      },
+      "upstream_repo": "microsoft/Mage",
+      "aliases": [
+        "Comfy-Org/Mage-Flow",
+        "mage-flow-turbo",
+        "mage flow turbo",
+        "mage-flow-4b-turbo",
+        "mage_flow_turbo_int8_convrot",
+        "mage_flow_turbo_int8_convrot.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/mage_flow_turbo_int8_convrot.safetensors",
+        "vae/mage_flow_vae_bf16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Comfy-Org/Mage-Flow repack metadata",
+          "repo": "Comfy-Org/Mage-Flow",
+          "pinned_sha": "6ff68fbf3c667325e961d551691b246791d5eec0",
+          "pinned_last_modified": "2026-09-23T08:04:32.000Z",
+          "url": "https://huggingface.co/Comfy-Org/Mage-Flow/blob/6ff68fbf3c667325e961d551691b246791d5eec0/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "microsoft/Mage upstream README",
+          "repo": "microsoft/Mage",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "ebe8581c2b28581ee204e94685b23dc5f65b3437",
+          "pinned_date": "2026-11-02T14:58:08Z",
+          "historical_pin": false,
+          "url": "https://github.com/microsoft/Mage/blob/ebe8581c2b28581ee204e94685b23dc5f65b3437/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "microsoft/Mage MIT LICENSE",
+          "repo": "microsoft/Mage",
+          "path": "LICENSE",
+          "branch": "main",
+          "pinned_commit": "9c39a8333d2ae167b2a5ef79960403e4e7b6520a",
+          "pinned_date": "2026-07-21T06:00:16Z",
+          "historical_pin": false,
+          "url": "https://github.com/microsoft/Mage/blob/9c39a8333d2ae167b2a5ef79960403e4e7b6520a/LICENSE"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "clear natural-language scene description supporting bilingual EN/CN text and extreme aspect ratios",
+        "negative_prompt": "minimal/unneeded on 4-step Turbo distilled runs",
+        "reference_syntax": "T2I only (use natalie5/Mage-Flow-Edit-Turbo for reference editing)",
+        "text_rendering": "quote exact EN/CN text strings explicitly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 4,
+          "variant": "Mage-Flow-4B-Turbo (NR-MMDiT)"
+        },
+        "resolutions": {
+          "range_px": "512-2048",
+          "extreme_aspect_ratios": "up to 4:1 (e.g. 512x2048, 2048x512)"
+        }
+      },
+      "runtime_pitfalls": [
+        "Must pair with vae/mage_flow_vae_bf16.safetensors (Mage-VAE latent space is NOT compatible with FLUX or Qwen VAEs).",
+        "Upstream microsoft/Mage-Flow-Turbo HF path returned HTTP 401 on 2026-12-30; use Comfy-Org/Mage-Flow + github.com/microsoft/Mage."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Write natural-language prompts describing subject, layout, lighting, and quoted EN/CN text; leverage native-resolution support from 512 to 2048 px (up to 4:1 aspect ratios).",
+        "Use 4-step Turbo schedule for mage_flow_turbo_int8_convrot paired strictly with mage_flow_vae_bf16.safetensors.",
+        "Switch to Mage-Flow-Edit-Turbo for instruction-based image editing."
+      ],
+      "do_not_confuse_with": [
+        "natalie5/Mage-Flow-Edit-Turbo: dedicated 4-step instruction-editing checkpoint (mage_flow_edit_turbo_int8_convrot.safetensors)."
+      ],
+      "unknowns": [
+        "Measured RTX 5090 peak VRAM and exact ComfyUI CFG/shift sweep for mage_flow_turbo_int8_convrot on solapsvs are not yet recorded."
+      ]
+    },
+    {
+      "canonical_id": "natalie5/Mage-Flow-Edit-Turbo",
+      "display_name": "Mage-Flow-Edit Turbo (4B NR-MMDiT Edit)",
+      "family": "mage-flow",
+      "version": "edit-4b-turbo",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "open-weight",
+      "commercial_status": "permissive_mit",
+      "license_note": "MIT license verified in upstream microsoft/Mage LICENSE (9c39a833) and HF mirror natalie5/Mage-Flow-Edit-Turbo (gated=false).",
+      "tasks": [
+        "edit",
+        "anime",
+        "editorial"
+      ],
+      "vendor_ids": {
+        "huggingface": "natalie5/Mage-Flow-Edit-Turbo"
+      },
+      "upstream_repo": "microsoft/Mage",
+      "aliases": [
+        "natalie5/Mage-Flow-Edit-Turbo",
+        "mage-flow-edit-turbo",
+        "mage flow edit turbo",
+        "mage-flow-edit-4b-turbo",
+        "mage_flow_edit_turbo_int8_convrot",
+        "mage_flow_edit_turbo_int8_convrot.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/mage_flow_edit_turbo_int8_convrot.safetensors",
+        "vae/mage_flow_vae_bf16.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face natalie5/Mage-Flow-Edit-Turbo model card",
+          "repo": "natalie5/Mage-Flow-Edit-Turbo",
+          "pinned_sha": "6702b5cc9b1dc7c8bb96dff12babdf6d9d3dbea2",
+          "pinned_last_modified": "2026-07-22T03:03:29.000Z",
+          "url": "https://huggingface.co/natalie5/Mage-Flow-Edit-Turbo/blob/6702b5cc9b1dc7c8bb96dff12babdf6d9d3dbea2/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "microsoft/Mage upstream README",
+          "repo": "microsoft/Mage",
+          "path": "README.md",
+          "branch": "main",
+          "pinned_commit": "ebe8581c2b28581ee204e94685b23dc5f65b3437",
+          "pinned_date": "2026-11-02T14:58:08Z",
+          "historical_pin": false,
+          "url": "https://github.com/microsoft/Mage/blob/ebe8581c2b28581ee204e94685b23dc5f65b3437/README.md"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "direct instruction-based edit prompt specifying exact target change and preserved elements (EN/CN)",
+        "negative_prompt": "minimal/unneeded on 4-step distilled edit runs",
+        "reference_syntax": "source image + instruction prompt; native 512-2048 px resolution preservation",
+        "text_rendering": "quote exact replacement text cleanly",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "steps": 4,
+          "variant": "Mage-Flow-Edit-4B-Turbo (NR-MMDiT)"
+        },
+        "resolutions": {
+          "range_px": "512-2048",
+          "extreme_aspect_ratios": "up to 4:1"
+        }
+      },
+      "runtime_pitfalls": [
+        "Must pair with vae/mage_flow_vae_bf16.safetensors; incompatible with FLUX/Qwen VAEs.",
+        "Compare against Qwen-Image-Edit-2511 on complex multi-reference pose edits; Mage-Flow-Edit-Turbo prioritizes ultra-fast 4-step instruction edits."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Write concise, explicit instruction-based edit prompts naming the exact modification and what must stay unchanged.",
+        "Run with the 4-step Turbo schedule paired strictly with mage_flow_vae_bf16.safetensors across 512-2048 px native resolutions.",
+        "Use for rapid 4-step local private-IP edit iterations on solapsvs; escalate complex multi-reference character sheets to Qwen-Image-Edit-2511."
+      ],
+      "do_not_confuse_with": [
+        "Comfy-Org/Mage-Flow (mage_flow_turbo_int8_convrot): T2I sibling, not instruction editing."
+      ],
+      "unknowns": [
+        "Upstream microsoft/Mage-Flow-Edit-Turbo HF repo returned HTTP 401 on 2026-12-30; pinned against MIT mirror natalie5/Mage-Flow-Edit-Turbo + github.com/microsoft/Mage.",
+        "Peak RTX 5090 VRAM on solapsvs is unmeasured."
+      ]
+    }
+  ]
+}

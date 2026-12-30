@@ -1,0 +1,227 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "Lightricks/LTX-2.5-Diffusers",
+      "display_name": "LTX-2.5 (22B Audio-Video, Community License)",
+      "family": "ltx-2",
+      "version": "2.5",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Gated (gated=auto) under LTX-2.x Community License Agreement (amended 2026-11-11): entities with >=$10M annual revenue require a paid Commercial Use Agreement; manual legal/commercial review required.",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "Lightricks/LTX-2.5-Diffusers"
+      },
+      "upstream_repo": "Lightricks/LTX-2",
+      "aliases": [
+        "Lightricks/LTX-2.5-Diffusers",
+        "Lightricks/LTX-2.5",
+        "ltx-2.5",
+        "ltx 2.5",
+        "ltx2.5",
+        "ltx-2.5-22b",
+        "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot",
+        "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Lightricks/LTX-2.5-Diffusers repository metadata",
+          "repo": "Lightricks/LTX-2.5-Diffusers",
+          "pinned_sha": "6c8059af7e66620e0c6bab3237cd591e2fdf61b7",
+          "pinned_last_modified": "2026-11-30T14:23:50.000Z",
+          "url": "https://huggingface.co/Lightricks/LTX-2.5-Diffusers/tree/6c8059af7e66620e0c6bab3237cd591e2fdf61b7"
+        },
+        {
+          "kind": "github_file",
+          "label": "Lightricks/LTX-2 official Gemma-4 T2V audio-visual caption prompt rules",
+          "repo": "Lightricks/LTX-2",
+          "path": "packages/ltx-core/src/ltx_core/text_encoders/gemma/encoders/prompts/gemma4_t2v_system_prompt.txt",
+          "branch": "main",
+          "pinned_commit": "2362161611a61154d342e02724fb8fe58efd455d",
+          "pinned_date": "2026-08-11T18:54:00Z",
+          "historical_pin": false,
+          "url": "https://github.com/Lightricks/LTX-2/blob/2362161611a61154d342e02724fb8fe58efd455d/packages/ltx-core/src/ltx_core/text_encoders/gemma/encoders/prompts/gemma4_t2v_system_prompt.txt"
+        },
+        {
+          "kind": "github_file",
+          "label": "Lightricks/LTX-2 official Gemma-4 I2V first-frame grounding prompt rules",
+          "repo": "Lightricks/LTX-2",
+          "path": "packages/ltx-core/src/ltx_core/text_encoders/gemma/encoders/prompts/gemma4_i2v_system_prompt.txt",
+          "branch": "main",
+          "pinned_commit": "2362161611a61154d342e02724fb8fe58efd455d",
+          "pinned_date": "2026-08-11T18:54:00Z",
+          "historical_pin": false,
+          "url": "https://github.com/Lightricks/LTX-2/blob/2362161611a61154d342e02724fb8fe58efd455d/packages/ltx-core/src/ltx_core/text_encoders/gemma/encoders/prompts/gemma4_i2v_system_prompt.txt"
+        },
+        {
+          "kind": "github_file",
+          "label": "Lightricks/LTX-2 LTX-2.x Community License Agreement",
+          "repo": "Lightricks/LTX-2",
+          "path": "LICENSE-2_x",
+          "branch": "main",
+          "pinned_commit": "b01610b54a9bdb30dba93335257f8226cfacc791",
+          "pinned_date": "2026-11-19T14:00:24Z",
+          "historical_pin": false,
+          "url": "https://github.com/Lightricks/LTX-2/blob/b01610b54a9bdb30dba93335257f8226cfacc791/LICENSE-2_x"
+        }
+      ],
+      "prompt_rules": [
+        "Begin immediately with observable action or visual detail\u2014NEVER write 'The scene opens...', 'We see...', or 'There is...'.",
+        "Write objective, observable audio-visual prose only (do not infer hidden emotions/intentions) and weave shot type, explicit camera motion (state 'the camera remains static' if unmoving), camera viewpoint, and synchronized soundscape/dialogue naturally into flowing prose rather than tag lists.",
+        "For image-to-video (I2V), ground the opening sentence directly to the exact first reference frame (same subject identity, wardrobe, and framing) before describing subsequent motion and audio.",
+        "Local execution on solapsvs (Tailscale, 32 GB RTX 5090): upstream BF16 bundle is ~66 GiB; use quantized/offloaded ComfyUI builds (e.g. int8-convrot) with measured peak VRAM (<29,346 MiB) and confirm studio revenue eligibility under LTX-2.x Community License."
+      ],
+      "do_not_confuse_with": [
+        "Wan-AI/Wan2.2-TI2V-5B-Diffusers: Apache-2.0 video-only 5B model without native synchronized audio.",
+        "Google Veo 3.1 GA / Gemini Omni 1.2 Flash: external hosted APIs."
+      ],
+      "unknowns": [
+        "Verify studio entity revenue threshold ($10M annual revenue cap in LTX-2.x Community License Section 2.1) and exact int8-convrot peak VRAM on solapsvs for 5s 720p+ audio-video shots."
+      ],
+      "solapsvs_artifacts": [
+        "diffusion_models/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors",
+        "text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors",
+        "vae/ltx-2.5-audio-vae-bf16.safetensors",
+        "vae/ltx-2.5-video-vae-bf16.safetensors",
+        "latent_upscale_models/ltx-2.5-latent-spatial-upscaler-x2-bf16-1.0.safetensors",
+        "latent_upscale_models/ltx-2.5-latent-temporal-upscaler-x2-bf16-1.0.safetensors"
+      ],
+      "runtime_pitfalls": [
+        "Uses Gemma-4 12B encoder (gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot) + LTX-2.5 audio/video VAEs \u2014 do NOT mix LTX-2.3 Gemma-3 encoders/VAEs.",
+        "Gated under LTX-2.x Community License ($10M annual revenue threshold); measure peak VRAM locally (<29,346 MiB)."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_syntax": {
+        "style": "objective, observable audio-visual prose starting immediately with action (NEVER 'The scene opens...' / 'We see...' / 'There is...')",
+        "negative_prompt": "avoid meta-phrases; state 'the camera remains static' explicitly if unmoving",
+        "reference_syntax": "I2V: ground sentence 1 directly to the exact first reference frame before describing subsequent motion/audio",
+        "text_rendering": null,
+        "audio_cues": "weave synchronized soundscape, ambience, and spoken dialogue directly into flowing prose"
+      },
+      "parameters": {
+        "default": {
+          "steps": 8,
+          "cfg": 1.0,
+          "variant": "22B distilled int8-convrot"
+        },
+        "upscalers": [
+          "ltx-2.5-latent-spatial-upscaler-x2",
+          "ltx-2.5-latent-temporal-upscaler-x2"
+        ],
+        "resolutions": {
+          "multiple_of": 32,
+          "recommended": [
+            "768x512",
+            "1280x720 (via x2 latent upscaler)"
+          ]
+        }
+      }
+    },
+    {
+      "canonical_id": "Lightricks/LTX-2.3",
+      "display_name": "LTX-2.3 (22B Audio-Video, Community License)",
+      "family": "ltx-2",
+      "version": "2.3",
+      "status": "active",
+      "deployment": "local-open-weight",
+      "privacy_class": "local_private_safe",
+      "license_class": "restricted",
+      "commercial_status": "review_required",
+      "license_note": "Ungated HF repo (gated=false) under LTX-2 Community License Agreement (Lightricks/LTX-2/LICENSE-2); confirm revenue/commercial thresholds before commercial production.",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "huggingface": "Lightricks/LTX-2.3"
+      },
+      "upstream_repo": "Lightricks/LTX-2",
+      "aliases": [
+        "Lightricks/LTX-2.3",
+        "ltx-2.3",
+        "ltx 2.3",
+        "ltx2.3",
+        "ltx-2.3-22b",
+        "ltx-2.3-22b-distilled-fp8",
+        "ltx-2.3-22b-distilled-fp8.safetensors"
+      ],
+      "solapsvs_artifacts": [
+        "checkpoints/ltx-2.3-22b-distilled-fp8.safetensors",
+        "text_encoders/gemma_3_12B_it_fp8_e4m3fn.safetensors"
+      ],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "hf_repo",
+          "label": "Hugging Face Lightricks/LTX-2.3 model card",
+          "repo": "Lightricks/LTX-2.3",
+          "pinned_sha": "c1521179de480464f366a98a9d9b2acc4cc097b9",
+          "pinned_last_modified": "2026-10-22T08:57:42.000Z",
+          "url": "https://huggingface.co/Lightricks/LTX-2.3/blob/c1521179de480464f366a98a9d9b2acc4cc097b9/README.md"
+        },
+        {
+          "kind": "github_file",
+          "label": "Lightricks/LTX-2 LICENSE-2",
+          "repo": "Lightricks/LTX-2",
+          "path": "LICENSE-2",
+          "branch": "main",
+          "pinned_commit": "a95ab856bf29407b6b066ede0abe1846050db56c",
+          "pinned_date": "2026-08-26T10:46:59Z",
+          "historical_pin": false,
+          "url": "https://github.com/Lightricks/LTX-2/blob/a95ab856bf29407b6b066ede0abe1846050db56c/LICENSE-2"
+        }
+      ],
+      "prompt_syntax": {
+        "style": "objective present-tense audio-visual prose describing shot framing, motion, and synchronized audio without meta-openers",
+        "negative_prompt": "avoid CFG-dependent negative lists on distilled CFG=1 runs",
+        "reference_syntax": "I2V anchors directly on the first frame before describing action progression",
+        "text_rendering": null,
+        "audio_cues": "describe ambient sound effects and spoken dialogue naturally in the same paragraph"
+      },
+      "parameters": {
+        "default": {
+          "steps": 8,
+          "cfg": 1.0,
+          "variant": "ltx-2.3-22b-distilled"
+        },
+        "upscalers": [
+          "ltx-2.3-spatial-upscaler-x2-1.1",
+          "ltx-2.3-spatial-upscaler-x1.5-1.0",
+          "ltx-2.3-temporal-upscaler-x2-1.0"
+        ],
+        "resolutions": {
+          "multiple_of": 32,
+          "recommended": [
+            "768x512"
+          ]
+        }
+      },
+      "runtime_pitfalls": [
+        "Installed on solapsvs as single-file checkpoint checkpoints/ltx-2.3-22b-distilled-fp8.safetensors (paired with Gemma-3 12B encoder) \u2014 NOT interchangeable with LTX-2.5 Gemma-4 transformer/VAEs.",
+        "ltx-2.3-22b-distilled requires 8 steps and CFG=1 per official HF README."
+      ],
+      "vram_receipts": "unmeasured",
+      "prompt_rules": [
+        "Write clear present-tense audio-visual prose starting directly with visible action, explicit camera movement, and synchronized soundscape/dialogue.",
+        "For the installed distilled checkpoint (ltx-2.3-22b-distilled-fp8), use official distilled parameters: 8 steps and CFG=1 (do not run heavy CFG or negative prompts on CFG=1 distilled graphs).",
+        "Do NOT mix LTX-2.3 checkpoints/upscalers/Gemma-3 encoders with LTX-2.5 Gemma-4 pipelines."
+      ],
+      "do_not_confuse_with": [
+        "Lightricks/LTX-2.5-Diffusers (6c8059af): newer gated 22B release using Gemma-4 encoder and LTX-2.5 VAEs/upscalers.",
+        "Lightricks/LTX-2 (64f65d09): older 19B checkpoint (checkpoints/ltx-2-19b-distilled-fp8.safetensors)."
+      ],
+      "unknowns": [
+        "Peak RTX 5090 VRAM on solapsvs for ltx-2.3-22b-distilled-fp8 is not yet locally measured; confirm studio eligibility under LTX-2 Community License."
+      ]
+    }
+  ]
+}

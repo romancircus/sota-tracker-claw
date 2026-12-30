@@ -1,0 +1,206 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "minimax/hailuo-3",
+      "display_name": "MiniMax Hailuo 3 (Hosted API, 2K + Audio)",
+      "family": "hailuo",
+      "version": "3",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v",
+        "multishot"
+      ],
+      "vendor_ids": {
+        "minimax_api": "hailuo-03",
+        "openrouter": "minimax/hailuo-3",
+        "openrouter_canonical": "minimax/hailuo-03-20260730"
+      },
+      "aliases": [
+        "minimax/hailuo-3",
+        "minimax/hailuo-03-20260730",
+        "hailuo-3",
+        "hailuo 3",
+        "hailuo-03"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for MiniMax Hailuo 3",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "minimax/hailuo-3",
+          "pinned_canonical_slug": "minimax/hailuo-03-20260730",
+          "pinned_capabilities": {
+            "resolutions": [
+              "2K"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": true
+          }
+        },
+        {
+          "kind": "official_doc",
+          "label": "MiniMax Platform official video generation guide",
+          "url": "https://platform.minimax.io/docs/guides/video-generation",
+          "human_url": "https://platform.minimax.io/docs/guides/video-generation",
+          "expected_tokens": [
+            "MiniMax",
+            "Hailuo",
+            "video"
+          ],
+          "unexpected_tokens": []
+        }
+      ],
+      "prompt_syntax": {
+        "style": "motion-first physical event description + camera tags ([pan], [zoom], [static]) + explicit audio cues",
+        "negative_prompt": "avoid vague buzzwords; focus on concrete physical motion",
+        "reference_syntax": "first_frame + last_frame keyframes OR multi-asset @Image1/@Video1/@Audio1 (mutually exclusive on direct API)",
+        "text_rendering": null,
+        "audio_cues": "native stereo audio enabled (generate_audio=True)"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "5-15"
+        },
+        "resolutions": {
+          "supported": [
+            "2K"
+          ],
+          "aspect_ratios": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": true
+      },
+      "runtime_pitfalls": [
+        "OpenRouter minimax/hailuo-3 exposes 2K + audio (5-15s, first+last frame), whereas minimax/hailuo-3-max is 480p/768p with audio=False on OpenRouter!",
+        "On direct MiniMax API, start/end keyframes and multi-asset omni-references are mutually exclusive."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Lead with physical events and object motion, append explicit camera tags ([pan], [zoom], [static]), and specify environmental sounds/dialogue directly.",
+        "On OpenRouter, minimax/hailuo-3 runs at 2K (5-15s) with first_frame + last_frame and synchronized audio.",
+        "For private/unreleased studio IP, run local MiniMaxAI/MiniMax-H3 on solapsvs instead of external Hailuo 3 APIs."
+      ],
+      "do_not_confuse_with": [
+        "minimax/hailuo-3-max: faster fal/MiniMax variant on OpenRouter capped at 480p/768p with audio=False.",
+        "MiniMaxAI/MiniMax-H3: local open-weight checkpoint installed on solapsvs."
+      ],
+      "unknowns": [
+        "Verify OpenRouter vs direct platform.minimax.io support for mixed @Image/@Video/@Audio guidances."
+      ]
+    },
+    {
+      "canonical_id": "minimax/hailuo-3-max",
+      "display_name": "MiniMax Hailuo 3 Max (Hosted API, 480p/768p, No Audio on OR)",
+      "family": "hailuo",
+      "version": "3-max",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "t2v",
+        "i2v"
+      ],
+      "vendor_ids": {
+        "openrouter": "minimax/hailuo-3-max",
+        "openrouter_canonical": "minimax/hailuo-3-max-20260901"
+      },
+      "aliases": [
+        "minimax/hailuo-3-max",
+        "minimax/hailuo-3-max-20260901",
+        "hailuo-3-max",
+        "hailuo 3 max"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_catalog",
+          "label": "OpenRouter live video catalog metadata for MiniMax Hailuo 3 Max",
+          "url": "https://openrouter.ai/api/v1/videos/models",
+          "model_id": "minimax/hailuo-3-max",
+          "pinned_canonical_slug": "minimax/hailuo-3-max-20260901",
+          "pinned_capabilities": {
+            "resolutions": [
+              "480p",
+              "768p"
+            ],
+            "frame_images": [
+              "first_frame",
+              "last_frame"
+            ],
+            "generate_audio": false
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "motion-first physical description + camera shorthand tags ([pan], [zoom], [static])",
+        "negative_prompt": "avoid abstract buzzwords",
+        "reference_syntax": "first_frame + last_frame interpolation supported",
+        "text_rendering": null,
+        "audio_cues": "NONE on OpenRouter (generate_audio=False)"
+      },
+      "parameters": {
+        "default": {
+          "durations_sec": "5-15"
+        },
+        "resolutions": {
+          "supported": [
+            "480p",
+            "768p"
+          ],
+          "aspect_ratios": [
+            "21:9",
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "9:16"
+          ]
+        },
+        "frame_images": [
+          "first_frame",
+          "last_frame"
+        ],
+        "generate_audio": false
+      },
+      "runtime_pitfalls": [
+        "Verified live on OpenRouter (2026-12-30): capped at 480p/768p with generate_audio=False (use minimax/hailuo-3 for 2K + audio!)."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Use Hailuo 3 Max for faster T2V/I2V iterations at 480p or 768p (5-15s, first_frame + last_frame).",
+        "Do NOT rely on native audio or 2K output on OpenRouter minimax/hailuo-3-max (generate_audio=False, max 768p); switch to minimax/hailuo-3 for 2K + audio."
+      ],
+      "do_not_confuse_with": [
+        "minimax/hailuo-3: 2K + native audio tier on OpenRouter.",
+        "MiniMaxAI/MiniMax-H3: local open-weight checkpoint on solapsvs."
+      ],
+      "unknowns": [
+        "Joint MiniMax/fal.ai model; verify fal.ai direct vs OpenRouter pricing/audio options if needed."
+      ]
+    }
+  ]
+}

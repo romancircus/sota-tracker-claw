@@ -1,0 +1,106 @@
+{
+  "schema_version": 2,
+  "models": [
+    {
+      "canonical_id": "sourceful/riverflow-v2.7-pro",
+      "display_name": "Sourceful Riverflow V2.7 Pro",
+      "family": "riverflow",
+      "version": "2.7-pro",
+      "status": "active",
+      "deployment": "hosted-api",
+      "privacy_class": "external_api_only",
+      "license_class": "proprietary",
+      "commercial_status": "provider_tos_and_budget_required",
+      "tasks": [
+        "editorial",
+        "product",
+        "photo",
+        "edit"
+      ],
+      "vendor_ids": {
+        "openrouter": "sourceful/riverflow-v2.7-pro"
+      },
+      "aliases": [
+        "sourceful/riverflow-v2.7-pro",
+        "riverflow-v2.7-pro",
+        "riverflow 2.7 pro",
+        "riverflow v2.7 pro"
+      ],
+      "solapsvs_artifacts": [],
+      "verified_at": "2026-12-30T07:00:00Z",
+      "sources": [
+        {
+          "kind": "openrouter_image_catalog",
+          "label": "OpenRouter live image catalog metadata for Sourceful Riverflow V2.7 Pro",
+          "url": "https://openrouter.ai/api/v1/images/models",
+          "model_id": "sourceful/riverflow-v2.7-pro",
+          "pinned_created": 1797883861,
+          "pinned_capabilities": {
+            "resolutions": [
+              "1K",
+              "2K",
+              "4K"
+            ],
+            "max_references": 10,
+            "required_params": [
+              "aspect_ratio",
+              "background",
+              "input_references",
+              "output_format",
+              "resolution",
+              "size"
+            ]
+          }
+        }
+      ],
+      "prompt_syntax": {
+        "style": "production design brief leveraging integrated reasoning planner (layout hierarchy, typography, packaging geometry, brand colors)",
+        "negative_prompt": "state layout/material exclusions positively in the brief",
+        "reference_syntax": "up to 10 reference images for brand/product/packaging consistency",
+        "text_rendering": "quote exact copy and specify typographic hierarchy/alignment",
+        "audio_cues": null
+      },
+      "parameters": {
+        "default": {
+          "background_transparent": true
+        },
+        "resolutions": {
+          "supported": [
+            "1K",
+            "2K",
+            "4K"
+          ],
+          "aspect_ratios": [
+            "1:1",
+            "4:3",
+            "3:4",
+            "3:2",
+            "2:3",
+            "5:4",
+            "4:5",
+            "16:9",
+            "9:16",
+            "21:9",
+            "auto"
+          ]
+        },
+        "max_references": 10
+      },
+      "runtime_pitfalls": [
+        "Released 2026-12-21 on OpenRouter; verify spend caps before 4K production batches."
+      ],
+      "vram_receipts": null,
+      "prompt_rules": [
+        "Write structured commercial/editorial design briefs detailing layout geometry, exact quoted typography, brand palette, materials, and lighting \u2014 Riverflow 2.7 Pro uses an integrated reasoning model to plan compositions.",
+        "Pass up to 10 reference images for product/packaging consistency and use API parameters for 1K/2K/4K resolution, aspect_ratio, and transparent background.",
+        "Never upload unreleased/private studio IP to external OpenRouter/Sourceful endpoints."
+      ],
+      "do_not_confuse_with": [
+        "sourceful/riverflow-v2.6-pro and riverflow-v2.5-pro: prior iterations."
+      ],
+      "unknowns": [
+        "Static public Riverflow V2.7 syntax docs beyond OpenRouter metadata are limited; verify custom font/brand-pack options in Sourceful platform docs when needed."
+      ]
+    }
+  ]
+}
