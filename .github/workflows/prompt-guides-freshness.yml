@@ -36,6 +36,8 @@ jobs:
   live-freshness:
     runs-on: ubuntu-latest
     needs: unit-and-py39
+    # WHY: Live checks hit 13 third-party docs hosts (WAF/transient-sensitive on PR runners); run on schedule/manual dispatch like daily-scrape.yml.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -45,7 +47,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set +e
           python3 scripts/prompt_guides.py --check-all --fail-on-stale --no-gh-cli > /tmp/prompt-guides-check.json
+          rc=$?
+          set -e
           python3 -c '
           import json
           d = json.load(open("/tmp/prompt-guides-check.json"))
@@ -54,3 +59,4 @@ jobs:
               if not m["freshness_verified"] or m["failed_sources"]:
                   print("DRIFT/FAIL:", m["canonical_id"], m["update_status"], m["failed_sources"])
           '
+          exit "$rc"
