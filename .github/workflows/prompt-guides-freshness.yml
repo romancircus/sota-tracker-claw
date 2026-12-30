@@ -20,7 +20,8 @@ permissions:
 
 jobs:
   unit-and-py39:
-    runs-on: ubuntu-latest
+    # WHY: GitHub Actions ubuntu-latest (26.04) dropped Python 3.9 binaries; pin 24.04 for py3.9 matrix.
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         python-version: ['3.9', '3.12']
