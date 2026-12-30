@@ -596,27 +596,64 @@ def _load_inventory_filenames(inventory_path: Path | None) -> set[str] | None:
         return None
     raw = json.loads(inventory_path.read_text(encoding="utf-8"))
     names: set[str] = set()
+    incomplete_prefixes: list[str] = []
+    if isinstance(raw, dict) and isinstance(raw.get("models"), dict):
+        for anom in raw["models"].get("anomalies") or []:
+            if (
+                isinstance(anom, dict)
+                and anom.get("issue") == "incomplete_no_transformer_weights"
+                and isinstance(anom.get("relpath"), str)
+                and anom["relpath"].strip()
+            ):
+                incomplete_prefixes.append(anom["relpath"].strip().strip("/").casefold())
 
-    def _walk(obj: Any) -> None:
+    def _is_incomplete(val: str, bucket: str = "") -> bool:
+        norm = val.strip().strip("/").casefold()
+        full = f"{bucket}/{norm}" if bucket and not norm.startswith(f"{bucket}/") else norm
+        return any(
+            norm == pref or norm.startswith(pref + "/") or full == pref or full.startswith(pref + "/")
+            for pref in incomplete_prefixes
+        )
+
+    def _walk(obj: Any, bucket: str = "") -> None:
         if isinstance(obj, str):
+            if _is_incomplete(obj, bucket):
+                return
             base = Path(obj).name.casefold()
             if base:
                 names.add(base)
         elif isinstance(obj, list):
             for item in obj:
-                _walk(item)
+                _walk(item, bucket)
         elif isinstance(obj, dict):
-            if "name" in obj and isinstance(obj["name"], str):
-                names.add(Path(obj["name"]).name.casefold())
-            if "filename" in obj and isinstance(obj["filename"], str):
-                names.add(Path(obj["filename"]).name.casefold())
-            if "path" in obj and isinstance(obj["path"], str):
-                names.add(Path(obj["path"]).name.casefold())
+            if obj.get("status") not in (None, "ok") or obj.get("bytes") == 0:
+                return
+            for fk in ("relpath", "name", "filename", "path"):
+                val = obj.get(fk)
+                if isinstance(val, str) and not _is_incomplete(val, bucket):
+                    base = Path(val).name.casefold()
+                    if base:
+                        names.add(base)
+            buckets = obj.get("buckets")
+            if isinstance(buckets, dict):
+                for bname, bitems in buckets.items():
+                    _walk(bitems, str(bname))
             for k, v in obj.items():
-                if k in ("models", "buckets", "files", "items", "artifacts", "checkpoints", "diffusion_models", "loras", "vae", "text_encoders"):
-                    _walk(v)
-                elif isinstance(v, (dict, list)) and k not in ("anomalies", "errors"):
-                    _walk(v)
+                if k in (
+                    "anomalies",
+                    "errors",
+                    "warnings",
+                    "gpu",
+                    "gpu_mutex",
+                    "comfyui",
+                    "mmfx",
+                    "buckets",
+                ):
+                    continue
+                if k in ("models", "files", "items", "artifacts", "checkpoints", "diffusion_models", "loras", "vae", "text_encoders", "upscale", "frame_interpolation", "unlimited_svg", "image", "video"):
+                    _walk(v, k if k not in ("models", "files", "items", "artifacts") else bucket)
+                elif isinstance(v, (dict, list)):
+                    _walk(v, bucket)
 
     _walk(raw)
     return names

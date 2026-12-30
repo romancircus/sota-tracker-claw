@@ -1098,6 +1098,45 @@ class PromptGuidesLookupTests(unittest.TestCase):
             self.assertEqual(chk["status"], "invalid_metadata")
             self.assertTrue(chk["stale"])
 
+    def test_solapsvs_media_probe_relpath_inventory_and_incomplete_exclusion(self) -> None:
+        probe_payload = {
+            "schema_version": 1,
+            "models": {
+                "buckets": {
+                    "diffusion_models": [
+                        {"relpath": "qwen_image_edit_2511_fp8mixed.safetensors", "bytes": 20400000000, "status": "ok"},
+                    ],
+                    "image": [
+                        {"relpath": "FLUX.2-dev/ae.safetensors", "bytes": 335000000, "status": "ok"},
+                    ],
+                    "loras": [
+                        {"relpath": "zero.safetensors", "bytes": 0, "status": "zero_bytes"},
+                    ],
+                },
+                "anomalies": [
+                    {"relpath": "image/FLUX.2-dev", "issue": "incomplete_no_transformer_weights"},
+                    {"relpath": "loras/zero.safetensors", "issue": "zero_bytes"},
+                ],
+            },
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            inv_path = Path(tmp) / "probe.json"
+            inv_path.write_text(json.dumps(probe_payload), encoding="utf-8")
+            names = prompt_guides._load_inventory_filenames(inv_path)
+            assert names is not None
+            self.assertIn("qwen_image_edit_2511_fp8mixed.safetensors", names)
+            self.assertNotIn("ae.safetensors", names)
+            self.assertNotIn("zero.safetensors", names)
+            qwen_res, rc = prompt_guides.lookup_guide(
+                "Qwen/Qwen-Image-Edit-2511",
+                registry=self.reg,
+                offline=True,
+                inventory_names=names,
+                now=self.now,
+            )
+            self.assertEqual(rc, 0)
+            self.assertTrue(qwen_res["installed_on_solapsvs"])
+
 
 if __name__ == "__main__":
     unittest.main()

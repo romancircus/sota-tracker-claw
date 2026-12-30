@@ -29,6 +29,7 @@ try:
         DEFAULT_READ_TIMEOUT,
         DEFAULT_TLS_HANDSHAKE_TIMEOUT,
         MAX_JSON_BYTES,
+        build_safe_opener,
         get_github_token,
         http_get,
         redact_secrets,
@@ -43,6 +44,7 @@ except ImportError:
         DEFAULT_READ_TIMEOUT,
         DEFAULT_TLS_HANDSHAKE_TIMEOUT,
         MAX_JSON_BYTES,
+        build_safe_opener,
         get_github_token,
         http_get,
         redact_secrets,
@@ -579,17 +581,74 @@ def load_solapsvs_inventory(inventory_path: Path | None = None) -> tuple[set[str
             return set(), {"loaded": False, "source": str(path), "reason": "unreadable"}
         if not isinstance(raw, dict):
             continue
-        # Extract model filenames/ids from any inventory schema (solapsvs-media-probe or list)
-        def _collect(obj: Any) -> None:
+        incomplete_prefixes: list[str] = []
+        models_block = raw.get("models")
+        if isinstance(models_block, dict):
+            for anom in models_block.get("anomalies") or []:
+                if (
+                    isinstance(anom, dict)
+                    and anom.get("issue") == "incomplete_no_transformer_weights"
+                    and isinstance(anom.get("relpath"), str)
+                    and anom["relpath"].strip()
+                ):
+                    incomplete_prefixes.append(anom["relpath"].strip().strip("/").casefold())
+
+        def _is_incomplete(val: str) -> bool:
+            norm = val.strip().strip("/").casefold()
+            return any(
+                norm == pref or norm.startswith(pref + "/")
+                for pref in incomplete_prefixes
+            )
+
+        def _add_token(val: str, bucket: str = "") -> None:
+            cleaned = val.strip()
+            if not cleaned:
+                return
+            full = f"{bucket}/{cleaned}" if bucket and not cleaned.startswith(f"{bucket}/") else cleaned
+            if _is_incomplete(cleaned) or _is_incomplete(full):
+                return
+            tokens.add(cleaned.casefold())
+            if full != cleaned:
+                tokens.add(full.casefold())
+            base = Path(cleaned).name.casefold()
+            if base:
+                tokens.add(base)
+
+        # Extract model filenames/ids from solapsvs-media-probe JSON or flat inventory schemas
+        def _collect(obj: Any, bucket: str = "") -> None:
             if isinstance(obj, str):
-                tokens.add(obj.casefold())
+                _add_token(obj, bucket)
             elif isinstance(obj, list):
                 for item in obj:
-                    _collect(item)
+                    _collect(item, bucket)
             elif isinstance(obj, dict):
-                for k in ("id", "name", "filename", "path", "canonical_id", "models", "artifacts", "checkpoints", "diffusion_models", "unet"):
-                    if k in obj:
-                        _collect(obj[k])
+                if obj.get("status") not in (None, "ok") or obj.get("bytes") == 0:
+                    return
+                for fk in ("relpath", "filename", "path", "name", "id", "canonical_id"):
+                    val = obj.get(fk)
+                    if isinstance(val, str):
+                        _add_token(val, bucket)
+                buckets = obj.get("buckets")
+                if isinstance(buckets, dict):
+                    for bname, bitems in buckets.items():
+                        _collect(bitems, str(bname))
+                for ck in (
+                    "models",
+                    "artifacts",
+                    "files",
+                    "items",
+                    "checkpoints",
+                    "diffusion_models",
+                    "unet",
+                    "loras",
+                    "upscale",
+                    "frame_interpolation",
+                    "unlimited_svg",
+                    "image",
+                    "video",
+                ):
+                    if ck in obj:
+                        _collect(obj[ck], ck if ck not in ("models", "artifacts", "files", "items") else bucket)
 
         _collect(raw)
         return tokens, {"loaded": True, "source": str(path), "artifact_tokens": len(tokens)}
@@ -620,8 +679,6 @@ def _open_url(req: Request, timeout: float = DEFAULT_READ_TIMEOUT) -> Any:
     """Backwards-compatible helper respecting monkeypatched media.urlopen."""
     if urlopen is not urllib.request.urlopen:
         return urlopen(req, timeout=timeout)
-    from scripts._http_transport import build_safe_opener
-
     return build_safe_opener(allowed_hosts=ALLOWED_HOSTS).open(req, timeout=timeout)
 
 

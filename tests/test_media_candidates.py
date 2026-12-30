@@ -743,3 +743,41 @@ def test_http_transport_hardening_and_civitai_retirement(tmp_path, monkeypatch):
     ).fetchall()
     conn.close()
     assert rows and all(is_sota == 0 and sota_rank is None for _, is_sota, sota_rank in rows)
+
+
+def test_solapsvs_media_probe_inventory_schema_and_anomaly_exclusion(tmp_path):
+    probe_json = {
+        "schema_version": 1,
+        "models": {
+            "buckets": {
+                "diffusion_models": [
+                    {"relpath": "qwen_image_edit_2511_fp8mixed.safetensors", "bytes": 20400000000, "status": "ok"},
+                    {"relpath": "ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors", "bytes": 19000000000, "status": "ok"},
+                ],
+                "image": [
+                    {"relpath": "FLUX.2-dev/ae.safetensors", "bytes": 335000000, "status": "ok"},
+                ],
+                "loras": [
+                    {"relpath": "broken_zero.safetensors", "bytes": 0, "status": "zero_bytes"},
+                ],
+            },
+            "anomalies": [
+                {"relpath": "image/FLUX.2-dev", "issue": "incomplete_no_transformer_weights"},
+                {"relpath": "loras/broken_zero.safetensors", "issue": "zero_bytes"},
+            ],
+        },
+    }
+    inv_file = tmp_path / "solapsvs-probe.json"
+    inv_file.write_text(json.dumps(probe_json), encoding="utf-8")
+
+    tokens, meta = media.load_solapsvs_inventory(inv_file)
+    assert meta["loaded"] is True
+    assert "qwen_image_edit_2511_fp8mixed.safetensors" in tokens
+    assert "broken_zero.safetensors" not in tokens
+    assert not any("flux.2-dev" in tok for tok in tokens)
+
+    qwen_alias = media.resolve_alias("Qwen/Qwen-Image-Edit-2511")
+    flux2_alias = media.resolve_alias("black-forest-labs/FLUX.2-dev")
+    assert media.is_installed_on_solapsvs("Qwen/Qwen-Image-Edit-2511", qwen_alias, tokens) is True
+    assert media.is_installed_on_solapsvs("black-forest-labs/FLUX.2-dev", flux2_alias, tokens) is False
+
