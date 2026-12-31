@@ -93,6 +93,8 @@ def _complete_sentence(text: str, max_chars: int) -> str:
     while len(words) > 4 and words[-1].rstrip(",;:-").casefold() in _TRAILING_DANGLING_WORDS:
         words.pop()
     piece = " ".join(words).rstrip(" ,;:-(")
+    if "(" in piece and piece.count("(") > piece.count(")"):
+        piece = piece[:piece.rfind("(")].rstrip(" ,;:-")
     return piece if piece.endswith((".", "!", ")")) else piece + "."
 
 
@@ -105,6 +107,10 @@ def _short_price(c: dict[str, Any]) -> str:
                 return "/".join(m[:3])
         if p.get("image_output"):
             return f"${p['image_output']}/tok"
+        if p.get("per_second_720p") and p.get("per_second_1080p"):
+            return f"${float(p['per_second_720p']):.3f}/${float(p['per_second_1080p']):.3f}/s"
+        if p.get("per_second_1080p"):
+            return f"${float(p['per_second_1080p']):.3f}/s"
         if p.get("per_second"):
             return f"${p['per_second']}/s"
     aa = (c.get("benchmarks") or {}).get("artificial_analysis") or {}
@@ -304,13 +310,13 @@ def compile_task_card(
         )
         return {
             "id": c["id"],
-            "rev": (c.get("revision") or "")[:10],
+            "rev": str(c.get("revision") or ""),
             "lic": _short_lic(c),
             "elo": _short_elo(c),
             "inst": installed,
             "vram": _short_vram(c),
             "comfy": len(c.get("comfy_templates") or []),
-            "g": c.get("prompt_guide_id"),
+            "g": c.get("prompt_guide_id") or (alias.get("prompt_guide_id") if isinstance(alias, dict) else None),
         }
 
     open_comm_full = [_pack_open(c) for c in (raw_report.get("open_commercial_candidates") or [])[:3]]
@@ -319,15 +325,30 @@ def compile_task_card(
     closed_full: list[dict[str, Any]] = []
     direct_full: list[dict[str, Any]] = []
     if privacy == "public":
-        for c in (raw_report.get("closed_source_candidates") or [])[:4]:
+        for c in (raw_report.get("closed_source_candidates") or []):
+            if task in {"i2v", "video_edit"}:
+                caps = c.get("capabilities") or {}
+                if isinstance(caps.get("frame_images"), list) and len(caps["frame_images"]) == 0:
+                    continue
+                if c.get("id") == "meta/muse-video-2":
+                    continue
+            reg_entry = reg_by_id.get(c["id"]) or {}
+            if isinstance(reg_entry.get("pricing"), dict) and reg_entry["pricing"].get("per_second_720p"):
+                price_str = _short_price({"pricing": reg_entry["pricing"]})
+            else:
+                price_str = _short_price(c)
+                if price_str == "n/a" and isinstance(reg_entry.get("pricing"), dict):
+                    price_str = _short_price({"pricing": reg_entry["pricing"]})
             closed_full.append(
                 {
                     "id": c["id"],
                     "elo": _short_elo(c),
-                    "price": _short_price(c),
+                    "price": price_str,
                     "g": c.get("prompt_guide_id"),
                 }
             )
+            if len(closed_full) >= 4:
+                break
         for d in (raw_report.get("direct_only_candidates") or [])[:2]:
             direct_full.append(
                 {
@@ -374,6 +395,8 @@ def compile_task_card(
         (2, 2, 3, 2, 2, 76, 68),
         (2, 1, 2, 2, 2, 68, 60),
         (2, 1, 2, 2, 1, 64, 54),
+        (2, 1, 2, 1, 1, 56, 48),
+        (1, 1, 2, 1, 1, 48, 42),
     ]
     for n_oc, n_or, n_cl, n_t, n_g, rmax, pmax in budgets:
         guides_cur = [_compact_guide_snippet(reg_by_id[gid], rule_max=rmax, pit_max=pmax) for gid in guide_ids[:n_g]]

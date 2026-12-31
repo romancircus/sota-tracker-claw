@@ -96,6 +96,11 @@
           "last_frame"
         ],
         "generate_audio": true
+      },
+      "pricing": {
+        "summary": "/usr/bin/bash.622/s (1080p)",
+        "per_second_1080p": 0.622,
+        "source": "openrouter-video-models+measured-2026-12-30"
       }
     },
     {
@@ -191,6 +196,12 @@
           "last_frame"
         ],
         "generate_audio": true
+      },
+      "pricing": {
+        "summary": "/usr/bin/bash.102/s (720p) / /usr/bin/bash.204/s (1080p) estimated from video_tokens",
+        "per_second_720p": 0.102,
+        "per_second_1080p": 0.204,
+        "source": "openrouter-video-models+measured-2026-12-30"
       }
     },
     {

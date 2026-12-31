@@ -1361,7 +1361,8 @@ def classify_hosted(
     is_utility = bool(_HOSTED_UTILITY_RE.search(slug_cf))
     is_vector = "vector" in slug_cf or "svg" in slug_cf
     supports_edit = max_refs >= 1 or "image" in in_mods
-    supports_i2v = ("image" in in_mods) or bool(frame_images)
+    explicit_frame_list = "supported_frame_images" in item and isinstance(item.get("supported_frame_images"), list)
+    supports_i2v = bool(frame_images) if explicit_frame_list else ("image" in in_mods)
     supports_t2v = ("video" not in req_in) and (
         "text" in in_mods or "text" in req_in or not in_mods
     )
@@ -1379,6 +1380,8 @@ def classify_hosted(
                 return None
         elif task == "video_edit":
             if "video-edit" not in slug_cf and "video" not in in_mods:
+                return None
+            if explicit_frame_list and not frame_images:
                 return None
         else:
             if is_utility:

@@ -1406,6 +1406,15 @@ def lookup_guide(
     qnorm = _normalize_key(query_clean)
     qfold = _fold_key(query_clean)
     by_canonical, by_alias, by_folded = _index_registry(reg)
+    _suffix_stripped = re.sub(r"(?i)-(comfy|diffusers)$", "", query_clean)
+    if _suffix_stripped != query_clean and qnorm not in by_alias and qfold not in by_folded:
+        _alt_norm = _normalize_key(_suffix_stripped)
+        if _alt_norm in by_alias:
+            qnorm = _alt_norm
+            qfold = _fold_key(_alt_norm)
+        elif _alt_norm + "-diffusers" in by_alias:
+            qnorm = _alt_norm + "-diffusers"
+            qfold = _fold_key(qnorm)
 
     ambiguous_exact = {
         _normalize_key(k): v for k, v in (reg.get("ambiguous_families") or {}).items()

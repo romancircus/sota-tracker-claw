@@ -1,16 +1,16 @@
-# SOTA Brief editorial (public) | 2026-12-30T13:19:21Z | ttl=36h | epoch=1798636761 | net=live
+# SOTA Brief editorial (public) | 2026-12-31T14:34:31Z | ttl=36h | epoch=1798727671 | net=live
 Host: solapsvs RTX 5090 32GB (inv none; gpu_mutex: LIVE_CHECK_REQUIRED before render)
 ## Open-Commercial (local)
-- OpenMOSS-Team/MOSS-Image-SFT@f972bd4b4b | - | permissive | not-inst | VRAM:unmeasured | comfy:3
-- inclusionAI/Ming-Image-0.2-Design@0d203f806e | - | permissive | not-inst | VRAM:unmeasured | comfy:0
+- OpenMOSS-Team/MOSS-Image-SFT@f972bd4b4b9e3852133cc5da954d87bc32cd8fb9 | - | permissive | not-inst | VRAM:unmeasured | comfy:3
+- inclusionAI/Ming-Image-0.2-Design@0d203f806e99f4979d26ea3d19f60a7bd4f2292b | - | permissive | not-inst | VRAM:unmeasured | comfy:0
 ## Open-Frontier (restricted)
-- MiniMaxAI/MiniMax-H3-Image@8ced600686 | LM 1233#26/AA 1064#31 | minimax-comm | not-inst | VRAM:unmeasured
-- Qwen/Qwen-Image-2.1@d26bb61231 | LM 1248#25/AA 1046#33 | qwen-research | not-inst | VRAM:unmeasured
+- MiniMaxAI/MiniMax-H3-Image@8ced60068623def5b74b4d10558117cb61d6482d | LM 1233#27/AA 1064#31 | minimax-comm | not-inst | VRAM:unmeasured
+- Qwen/Qwen-Image-2.1@d26bb61231c349cf6b7896fa83353113880e1ba3 | LM 1248#26/AA 1046#33 | qwen-research | not-inst | VRAM:unmeasured
 ## Closed / Hosted
-- google/gemini-nano-banana-3 | LM 1363#9/AA 1214#5 | $0.00003/tok
-- openai/gpt-image-2.6-sunburst | LM 1445#2/AA 1265#1 | ~$0.211/img
+- google/gemini-nano-banana-3 | LM 1364#9/AA 1214#5 | $0.00003/tok
+- openai/gpt-image-2.6-sunburst | LM 1448#2/AA 1265#1 | ~$0.211/img
 - black-forest-labs/flux-3-1-image | AA 1183#10 | n/a
-- meta/muse-image-2 | LM 1404#6/AA 1186#8 | n/a
+- meta/muse-image-2 | LM 1408#6/AA 1186#8 | n/a
 - Direct-only: midjourney/v7 (-), reve/reve-2.1 (LM 1302)
 ## Techniques
 - Isolate subjects onto flat neutral grounds via SAM3.1 masks before multi-view edits to prevent background tint bleed.
