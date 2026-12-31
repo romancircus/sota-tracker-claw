@@ -835,30 +835,43 @@ def test_stepfun_publisher_org_handle_and_main_exit_code(monkeypatch, tmp_path, 
 
 
 def test_resolve_github_token_memoizes_and_skips_gh_cli_when_urlopen_mocked(monkeypatch):
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
     media._GH_TOKEN_CACHE.clear()
-    calls: list[bool] = []
+    try:
+        calls: list[bool] = []
 
-    def fake_get_token(*, use_gh_cli: bool = True):
-        calls.append(use_gh_cli)
-        return ("gho_testtoken1234567890", "gh_cli") if use_gh_cli else (None, "unauthenticated")
+        def fake_get_token(*, use_gh_cli: bool = True):
+            calls.append(use_gh_cli)
+            return ("gho_testtoken1234567890", "gh_cli") if use_gh_cli else (None, "unauthenticated")
 
-    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
-    monkeypatch.delenv("GH_TOKEN", raising=False)
-    monkeypatch.setattr(media, "get_github_token", fake_get_token)
+        monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+        monkeypatch.delenv("GH_TOKEN", raising=False)
+        monkeypatch.setattr(media, "get_github_token", fake_get_token)
 
-    assert media._resolve_github_token(use_gh_cli=True) == ("gho_testtoken1234567890", "gh_cli")
-    assert media._resolve_github_token(use_gh_cli=True) == ("gho_testtoken1234567890", "gh_cli")
-    assert calls == [True]
+        barrier = threading.Barrier(4)
 
-    class _EmptyResp:
-        status = 200
-        headers = {"Content-Type": "application/json"}
-        def read(self, n=-1): return b"[]"
-        def geturl(self): return "https://api.github.com/repos/Comfy-Org/ComfyUI/releases?per_page=5"
-        def __enter__(self): return self
-        def __exit__(self, *a): return False
+        def _worker(_idx: int):
+            barrier.wait(timeout=5)
+            return media._resolve_github_token(use_gh_cli=True)
 
-    monkeypatch.setattr(media, "urlopen", lambda req, timeout=10: _EmptyResp())
-    media.fetch("comfyui", media.URLS, {})
-    assert calls == [True, False]
-    media._GH_TOKEN_CACHE.clear()
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            concurrent_results = list(pool.map(_worker, range(4)))
+
+        assert concurrent_results == [("gho_testtoken1234567890", "gh_cli")] * 4
+        assert calls == [True]
+
+        class _EmptyResp:
+            status = 200
+            headers = {"Content-Type": "application/json"}
+            def read(self, n=-1): return b"[]"
+            def geturl(self): return "https://api.github.com/repos/Comfy-Org/ComfyUI/releases?per_page=5"
+            def __enter__(self): return self
+            def __exit__(self, *a): return False
+
+        monkeypatch.setattr(media, "urlopen", lambda req, timeout=10: _EmptyResp())
+        media.fetch("comfyui", media.URLS, {})
+        assert calls == [True, False]
+    finally:
+        media._GH_TOKEN_CACHE.clear()

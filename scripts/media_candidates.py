@@ -704,18 +704,17 @@ _GH_TOKEN_CACHE: dict[tuple[bool, str, str], tuple[str | None, str]] = {}
 
 
 def _resolve_github_token(*, use_gh_cli: bool) -> tuple[str | None, str]:
-    # WHY: Memoize per-process token lookup across ThreadPoolExecutor workers so gh CLI runs at most once.
+    # WHY: Hold _GH_TOKEN_LOCK across lookup so concurrent ThreadPoolExecutor workers invoke gh CLI at most once.
     env_gh = (os.environ.get("GITHUB_TOKEN") or "").strip()
     env_alt = (os.environ.get("GH_TOKEN") or "").strip()
     cache_key = (bool(use_gh_cli), env_gh, env_alt)
     with _GH_TOKEN_LOCK:
         cached = _GH_TOKEN_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
-    resolved = get_github_token(use_gh_cli=use_gh_cli)
-    with _GH_TOKEN_LOCK:
+        if cached is not None:
+            return cached
+        resolved = get_github_token(use_gh_cli=use_gh_cli)
         _GH_TOKEN_CACHE[cache_key] = resolved
-    return resolved
+        return resolved
 
 
 def fetch(k: str, urls: dict[str, str] = URLS, errors: dict[str, str] | None = None) -> list[Any]:
