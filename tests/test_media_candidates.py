@@ -781,3 +781,84 @@ def test_solapsvs_media_probe_inventory_schema_and_anomaly_exclusion(tmp_path):
     assert media.is_installed_on_solapsvs("Qwen/Qwen-Image-Edit-2511", qwen_alias, tokens) is True
     assert media.is_installed_on_solapsvs("black-forest-labs/FLUX.2-dev", flux2_alias, tokens) is False
 
+
+
+def test_stepfun_publisher_org_handle_and_main_exit_code(monkeypatch, tmp_path, capsys):
+    assert "stepfun-ai" in media.PUBLISHERS
+    assert "StepFun" not in media.PUBLISHERS
+    assert "stepfun-ai" in media.URLS
+    assert "author=stepfun-ai" in media.URLS["stepfun-ai"]
+    assert "StepFun" not in media.URLS
+
+    classified = classify(_hf_model("stepfun-ai/NextStep-1.1"), "text-to-image")
+    assert classified["evidence"] == "publisher"
+
+    out_ok = tmp_path / "live.json"
+
+    def all_feeds_ok(k, urls=media.URLS, errors=None):
+        if k in media.UPDATES:
+            return [{"html_url": f"https://github.com/example/{k}/releases/1"}]
+        if k in media.HOSTED_URLS:
+            return [
+                {
+                    "id": "openai/gpt-image-1.5",
+                    "created": 1760000000,
+                    "input_modalities": ["text", "image"],
+                    "output_modalities": ["image"],
+                }
+            ]
+        return [_hf_model("stepfun-ai/NextStep-1.1", pipeline_tag="text-to-image")]
+
+    monkeypatch.setattr(media, "fetch", all_feeds_ok)
+    monkeypatch.setattr("sys.argv", ["media_candidates.py", "--output", str(out_ok)])
+    assert media.main() == 0
+    report_ok = json.loads(out_ok.read_text(encoding="utf-8"))
+    assert report_ok["network_status"] == "live"
+    assert not any("stepfun-ai refresh failed" in w for w in report_ok["warnings"])
+    capsys.readouterr()
+
+    out_partial = tmp_path / "partial.json"
+
+    def one_feed_missing(k, urls=media.URLS, errors=None):
+        if k == "stepfun-ai":
+            if errors is not None:
+                errors[k] = "no matches"
+            return []
+        return all_feeds_ok(k, urls, errors)
+
+    monkeypatch.setattr(media, "fetch", one_feed_missing)
+    monkeypatch.setattr("sys.argv", ["media_candidates.py", "--output", str(out_partial)])
+    assert media.main() == 1
+    report_partial = json.loads(out_partial.read_text(encoding="utf-8"))
+    assert report_partial["network_status"] == "partial"
+    assert "stepfun-ai refresh failed (no matches)" in report_partial["warnings"]
+
+
+def test_resolve_github_token_memoizes_and_skips_gh_cli_when_urlopen_mocked(monkeypatch):
+    media._GH_TOKEN_CACHE.clear()
+    calls: list[bool] = []
+
+    def fake_get_token(*, use_gh_cli: bool = True):
+        calls.append(use_gh_cli)
+        return ("gho_testtoken1234567890", "gh_cli") if use_gh_cli else (None, "unauthenticated")
+
+    monkeypatch.delenv("GITHUB_TOKEN", raising=False)
+    monkeypatch.delenv("GH_TOKEN", raising=False)
+    monkeypatch.setattr(media, "get_github_token", fake_get_token)
+
+    assert media._resolve_github_token(use_gh_cli=True) == ("gho_testtoken1234567890", "gh_cli")
+    assert media._resolve_github_token(use_gh_cli=True) == ("gho_testtoken1234567890", "gh_cli")
+    assert calls == [True]
+
+    class _EmptyResp:
+        status = 200
+        headers = {"Content-Type": "application/json"}
+        def read(self, n=-1): return b"[]"
+        def geturl(self): return "https://api.github.com/repos/Comfy-Org/ComfyUI/releases?per_page=5"
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    monkeypatch.setattr(media, "urlopen", lambda req, timeout=10: _EmptyResp())
+    media.fetch("comfyui", media.URLS, {})
+    assert calls == [True, False]
+    media._GH_TOKEN_CACHE.clear()

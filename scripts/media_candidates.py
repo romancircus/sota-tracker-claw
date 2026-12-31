@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -107,7 +108,7 @@ PUBLISHERS = {
     "facebook",
     "briaai",
     "inclusionAI",
-    "StepFun",
+    "stepfun-ai",
 }
 
 RESEARCH = {
@@ -698,11 +699,33 @@ def _open_url(req: Request, timeout: float = DEFAULT_READ_TIMEOUT) -> Any:
     return build_safe_opener(allowed_hosts=ALLOWED_HOSTS).open(req, timeout=timeout)
 
 
+_GH_TOKEN_LOCK = threading.Lock()
+_GH_TOKEN_CACHE: dict[tuple[bool, str, str], tuple[str | None, str]] = {}
+
+
+def _resolve_github_token(*, use_gh_cli: bool) -> tuple[str | None, str]:
+    # WHY: Memoize per-process token lookup across ThreadPoolExecutor workers so gh CLI runs at most once.
+    env_gh = (os.environ.get("GITHUB_TOKEN") or "").strip()
+    env_alt = (os.environ.get("GH_TOKEN") or "").strip()
+    cache_key = (bool(use_gh_cli), env_gh, env_alt)
+    with _GH_TOKEN_LOCK:
+        cached = _GH_TOKEN_CACHE.get(cache_key)
+    if cached is not None:
+        return cached
+    resolved = get_github_token(use_gh_cli=use_gh_cli)
+    with _GH_TOKEN_LOCK:
+        _GH_TOKEN_CACHE[cache_key] = resolved
+    return resolved
+
+
 def fetch(k: str, urls: dict[str, str] = URLS, errors: dict[str, str] | None = None) -> list[Any]:
     url = urls[k]
     github_token: str | None = None
     if url.startswith("https://api.github.com/"):
-        github_token, _ = get_github_token(use_gh_cli=False)
+        # WHY: Use gh CLI auth only on real network calls (never mocked urlopen) to avoid shared-IP 60 req/hr 403s.
+        github_token, _ = _resolve_github_token(
+            use_gh_cli=(urlopen is urllib.request.urlopen)
+        )
     reason = "network error"
     try:
         _, _, _, raw = http_get(
