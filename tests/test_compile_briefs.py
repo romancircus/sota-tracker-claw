@@ -166,9 +166,18 @@ class PosixSotaCliTests(unittest.TestCase):
     def test_sota_brief_happy_path_public_private_json_and_symlink(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             tmp_p = Path(tmp)
-            env = self._env_isolated(tmp_p / "empty-cache")
+            # WHY: Stamp a temp compiled copy with current epoch so happy-path CI never flakes once committed snapshots age past 36h.
+            fresh_cdir = tmp_p / "compiled"
+            shutil.copytree(COMPILED_DIR, fresh_cdir)
+            now = int(time.time())
+            for rel in ("edit.public.md", "edit.private.md"):
+                card = fresh_cdir / "briefs" / rel
+                lines = card.read_text(encoding="utf-8").splitlines()
+                lines[0] = re.sub(r"epoch=\d+", f"epoch={now}", lines[0])
+                card.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-            # Invoke via symlink (mirrors ~/.local/bin/sota -> <skill>/bin/sota)
+            env = self._env_isolated(tmp_p / "empty-cache", compiled_dir=fresh_cdir)
+
             sym = tmp_p / "sota"
             sym.symlink_to(BIN_SOTA)
 
@@ -181,6 +190,7 @@ class PosixSotaCliTests(unittest.TestCase):
             p_priv = subprocess.run([str(sym), "brief", "edit", "--private"], capture_output=True, text=True, env=env)
             self.assertEqual(p_priv.returncode, 0, p_priv.stderr)
             self.assertIn("PRIVATE IP GATE", p_priv.stdout)
+            self.assertNotIn("STALE/UNVERIFIED", p_priv.stdout)
             self.assertNotIn("nano-banana", p_priv.stdout.lower())
 
             p_js = subprocess.run([str(sym), "brief", "edit", "--json"], capture_output=True, text=True, env=env)
@@ -188,6 +198,14 @@ class PosixSotaCliTests(unittest.TestCase):
             doc = json.loads(p_js.stdout)
             self.assertEqual(doc["task"], "edit")
             self.assertEqual(doc["gpu_mutex"], "LIVE_CHECK_REQUIRED")
+
+            # WHY: Also verify symlink invocation with SOTA_COMPILED_DIR unset resolves committed COMPILED_DIR regardless of snapshot age.
+            env_vendor = self._env_isolated(tmp_p / "empty-cache")
+            p_vendor = subprocess.run([str(sym), "brief", "edit", "--json"], capture_output=True, text=True, env=env_vendor)
+            self.assertEqual(p_vendor.returncode, 0, p_vendor.stderr)
+            vendor_doc = json.loads(p_vendor.stdout)
+            self.assertEqual(vendor_doc["task"], "edit")
+            self.assertEqual(vendor_doc["gpu_mutex"], "LIVE_CHECK_REQUIRED")
 
     def test_sota_brief_rejects_path_traversal(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
