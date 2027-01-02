@@ -97,7 +97,14 @@
       ],
       "unknowns": [
         "Verify exact OpenRouter vs direct DashScope parameter parity for multi-asset @Image/@Video references before execution."
-      ]
+      ],
+      "pricing": {
+        "summary": "$0.140/s (720p) / $0.280/s (1080p)",
+        "per_second_720p": 0.14,
+        "per_second_1080p": 0.28,
+        "source": "openrouter-videos-models-2026-12-31"
+      },
+      "quick_rule": "Structure prompts in layered format: Overview, timed beats, camera, and audio."
     },
     {
       "canonical_id": "alibaba/wan-3.0-prime",

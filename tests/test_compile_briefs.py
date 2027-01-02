@@ -457,3 +457,58 @@ class TransportCacheAndCompactTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_board_215_six_compiler_assertions() -> None:
+    """Enforce all 6 board #215 compiler invariants on compiled briefs and alias tables."""
+    import json
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    aliases_doc = json.loads((root / "data/model-aliases.json").read_text(encoding="utf-8"))
+    by_cid = {m["canonical_id"]: m for m in aliases_doc.get("models", [])}
+
+    assert "Wan-AI/Wan2.2-I2V-A14B-Diffusers" in by_cid
+    assert "Wan-AI/Wan2.2-T2V-A14B-Diffusers" in by_cid
+    assert "Wan-AI/Wan2.2-T2V-A14B-Diffusers" not in by_cid["Wan-AI/Wan2.2-I2V-A14B-Diffusers"]["hf_ids"]
+    assert "wan2.2_t2v" not in by_cid["Wan-AI/Wan2.2-I2V-A14B-Diffusers"]["solapsvs_patterns"]
+
+    import sys
+    if str(root / "scripts") not in sys.path:
+        sys.path.insert(0, str(root / "scripts"))
+    import prompt_guides as pg
+
+    idx = json.loads((root / "compiled/_model_policy_index.json").read_text(encoding="utf-8"))
+    for suffix_query in ("Wan-AI/Wan2.2-I2V-A14B-Diffusers", "Wan-AI/Wan2.2-I2V-A14B"):
+        _res, rc = pg.lookup_guide(suffix_query, offline=True)
+        assert rc == 0, f"guide lookup failed for {suffix_query}: rc={rc}"
+    assert idx.get("models")
+
+    for fname in ("i2v.public.json", "video_edit.public.json"):
+        brief = json.loads((root / "compiled/briefs" / fname).read_text(encoding="utf-8"))
+        closed_ids = [r["id"] for r in brief.get("closed_source_candidates", [])]
+        assert "meta/muse-video-2" not in closed_ids, f"muse-video-2 leaked into {fname}"
+
+    for fname in ("i2v.public.json", "video_edit.public.json"):
+        brief = json.loads((root / "compiled/briefs" / fname).read_text(encoding="utf-8"))
+        flash_rows = [r for r in brief.get("closed_source_candidates", []) if r["id"] == "bytedance/seedance-2.6-flash"]
+        assert flash_rows, f"seedance-2.6-flash missing from {fname}"
+        assert flash_rows[0]["price"] == "$0.102/$0.204/s", f"bad flash price in {fname}: {flash_rows[0]}"
+
+    for jf in sorted((root / "compiled/briefs").glob("*.json")):
+        brief = json.loads(jf.read_text(encoding="utf-8"))
+        for sec in ("open_commercial_candidates", "open_frontier_restricted_candidates"):
+            for row in brief.get(sec, []):
+                rev = str(row.get("rev") or "")
+                if rev:
+                    assert re.fullmatch(r"[0-9a-f]{40}", rev), f"short rev in {jf.name}: {row['id']}={rev!r}"
+
+    for jf in sorted((root / "compiled/briefs").glob("*.json")):
+        brief = json.loads(jf.read_text(encoding="utf-8"))
+        for g in brief.get("inline_guides", []):
+            for field in ("rule", "pitfall"):
+                val = str(g.get(field) or "")
+                if val:
+                    assert val.count("(") == val.count(")"), f"unbalanced parens in {jf.name}: {val!r}"
+                    assert val[-1] in ".!)", f"non-sentence ending in {jf.name}: {val!r}"
